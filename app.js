@@ -23,9 +23,11 @@
   };
 
   const AGENTS = {
-    pickle: { name: "피클AI", avatar: "🥒", cls: "pickle" },
-    muse: { name: "메타 뮤즈", avatar: "🎼", cls: "muse" },
+    pickle: { name: "서연", avatar: "🥒", cls: "pickle" },
+    muse: { name: "원영", avatar: "🎼", cls: "muse" },
   };
+
+  const MODES = ["single", "meeting", "lounge"];
 
   const state = {
     token: sessionStorage.getItem(K.token) || "",
@@ -35,7 +37,7 @@
     orders: readJSON(K.orders, []),
     feed: [],
     feedSignature: "",
-    mode: sessionStorage.getItem(K.mode) || "single",
+    mode: parseMode(sessionStorage.getItem(K.mode)),
     turns: parseTurns(sessionStorage.getItem(K.turns)),
     roomTarget: sessionStorage.getItem(K.roomTarget) || "muse",
     hidden: new Set(),
@@ -77,6 +79,14 @@
     return allowed.indexOf(value) >= 0 ? value : 4;
   }
 
+  function parseMode(raw) {
+    return MODES.indexOf(raw) >= 0 ? raw : "single";
+  }
+
+  function isLoungeMode() {
+    return state.mode === "lounge";
+  }
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -111,6 +121,29 @@
       topic: match[3].trim(),
       body: rest,
     };
+  }
+
+  // 티타임 항목인가? kind가 없는 예전 항목은 머리말로 알아냅니다.
+  function isLoungeItem(item) {
+    if (!item) return false;
+    if (item.kind) return item.kind === "lounge";
+    return /^\[(자유 대화|티타임)/.test(String(item.message || ""));
+  }
+
+  // 서버가 따로 보관한 user_message가 없으면 인용문에서 원문을 되살립니다.
+  function loungeText(item) {
+    if (item && item.user_message) return item.user_message;
+    const lines = String((item && item.message) || "").split("\n");
+    const quoted = lines
+      .filter(function (line) {
+        return line.trim().indexOf(">") === 0;
+      })
+      .map(function (line) {
+        return line.replace(/^>\s?/, "");
+      })
+      .join("\n")
+      .trim();
+    return quoted || lines.slice(1).join("\n").trim() || String((item && item.message) || "");
   }
 
   function toast(message, isError) {
@@ -497,7 +530,9 @@
     col.appendChild(label);
     const bubble = el("div", "bubble bubble--" + agent.cls, item.reply);
     const meta = el("div", "bubble__meta");
-    if (item.meeting_id && item.max_turns > 1) {
+    if (isLoungeItem(item)) {
+      meta.appendChild(el("span", "turnbadge turnbadge--lounge", "☕ 티타임"));
+    } else if (item.meeting_id && item.max_turns > 1) {
       meta.appendChild(el("span", "turnbadge", item.turn_index + "/" + item.max_turns));
     }
     meta.appendChild(el("span", null, formatTime(item.replied_at || item.created_at)));
@@ -520,6 +555,14 @@
     return node;
   }
 
+  function loungeBadge(item) {
+    const node = el("li", "relay relay--lounge");
+    node.appendChild(
+      el("span", "relay__line", "☕ 티타임 · 원영의 답을 서연에게 전달 중")
+    );
+    return node;
+  }
+
   function pendingLine() {
     const node = el("li", "pending");
     node.appendChild(el("span", null, "다음 답변을 기다려요"));
@@ -533,7 +576,15 @@
 
   function renderItem(item) {
     const fragment = document.createDocumentFragment();
-    if (item.meeting_id && item.turn_index > 1) {
+    if (isLoungeItem(item)) {
+      if (item.turn_index > 1) {
+        fragment.appendChild(loungeBadge(item));
+      } else {
+        fragment.appendChild(
+          meBubble(loungeText(item), item, "☕ 티타임", "→ " + agentFor(item.source).name)
+        );
+      }
+    } else if (item.meeting_id && item.turn_index > 1) {
       fragment.appendChild(relayBadge(item));
     } else if (item.meeting_id) {
       const parsed = splitMeetingMessage(item.message);
@@ -571,7 +622,7 @@
         el(
           "li",
           "chat-empty",
-          "아직 대화가 없습니다. 아래에서 1회 질문을 보내거나 자동 회의를 시작해 보세요."
+          "아직 대화가 없습니다. 아래에서 1회 질문·자동 회의·☕ 티타임 중 하나로 말을 거세요."
         )
       );
     }
@@ -596,6 +647,11 @@
         return item.status === "pending";
       })
       .pop();
+    if (pending && isLoungeItem(pending)) {
+      status.textContent =
+        "☕ 티타임 · " + agentFor(pending.source).name + "의 답을 기다려요";
+      return;
+    }
     if (pending && pending.meeting_id && pending.max_turns > 1) {
       status.textContent =
         "자동 회의 " + pending.turn_index + "/" + pending.max_turns + " 진행 중 · 다음 답변을 기다려요";
@@ -605,7 +661,7 @@
       status.textContent = agentFor(pending.source).name + "의 답변을 기다려요";
       return;
     }
-    status.textContent = "대화 2명 · 메타 뮤즈 · 피클AI";
+    status.textContent = "대화 2명 · 원영 · 서연";
   }
 
   function updateTidy() {
@@ -709,22 +765,25 @@
     const text = input.value.trim();
     if (!text) return;
     const meeting = state.mode === "meeting";
-    const button = event.target.querySelector("button[type=submit]");
-    if (button) button.disabled = true;
-    try {
-      await api("/api/muse-chat/send", {
-        method: "POST",
-        body: {
+    const lounge = isLoungeMode();
+    const body = lounge
+      ? { message: text, source: "web", mode: "lounge" }
+      : {
           message: text,
           topic: meeting ? text : null,
           source: meeting ? "agent-room" : state.roomTarget === "pickle" ? "pickle" : "web",
           meeting_turns: meeting ? state.turns : 1,
-        },
-      });
+          mode: meeting ? "meeting" : "single",
+        };
+    const button = event.target.querySelector("button[type=submit]");
+    if (button) button.disabled = true;
+    try {
+      await api("/api/muse-chat/send", { method: "POST", body: body });
       input.value = "";
       autoGrow(input);
       await syncRoom({ force: true });
       if (meeting) toast(state.turns + "턴 자동 회의를 시작했습니다.");
+      else if (lounge) toast("☕ 티타임에 말을 걸었습니다. 원영 다음에 서연이 답합니다.");
     } catch (error) {
       if (error.message !== "unauthorized") toast(error.message, true);
     } finally {
@@ -735,11 +794,12 @@
   // ----------------------------------------------------------- mode / tabs
   function applyMode() {
     const meeting = state.mode === "meeting";
+    const lounge = isLoungeMode();
     document.querySelectorAll("#mode-pick .seg").forEach(function (button) {
       button.classList.toggle("is-active", button.dataset.mode === state.mode);
     });
     $("turns-row").hidden = !meeting;
-    $("room-target-pick").hidden = meeting;
+    $("room-target-pick").hidden = meeting || lounge;
     document.querySelectorAll("#turn-pills .pill").forEach(function (pill) {
       pill.classList.toggle("is-active", Number(pill.dataset.turns) === state.turns);
     });
@@ -752,9 +812,13 @@
       input.placeholder = state.turns + "턴 회의 주제를 입력하세요";
       hint.textContent =
         state.turns +
-        "턴 회의를 시작합니다. 메타 뮤즈가 먼저 답하고 피클AI가 이어받아 " +
+        "턴 회의를 시작합니다. 원영이 먼저 답하고 서연이 이어받아 " +
         state.turns +
         "번째 턴에서 끝납니다.";
+    } else if (lounge) {
+      input.placeholder = "원영에게 편하게 말을 거세요";
+      hint.textContent =
+        "☕ 티타임 — 원영이 한 번 답하고, 이어서 서연이 한 번 답합니다. 안건도 턴도 없는 짧은 수다예요.";
     } else {
       input.placeholder = targetLabel(state.roomTarget) + "에게 한 번 묻습니다";
       hint.textContent = targetLabel(state.roomTarget) + "에게 한 번 묻습니다.";
@@ -807,7 +871,7 @@
 
     document.querySelectorAll("#mode-pick .seg").forEach(function (button) {
       button.addEventListener("click", function () {
-        state.mode = button.dataset.mode === "meeting" ? "meeting" : "single";
+        state.mode = parseMode(button.dataset.mode);
         sessionStorage.setItem(K.mode, state.mode);
         applyMode();
       });

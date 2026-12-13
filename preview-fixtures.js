@@ -154,6 +154,42 @@
       turn_index: 2,
       max_turns: 2,
       turns_left: 0
+    },
+    {
+      id: "l0t1",
+      message:
+        "[자유 대화 · 티타임] 스승님의 말씀\n\n> 오늘은 좀 어땠어?\n\n원영, 회의가 아니라 티타임이에요. 편하게 두세 문장으로만 말해 주세요.",
+      source: "web",
+      status: "done",
+      reply: "네, 스승님. 조용한 하루였어요. 차 한 잔 두고 창밖만 봤습니다.",
+      created_at: iso(12),
+      replied_at: iso(11),
+      acked: true,
+      meeting_id: "lounge0",
+      topic: null,
+      turn_index: 1,
+      max_turns: 2,
+      turns_left: 1,
+      kind: "lounge",
+      user_message: "오늘은 좀 어땠어?"
+    },
+    {
+      id: "l0t2",
+      message:
+        "[자유 대화 · 티타임] 이어 말하기\n\n[스승님의 말씀]\n> 오늘은 좀 어땠어?\n\n[원영의 답]\n> 조용한 하루였어요.\n\n서연, 회의가 아니라 티타임이에요. 편하게 두세 문장으로만 말해 주세요.",
+      source: "pickle",
+      status: "done",
+      reply: "저도 차 한 잔 했어요, 스승님. 내일 새벽은 좀 추우니 목도리 챙기세요.",
+      created_at: iso(10),
+      replied_at: iso(9),
+      acked: true,
+      meeting_id: "lounge0",
+      topic: null,
+      turn_index: 2,
+      max_turns: 2,
+      turns_left: 0,
+      kind: "lounge",
+      user_message: "오늘은 좀 어땠어?"
     }
   ];
 
@@ -213,6 +249,53 @@
     }
     if (target.indexOf("/api/muse-chat/send") >= 0) {
       counter += 1;
+      var mid = "preview-chat-" + counter;
+      var nowIso = new Date().toISOString();
+      if (body.mode === "lounge" || (body.mode === undefined && body.lounge)) {
+        var loungeUser = String(body.message || "");
+        var loungeFirst = {
+          id: mid + "-1",
+          message:
+            "[자유 대화 · 티타임] 스승님의 말씀\n\n> " +
+            loungeUser +
+            "\n\n원영, 회의가 아니라 티타임이에요. 편하게 두세 문장으로만 말해 주세요.",
+          source: "web",
+          status: "done",
+          reply: "네, 스승님. 그렇게 말씀하시니 마음이 놓입니다.",
+          created_at: nowIso,
+          replied_at: nowIso,
+          acked: true,
+          meeting_id: mid,
+          topic: null,
+          turn_index: 1,
+          max_turns: 2,
+          turns_left: 1,
+          kind: "lounge",
+          user_message: loungeUser
+        };
+        var loungeSecond = {
+          id: mid + "-2",
+          message:
+            "[자유 대화 · 티타임] 이어 말하기\n\n[스승님의 말씀]\n> " +
+            loungeUser +
+            "\n\n[원영의 답]\n> 네, 스승님.\n\n서연, 회의가 아니라 티타임이에요. 편하게 두세 문장으로만 말해 주세요.",
+          source: "pickle",
+          status: "pending",
+          reply: null,
+          created_at: nowIso,
+          replied_at: null,
+          acked: false,
+          meeting_id: mid,
+          topic: null,
+          turn_index: 2,
+          max_turns: 2,
+          turns_left: 0,
+          kind: "lounge",
+          user_message: loungeUser
+        };
+        FEED.push(loungeFirst, loungeSecond);
+        return respond({ item: loungeFirst });
+      }
       var turns = Number(body.meeting_turns || 1);
       var item = {
         id: "preview-" + counter,
@@ -223,14 +306,16 @@
         source: turns > 1 ? "agent-room" : body.source || "web",
         status: "pending",
         reply: null,
-        created_at: new Date().toISOString(),
+        created_at: nowIso,
         replied_at: null,
         acked: false,
         meeting_id: turns > 1 ? "preview-meeting-" + counter : null,
         topic: turns > 1 ? body.topic || body.message : null,
         turn_index: 1,
         max_turns: turns,
-        turns_left: Math.max(0, turns - 1)
+        turns_left: Math.max(0, turns - 1),
+        kind: turns > 1 ? "meeting" : "question",
+        user_message: body.message
       };
       FEED.push(item);
       return respond({ item: item });
