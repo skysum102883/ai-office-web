@@ -4,7 +4,8 @@
     python3 tools/make_preview.py
 
 index.html를 고친 뒤 다시 실행하면 미리보기도 같은 마크업을 씁니다. 캐시 버스팅
-(`config.js?v=3` 같은 쿼리)이 붙어 있어도 그대로 찾아냅니다.
+(`config.js?v=3` 같은 쿼리)이 붙어 있어도 그대로 찾아내고, preview-fixtures.js에도
+app.js와 같은 버전을 붙여 브라우저 캐시에 옛 화면이 남지 않게 합니다.
 """
 
 import re
@@ -16,15 +17,18 @@ BANNER = (
     'letter-spacing:.08em;text-align:center;padding:4px 8px">PREVIEW · 가짜 데이터</div>\n    '
 )
 CONFIG_TAG = re.compile(r'<script src="\./config\.js(?:\?[^"]*)?"></script>')
+APP_TAG = re.compile(r'<script src="\./app\.js\?v=([^"]+)"></script>')
 FIXTURES_TAG = "./preview-fixtures.js"
 
 
 def main() -> None:
     html = (ROOT / "index.html").read_text(encoding="utf-8")
     if FIXTURES_TAG not in html:
+        match = APP_TAG.search(html)
+        version = "?v=" + match.group(1) if match else ""
         html, replaced = CONFIG_TAG.subn(
             '<script src="./config.js"></script>\n    '
-            '<script src="./preview-fixtures.js"></script>',
+            f'<script src="./preview-fixtures.js{version}"></script>',
             html,
             count=1,
         )
