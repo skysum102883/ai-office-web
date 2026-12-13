@@ -1,0 +1,240 @@
+/*
+ * preview.html 전용 가짜 데이터. 실제 대시보드(index.html)는 이 파일을 쓰지 않습니다.
+ * 서버·구글 로그인 없이 화면(말풍선·배지·정리)을 확인하기 위한 것입니다.
+ */
+(function () {
+  var now = Date.now();
+  function iso(minutesAgo) {
+    return new Date(now - minutesAgo * 60000).toISOString();
+  }
+
+  var FEED = [
+    {
+      id: "o1",
+      message: "이번 주 밴드 공지 문구를 조금 더 담백하게 다듬어 줘",
+      source: "web",
+      status: "done",
+      reply:
+        "이번 주 공지는 이렇게 정리했습니다 —\n\n· 제목: 겨울 첫 정산, 이번 주 토요일\n· 첫 줄은 사실만: 정산 시각과 장소\n· 마지막 줄은 부탁 한 가지만\n\n길이를 줄이고 이모지는 두 개만 남겼습니다.",
+      created_at: iso(72),
+      replied_at: iso(71),
+      acked: true,
+      meeting_id: null,
+      topic: null,
+      turn_index: 1,
+      max_turns: 1,
+      turns_left: 0
+    },
+    {
+      id: "m0t1",
+      message: "[자동 회의 1/2] 주제: 연말 이벤트 이름 후보",
+      source: "agent-room",
+      status: "done",
+      reply:
+        "후보를 세 개로 좁혔습니다.\n1) 마지막 주의 핀볼\n2) 겨울 리스트\n3) 12월의 한 판\n\n어감은 3번이 가장 차분합니다.",
+      created_at: iso(56),
+      replied_at: iso(55),
+      acked: true,
+      meeting_id: "mtg0",
+      topic: "연말 이벤트 이름 후보",
+      turn_index: 1,
+      max_turns: 2,
+      turns_left: 1
+    },
+    {
+      id: "m0t2",
+      message:
+        "[자동 회의 2/2] 주제: 연말 이벤트 이름 후보\n\n[직전 답변 · 메타 뮤즈]\n> 3번이 가장 차분합니다.\n\n직전 발언을 이어받아 실행 관점에서 보완해 주세요.",
+      source: "pickle",
+      status: "done",
+      reply:
+        "3번으로 가겠습니다. 공지 첫 줄에 '12월의 한 판'을 그대로 쓰고, 정산 안내는 둘째 줄부터 두 줄로 줄이면 됩니다.",
+      created_at: iso(54),
+      replied_at: iso(53),
+      acked: true,
+      meeting_id: "mtg0",
+      topic: "연말 이벤트 이름 후보",
+      turn_index: 2,
+      max_turns: 2,
+      turns_left: 0
+    },
+    {
+      id: "m1t1",
+      message: "[자동 회의 1/4] 주제: 12월 정산 공지 문구",
+      source: "agent-room",
+      status: "done",
+      reply:
+        "정산 공지는 세 문장이면 충분합니다.\n\n1) 정산 날짜와 시각\n2) 확인해야 할 항목 두 가지\n3) 늦게 확인한 경우의 안내 한 줄",
+      created_at: iso(31),
+      replied_at: iso(30),
+      acked: true,
+      meeting_id: "mtg1",
+      topic: "12월 정산 공지 문구",
+      turn_index: 1,
+      max_turns: 4,
+      turns_left: 3
+    },
+    {
+      id: "m1t2",
+      message:
+        "[자동 회의 2/4] 주제: 12월 정산 공지 문구\n\n[직전 답변 · 메타 뮤즈]\n> 정산 공지는 세 문장이면 충분합니다.\n\n직전 발언을 이어받아 실행 관점에서 보완해 주세요.",
+      source: "pickle",
+      status: "done",
+      reply:
+        "문장은 세 개로 두되, 둘째 문장에 닉네임 표기 규칙을 넣겠습니다. 이모지는 이름 뒤에 한 번만 붙입니다.",
+      created_at: iso(29),
+      replied_at: iso(28),
+      acked: true,
+      meeting_id: "mtg1",
+      topic: "12월 정산 공지 문구",
+      turn_index: 2,
+      max_turns: 4,
+      turns_left: 2
+    },
+    {
+      id: "m1t3",
+      message:
+        "[자동 회의 3/4] 주제: 12월 정산 공지 문구\n\n[직전 답변 · 피클AI]\n> 둘째 문장에 닉네임 표기 규칙을 넣겠습니다.\n\n직전 발언을 이어받아 기획·카피 관점에서 정리해 주세요.",
+      source: "agent-room",
+      status: "done",
+      reply:
+        "최종 안입니다.\n\n「12월 정산은 12월 20일 밤 10시에 시작합니다. 닉네임과 이모지 표기를 한 번만 확인해 주세요. 늦게 확인하셔도 순서대로 반영합니다.」",
+      created_at: iso(27),
+      replied_at: iso(26),
+      acked: true,
+      meeting_id: "mtg1",
+      topic: "12월 정산 공지 문구",
+      turn_index: 3,
+      max_turns: 4,
+      turns_left: 1
+    },
+    {
+      id: "m1t4",
+      message:
+        "[자동 회의 4/4] 주제: 12월 정산 공지 문구\n\n[직전 답변 · 메타 뮤즈]\n> 「12월 정산은 12월 20일 밤 10시에 시작합니다…」\n\n직전 발언을 이어받아 실행 관점에서 보완해 주세요.",
+      source: "pickle",
+      status: "pending",
+      reply: null,
+      created_at: iso(25),
+      replied_at: null,
+      acked: false,
+      meeting_id: "mtg1",
+      topic: "12월 정산 공지 문구",
+      turn_index: 4,
+      max_turns: 4,
+      turns_left: 0
+    },
+    {
+      id: "m2t1",
+      message: "[자동 회의 1/2] 주제: 새벽 브리핑 첫 줄",
+      source: "agent-room",
+      status: "done",
+      reply: "첫 줄은 날씨 한 마디와 오늘의 한 가지로 고정하는 편이 좋습니다.",
+      created_at: iso(6),
+      replied_at: iso(5),
+      acked: true,
+      meeting_id: "mtg2",
+      topic: "새벽 브리핑 첫 줄",
+      turn_index: 1,
+      max_turns: 2,
+      turns_left: 1
+    },
+    {
+      id: "m2t2",
+      message:
+        "[자동 회의 2/2] 주제: 새벽 브리핑 첫 줄\n\n[직전 답변 · 메타 뮤즈]\n> 첫 줄은 날씨 한 마디와 오늘의 한 가지로 고정하는 편이 좋습니다.\n\n직전 발언을 이어받아 실행 관점에서 보완해 주세요.",
+      source: "pickle",
+      status: "done",
+      reply: "첫 줄 형식은 '기온 · 오늘의 한 가지'로 두겠습니다. 매일 같은 틀로 보냅니다.",
+      created_at: iso(4),
+      replied_at: iso(3),
+      acked: true,
+      meeting_id: "mtg2",
+      topic: "새벽 브리핑 첫 줄",
+      turn_index: 2,
+      max_turns: 2,
+      turns_left: 0
+    }
+  ];
+
+  sessionStorage.setItem("aio_web_token", "preview-token");
+  sessionStorage.setItem("aio_web_email", "preview@example.com");
+  sessionStorage.setItem(
+    "aio_web_orders",
+    JSON.stringify([
+      {
+        id: "o1",
+        message: "이번 주 밴드 공지 문구를 조금 더 담백하게 다듬어 줘",
+        target: "muse",
+        status: "done",
+        reply: FEED[0].reply,
+        at: FEED[0].created_at
+      },
+      {
+        id: "o2",
+        message: "정산 표에 빠진 닉네임이 있는지 한 번만 더 봐 줘",
+        target: "pickle",
+        status: "pending",
+        reply: null,
+        at: iso(2)
+      }
+    ])
+  );
+
+  window.AI_OFFICE_CONFIG = {
+    RELAY_URL: "https://preview.invalid",
+    GOOGLE_CLIENT_ID: "preview.apps.googleusercontent.com"
+  };
+
+  var counter = 0;
+  function respond(data) {
+    return Promise.resolve({
+      ok: true,
+      status: 200,
+      json: function () {
+        return Promise.resolve(data);
+      }
+    });
+  }
+
+  window.fetch = function (url, options) {
+    var target = String(url);
+    var body = {};
+    try {
+      body = options && options.body ? JSON.parse(options.body) : {};
+    } catch (error) {
+      body = {};
+    }
+    if (target.indexOf("/api/agent-chat/feed") >= 0) {
+      return respond({ items: FEED, count: FEED.length });
+    }
+    if (target.indexOf("/api/muse-chat/ack") >= 0) {
+      return respond({ items: [] });
+    }
+    if (target.indexOf("/api/muse-chat/send") >= 0) {
+      counter += 1;
+      var turns = Number(body.meeting_turns || 1);
+      var item = {
+        id: "preview-" + counter,
+        message:
+          turns > 1
+            ? "[자동 회의 1/" + turns + "] 주제: " + (body.topic || body.message)
+            : body.message,
+        source: turns > 1 ? "agent-room" : body.source || "web",
+        status: "pending",
+        reply: null,
+        created_at: new Date().toISOString(),
+        replied_at: null,
+        acked: false,
+        meeting_id: turns > 1 ? "preview-meeting-" + counter : null,
+        topic: turns > 1 ? body.topic || body.message : null,
+        turn_index: 1,
+        max_turns: turns,
+        turns_left: Math.max(0, turns - 1)
+      };
+      FEED.push(item);
+      return respond({ item: item });
+    }
+    return respond({});
+  };
+})();
