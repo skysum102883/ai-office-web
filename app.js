@@ -220,7 +220,10 @@
         } else if (result.status === 503) {
           setLoginError("릴레이에 GOOGLE_CLIENT_ID가 설정되지 않았습니다.");
         } else {
-          setLoginError("구글 토큰을 확인하지 못했습니다. 다시 시도해 주세요.");
+          setLoginError(
+            "구글 토큰을 확인하지 못했습니다." +
+              (data && data.detail ? " (" + data.detail + ")" : " 다시 시도해 주세요.")
+          );
         }
         return;
       }
