@@ -193,6 +193,13 @@
     }
   ];
 
+  // ?idle=1 이면 진행 중인 회의를 빼고 '평상시' 무대를 확인합니다.
+  if (/[?&]idle=1(&|$)/.test(window.location.search)) {
+    FEED = FEED.filter(function (item) {
+      return item.status !== "pending" || !item.meeting_id;
+    });
+  }
+
   sessionStorage.setItem("aio_web_token", "preview-token");
   sessionStorage.setItem("aio_web_email", "preview@example.com");
   sessionStorage.setItem(

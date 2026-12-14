@@ -793,123 +793,396 @@ button {
   border: 1px solid #e2d8c4;
   box-shadow: var(--shadow);
   overflow: hidden;
-  background: #eef1ea;
+  background: #e9e3d6;
   line-height: 0;
 }
 
-.scene {
+/* 무대: 원본 배경 비율(1672 × 941)을 그대로 유지합니다. */
+.stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1672 / 941;
+  container-type: inline-size;
+  isolation: isolate;
+  overflow: hidden;
+  line-height: 1.25;
+}
+
+.stage__bg {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
-  height: auto;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  -webkit-user-drag: none;
 }
 
-.scene .zone,
-.scene .chip {
+.stage__vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 7cqi rgba(46, 33, 12, 0.22);
+  background: radial-gradient(120% 90% at 50% 40%, rgba(255, 244, 214, 0) 55%, rgba(38, 26, 8, 0.16) 100%);
+}
+
+/* ---------- 구역 핫스팟 ---------- */
+.hotspot {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: 2.2cqi;
   cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
 
-.scene .zone:focus,
-.scene .chip:focus {
+.hotspot--hall {
+  left: 36.5%;
+  top: 3%;
+  width: 27%;
+  height: 37%;
+}
+
+.hotspot--library {
+  left: 9.5%;
+  top: 21%;
+  width: 24%;
+  height: 29%;
+}
+
+.hotspot--intel {
+  left: 65.5%;
+  top: 21%;
+  width: 28.5%;
+  height: 28%;
+}
+
+.hotspot--tea {
+  left: 55%;
+  top: 49%;
+  width: 30%;
+  height: 37%;
+}
+
+.hotspot__ring {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: 0.2cqi solid transparent;
+  background: transparent;
+  transition: background 180ms ease, border-color 180ms ease;
+  pointer-events: none;
+}
+
+.hotspot:hover .hotspot__ring,
+.hotspot:focus-visible .hotspot__ring {
+  background: rgba(255, 240, 205, 0.12);
+  border-color: rgba(255, 226, 165, 0.8);
+}
+
+.hotspot:focus-visible {
   outline: none;
 }
 
-.scene .zone .zone__glow {
-  transition: opacity 160ms ease;
+/* 진행 중 표시는 칩의 점과 글자색으로만 알립니다(무대를 덮는 사각 채움 금지). */
+.hotspot.is-live .hotspot__status {
+  color: #b0731a;
+  font-weight: 600;
 }
 
-.scene .zone:hover .zone__glow,
-.scene .zone:focus-visible .zone__glow {
-  opacity: 0.9;
+.hotspot.is-live .hotspot__status::before {
+  content: "● ";
+  color: #d98b1f;
+  animation: livePulse 2.2s ease-in-out infinite;
 }
 
-.scene .chip {
-  transition: transform 160ms ease;
-}
-
-.scene .chip:hover {
-  transform: translateY(-2px);
-}
-
-.scene .chip:focus-visible rect:first-of-type {
-  stroke-width: 3;
-}
-
-.scene .chip.is-live rect {
-  animation: chipPulse 2.4s ease-in-out infinite;
-}
-
-@keyframes chipPulse {
+@keyframes livePulse {
   0%,
   100% {
-    stroke-opacity: 1;
-  }
-  50% {
-    stroke-opacity: 0.35;
-  }
-}
-
-.scene .fig {
-  animation: figBob 4.8s ease-in-out infinite;
-}
-
-.scene .fig--mid {
-  animation-duration: 5.6s;
-  animation-delay: -1.4s;
-}
-
-.scene .fig--fast {
-  animation-duration: 4s;
-  animation-delay: -0.7s;
-}
-
-.scene .fig--slow {
-  animation-duration: 6.4s;
-}
-
-@keyframes figBob {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-2px);
-  }
-}
-
-.scene .petal {
-  animation: petalFall var(--dur, 11s) linear infinite;
-  transform-box: fill-box;
-  transform-origin: center;
-}
-
-@keyframes petalFall {
-  0% {
-    transform: translate(0, 0) rotate(0deg);
-    opacity: 0;
-  }
-  14% {
-    opacity: 0.9;
-  }
-  80% {
-    opacity: 0.7;
-  }
-  100% {
-    transform: translate(var(--dx, 14px), 96px) rotate(220deg);
-    opacity: 0;
-  }
-}
-
-.scene .lantern-glow {
-  animation: lanternPulse 4.4s ease-in-out infinite;
-}
-
-@keyframes lanternPulse {
-  0%,
-  100% {
-    opacity: 0.6;
+    opacity: 0.35;
   }
   50% {
     opacity: 1;
+  }
+}
+
+.hotspot__chip {
+  position: absolute;
+  display: inline-flex;
+  flex-direction: row;
+  align-items: baseline;
+  gap: 0.55cqi;
+  padding: 0.55cqi 1cqi 0.6cqi;
+  border-radius: 1.2cqi;
+  background: rgba(253, 247, 233, 0.93);
+  border: 0.16cqi solid rgba(178, 144, 82, 0.55);
+  box-shadow: 0 0.35cqi 1.2cqi rgba(44, 32, 12, 0.28);
+  line-height: 1.15;
+  text-align: left;
+  white-space: nowrap;
+  transition: transform 160ms ease, background 160ms ease;
+  pointer-events: none;
+}
+
+.hotspot:hover .hotspot__chip {
+  transform: translateY(-0.4cqi);
+  background: rgba(255, 251, 240, 0.98);
+}
+
+.hotspot--hall .hotspot__chip {
+  left: 50%;
+  top: 0;
+  transform: translateX(-50%);
+}
+
+.hotspot--hall:hover .hotspot__chip {
+  transform: translateX(-50%) translateY(-0.4cqi);
+}
+
+.hotspot--library .hotspot__chip {
+  left: 6%;
+  bottom: 6%;
+}
+
+.hotspot--intel .hotspot__chip {
+  right: 6%;
+  bottom: 6%;
+}
+
+.hotspot--tea .hotspot__chip {
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+}
+
+.hotspot--tea:hover .hotspot__chip {
+  transform: translateX(-50%) translateY(-0.4cqi);
+}
+
+.hotspot__name {
+  font-size: 1.45cqi;
+  font-weight: 700;
+  color: #33291b;
+}
+
+.hotspot__name em {
+  font-style: normal;
+  font-size: 1.1cqi;
+  font-weight: 400;
+  color: #8c7a5c;
+}
+
+.hotspot__status {
+  font-size: 1.18cqi;
+  color: #7a6444;
+}
+
+.hotspot.is-live .hotspot__status {
+  color: #b1731c;
+  font-weight: 600;
+}
+
+/* ---------- 무대 위 5인 ---------- */
+.stage__actors {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.actor {
+  position: absolute;
+  height: var(--actor-h, 11.4cqi);
+  width: calc(var(--actor-h, 11.4cqi) * var(--ar, 0.42));
+  padding: 0;
+  border: 0;
+  background: transparent;
+  transform: translate(-50%, -100%);
+  transition: left var(--walk, 0s) linear, top var(--walk, 0s) linear;
+  pointer-events: auto;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  will-change: left, top;
+}
+
+.actor:focus-visible {
+  outline: 0.24cqi solid rgba(255, 224, 160, 0.95);
+  outline-offset: 0.5cqi;
+  border-radius: 1cqi;
+}
+
+.actor__figure {
+  position: absolute;
+  inset: 0;
+  transform: scaleX(var(--flip, 1));
+  transform-origin: 50% 100%;
+}
+
+.actor__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: 50% 100%;
+  filter: drop-shadow(0 0.5cqi 0.8cqi rgba(28, 18, 4, 0.35));
+  animation: actorBreath 5.2s ease-in-out infinite;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.actor.is-walking .actor__img {
+  animation: actorStep 0.62s ease-in-out infinite;
+}
+
+.actor--s2 .actor__img {
+  animation-delay: -1.3s;
+}
+
+.actor--s3 .actor__img {
+  animation-delay: -2.6s;
+}
+
+.actor--s4 .actor__img {
+  animation-delay: -0.7s;
+}
+
+.actor--s5 .actor__img {
+  animation-delay: -3.4s;
+}
+
+@keyframes actorBreath {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-1.2%) rotate(-0.4deg);
+  }
+}
+
+@keyframes actorStep {
+  0%,
+  100% {
+    transform: translateY(0) rotate(-1.1deg);
+  }
+  25% {
+    transform: translateY(-6%) rotate(0.6deg);
+  }
+  50% {
+    transform: translateY(0) rotate(1.1deg);
+  }
+  75% {
+    transform: translateY(-6%) rotate(-0.6deg);
+  }
+}
+
+.actor__shadow {
+  position: absolute;
+  left: 50%;
+  bottom: -3%;
+  width: 78%;
+  height: 9%;
+  transform: translateX(-50%);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(32, 22, 6, 0.42), rgba(32, 22, 6, 0));
+  transition: transform 220ms ease, opacity 220ms ease;
+  pointer-events: none;
+}
+
+.actor.is-walking .actor__shadow {
+  transform: translateX(-50%) scaleX(0.88) scaleY(0.85);
+  opacity: 0.72;
+}
+
+.actor__tag {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% - 0.4cqi);
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.15cqi;
+  padding: 0.28cqi 0.72cqi 0.36cqi;
+  border-radius: 3cqi;
+  background: rgba(28, 22, 14, 0.72);
+  border: 0.13cqi solid rgba(255, 226, 170, 0.5);
+  color: #fdf6e6;
+  font-size: 1.02cqi;
+  line-height: 1.1;
+  white-space: nowrap;
+  box-shadow: 0 0.3cqi 1cqi rgba(20, 14, 4, 0.35);
+  transition: background 160ms ease, opacity 200ms ease;
+  pointer-events: none;
+}
+
+.actor__tag b {
+  font-weight: 700;
+  color: #ffeccb;
+}
+
+.actor__state {
+  font-weight: 400;
+  color: #e8dcc4;
+  opacity: 0.9;
+}
+
+.actor:hover .actor__tag,
+.actor:focus-visible .actor__tag {
+  background: rgba(120, 74, 18, 0.86);
+}
+
+.actor.is-gathered .actor__tag {
+  border-color: rgba(255, 208, 120, 0.85);
+  background: rgba(70, 44, 12, 0.78);
+}
+
+.stage__hint {
+  position: absolute;
+  right: 1.4cqi;
+  bottom: 1cqi;
+  margin: 0;
+  padding: 0.45cqi 0.9cqi;
+  border-radius: 3cqi;
+  background: rgba(24, 18, 10, 0.42);
+  color: rgba(255, 246, 226, 0.88);
+  font-size: 1.05cqi;
+  line-height: 1.2;
+  pointer-events: none;
+}
+
+/* 캐릭터가 작은 화면: 이름표는 숨기고 구역 카드로 안내 */
+@media (max-width: 620px) {
+  .actor__tag {
+    display: none;
+  }
+
+  .stage__hint {
+    display: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .office-stage {
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .stage {
+    min-width: 620px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .actor {
+    transition: none;
+  }
+
+  .actor__img,
+  .actor.is-walking .actor__img,
+  .hotspot.is-live .hotspot__status::before {
+    animation: none;
   }
 }
 
@@ -1138,10 +1411,6 @@ button {
 
 @media (prefers-reduced-motion: reduce) {
   .dots i,
-  .scene .fig,
-  .scene .petal,
-  .scene .lantern-glow,
-  .scene .chip.is-live rect,
   .sheet__panel {
     animation: none;
   }

@@ -786,7 +786,11 @@
       autoGrow(input);
       await syncRoom({ force: true });
       if (meeting) toast(state.turns + "턴 자동 회의를 시작했습니다.");
-      else if (lounge) toast("☕ 티타임에 말을 걸었습니다. 원영 다음에 서연이 답합니다.");
+      else if (lounge) {
+        toast("☕ 티타임에 말을 걸었습니다. 원영 다음에 서연이 답합니다.");
+        stage.teaHint = true;
+        refreshOffice();
+      }
     } catch (error) {
       if (error.message !== "unauthorized") toast(error.message, true);
     } finally {
@@ -903,6 +907,7 @@
     });
     const note = $("office-note");
     if (note) note.textContent = status.note;
+    stageApply(status);
   }
 
   async function syncOffice() {
@@ -929,6 +934,7 @@
       openIntelSheet();
       return;
     }
+    stage.teaHint = zone === "tea";
     const input = $("room-input");
     if (zone === "hall") {
       state.mode = "meeting";
@@ -957,7 +963,340 @@
       switchTab("room");
       if (input) input.focus();
       toast("매화 다실 — ☕ 티타임으로 들어갑니다.");
+      stageSetMode("tea");
     }
+  }
+
+  // ------------------------------------------------------------ 천마각 무대
+  // 3D 배경 위를 다섯 사람이 실제로 걸어 다닙니다.
+  // 좌표는 모두 무대 크기 대비 %(가로/세로)이고, 걷는 길은 아래 길목 그래프를 따라갑니다.
+  // (건물 사이를 곧장 가로지르면 파빌리온 지붕 위를 걷는 것처럼 보이기 때문입니다.)
+  const STAGE_NODES = {
+    hall: [51.5, 34.0],
+    steps: [50.5, 41.0],
+    plazaN: [46.0, 47.0],
+    plazaC: [43.0, 55.0],
+    plazaL: [35.0, 57.0],
+    libDoor: [33.5, 46.0],
+    plazaR: [55.0, 46.5],
+    rightWalk: [65.5, 41.5],
+    intelDoor: [72.0, 40.5],
+    intel: [77.5, 43.5],
+    pondN: [55.0, 63.0],
+    pavDoor: [64.5, 71.5],
+    pav: [69.0, 76.0],
+    pavR: [78.0, 75.0],
+  };
+
+  const STAGE_LINKS = [
+    ["hall", "steps"],
+    ["steps", "plazaN"],
+    ["plazaN", "plazaC"],
+    ["plazaN", "plazaR"],
+    ["plazaR", "rightWalk"],
+    ["plazaC", "plazaL"],
+    ["plazaC", "pondN"],
+    ["plazaL", "libDoor"],
+    ["rightWalk", "intelDoor"],
+    ["intelDoor", "intel"],
+    ["pondN", "pavDoor"],
+    ["pavDoor", "pav"],
+    ["pav", "pavR"],
+  ];
+
+  const STAGE_MEMBERS = [
+    {
+      key: "master",
+      node: "hall",
+      home: [51.5, 35.5],
+      meeting: [50.4, 30.5],
+      tea: [65.0, 72.8],
+      wander: ["hall", "steps", "plazaN"],
+    },
+    {
+      key: "seoyeon",
+      node: "intel",
+      home: [75.5, 46.0],
+      meeting: [59.5, 34.0],
+      tea: [74.5, 78.2],
+      wander: ["intel", "rightWalk", "plazaN"],
+    },
+    {
+      key: "wonyoung",
+      node: "libDoor",
+      home: [33.5, 44.0],
+      meeting: [41.5, 34.0],
+      tea: [67.5, 78.2],
+      wander: ["libDoor", "plazaL", "plazaN"],
+    },
+    {
+      key: "sullyoon",
+      node: "pav",
+      home: [67.0, 76.5],
+      meeting: [45.5, 37.5],
+      tea: [70.5, 75.2],
+      wander: ["pav", "pondN", "pavDoor"],
+    },
+    {
+      key: "karina",
+      node: "pavDoor",
+      home: [65.8, 72.0],
+      meeting: [55.5, 37.5],
+      tea: [76.5, 73.2],
+      wander: ["pavDoor", "pondN", "plazaC"],
+    },
+  ];
+
+  const STAGE_TAGS = {
+    idle: {
+      master: "",
+      seoyeon: " · 대기",
+      wonyoung: " · 대기",
+      sullyoon: " · 합류 대기",
+      karina: " · 합류 대기",
+    },
+    meeting: {
+      master: " · 회의 주재",
+      seoyeon: " · 회의 중",
+      wonyoung: " · 회의 중",
+      sullyoon: " · 회의 중",
+      karina: " · 회의 중",
+    },
+    tea: {
+      master: " · 다실",
+      seoyeon: " · 티타임",
+      wonyoung: " · 티타임",
+      sullyoon: " · 티타임",
+      karina: " · 티타임",
+    },
+  };
+
+  const STAGE_INFO = {
+    master: "천마 — 천마각의 주인. 회의는 늘 천마전 탁자에서 시작합니다.",
+    seoyeon: "서연 — 정보각 담당. 경품·설문 수집과 보고를 맡은 직전제자.",
+    wonyoung: "원영 — 비서 서고 담당. 공모전과 전략 안건을 세우는 2대 제자.",
+    sullyoon: "설윤 — 매화 다실 쪽에서 합류를 기다리는 멤버.",
+    karina: "카리나 — 마당과 다실 길목에서 합류를 기다리는 멤버.",
+  };
+
+  const STAGE_GRAPH = (function () {
+    const graph = {};
+    STAGE_LINKS.forEach(function (link) {
+      (graph[link[0]] = graph[link[0]] || []).push(link[1]);
+      (graph[link[1]] = graph[link[1]] || []).push(link[0]);
+    });
+    return graph;
+  })();
+
+  const stage = {
+    ready: false,
+    mode: "idle",
+    teaHint: false,
+    reduced: false,
+    walkers: [],
+  };
+
+  function stagePath(from, to) {
+    if (!from || !to || from === to) return [];
+    const prev = {};
+    const seen = {};
+    const queue = [from];
+    seen[from] = true;
+    while (queue.length) {
+      const current = queue.shift();
+      if (current === to) break;
+      (STAGE_GRAPH[current] || []).forEach(function (next) {
+        if (seen[next]) return;
+        seen[next] = true;
+        prev[next] = current;
+        queue.push(next);
+      });
+    }
+    if (!prev[to]) return [];
+    const path = [];
+    let node = to;
+    while (node !== from) {
+      path.unshift(node);
+      node = prev[node];
+    }
+    return path;
+  }
+
+  function stageInit() {
+    if (stage.ready) return;
+    const root = $("stage-actors");
+    if (!root) return;
+    stage.reduced =
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    STAGE_MEMBERS.forEach(function (cfg, index) {
+      const el = root.querySelector('[data-member="' + cfg.key + '"]');
+      if (!el) return;
+      const walker = {
+        cfg: cfg,
+        el: el,
+        stateEl: el.querySelector(".actor__state"),
+        node: cfg.node,
+        x: cfg.home[0],
+        y: cfg.home[1],
+        queue: [],
+        stepTimer: null,
+        moveTimer: null,
+        queueTimer: null,
+        walking: false,
+        gathered: false,
+      };
+      stage.walkers.push(walker);
+      el.classList.add("actor--s" + (index + 1));
+      el.style.setProperty("--walk", "0s");
+      el.style.left = cfg.home[0] + "%";
+      el.style.top = cfg.home[1] + "%";
+      el.style.zIndex = String(12 + Math.round(cfg.home[1]));
+      el.addEventListener("click", function (event) {
+        event.stopPropagation();
+        toast(STAGE_INFO[cfg.key]);
+      });
+    });
+
+    // 좁은 화면에서는 무대가 가로로 스크롤되므로 가운데(천마전)부터 보여 줍니다.
+    const box = document.querySelector(".office-stage");
+    if (box && box.scrollWidth > box.clientWidth + 8) {
+      box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
+    }
+
+    stage.ready = true;
+    if (stage.reduced) return;
+    stage.walkers.forEach(function (walker, index) {
+      walker.stepTimer = setTimeout(function () {
+        stageIdle(walker);
+      }, 1200 + index * 850);
+    });
+  }
+
+  // 한 걸음: % 거리를 화면 비율로 환산해 걷는 시간을 정합니다(초당 약 9.5%).
+  function stageMove(walker, point, instant) {
+    const dx = point[0] - walker.x;
+    const dy = point[1] - walker.y;
+    const dist = Math.sqrt(dx * dx + dy * dy * 0.3167);
+    if (dist < 0.4) return 0;
+
+    const duration = instant || stage.reduced ? 0 : Math.min(7, Math.max(0.9, dist / 9.5));
+    walker.x = point[0];
+    walker.y = point[1];
+    walker.el.style.setProperty("--flip", dx < -0.4 ? "-1" : "1");
+    walker.el.style.setProperty("--walk", duration.toFixed(2) + "s");
+    walker.el.style.zIndex = String(12 + Math.round(walker.y));
+    // --walk(이동 시간)를 먼저 확정한 뒤 위치를 옮겨야 transition이 새 시간으로 돕니다.
+    void walker.el.offsetWidth;
+    walker.el.style.left = walker.x + "%";
+    walker.el.style.top = walker.y + "%";
+
+    clearTimeout(walker.moveTimer);
+    if (!duration) {
+      walker.el.classList.remove("is-walking");
+      walker.walking = false;
+      return 0;
+    }
+    walker.walking = true;
+    walker.el.classList.add("is-walking");
+    walker.moveTimer = setTimeout(function () {
+      walker.walking = false;
+      walker.el.classList.remove("is-walking");
+    }, duration * 1000 + 90);
+    return duration;
+  }
+
+  // 길목 그래프를 따라 목적지까지 이어서 걷습니다.
+  function stageTravel(walker, nodeName, endPoint, done) {
+    const path = stagePath(walker.node, nodeName);
+    const stops = path.slice(1).map(function (name) {
+      return { point: STAGE_NODES[name], node: name };
+    });
+    if (endPoint) stops.push({ point: endPoint, node: nodeName });
+    else if (path.length) stops[stops.length - 1].node = nodeName;
+    if (!stops.length) stops.push({ point: endPoint || STAGE_NODES[nodeName], node: nodeName });
+
+    walker.queue = stops;
+    walker.done = done || null;
+    clearTimeout(walker.queueTimer);
+    stageNextStop(walker);
+  }
+
+  function stageNextStop(walker) {
+    if (!walker.queue.length) {
+      walker.node = walker.queueNode || walker.node;
+      const done = walker.done;
+      walker.done = null;
+      if (done) done();
+      return;
+    }
+    const stop = walker.queue.shift();
+    walker.queueNode = stop.node;
+    const duration = stageMove(walker, stop.point);
+    clearTimeout(walker.queueTimer);
+    walker.queueTimer = setTimeout(function () {
+      stageNextStop(walker);
+    }, duration * 1000 + 70);
+  }
+
+  function stageIdle(walker) {
+    clearTimeout(walker.stepTimer);
+    if (stage.mode !== "idle" || walker.gathered) return;
+    if (document.hidden) {
+      walker.stepTimer = setTimeout(function () {
+        stageIdle(walker);
+      }, 4000);
+      return;
+    }
+    const pool = walker.cfg.wander.filter(function (name) {
+      return name !== walker.node;
+    });
+    const target = pool.length ? pool[Math.floor(Math.random() * pool.length)] : walker.cfg.node;
+    stageTravel(walker, target, walker.cfg.home, function () {
+      walker.node = target;
+      walker.stepTimer = setTimeout(function () {
+        stageIdle(walker);
+      }, 1600 + Math.random() * 3200);
+    });
+  }
+
+  function stageSetMode(mode) {
+    stageInit();
+    if (!stage.ready || stage.mode === mode) return;
+    stage.mode = mode;
+    stage.walkers.forEach(function (walker) {
+      clearTimeout(walker.stepTimer);
+      clearTimeout(walker.queueTimer);
+      if (mode === "idle") {
+        walker.gathered = false;
+        walker.el.classList.remove("is-gathered");
+        if (walker.stateEl) walker.stateEl.textContent = STAGE_TAGS.idle[walker.cfg.key];
+        stageTravel(walker, walker.cfg.node, walker.cfg.home, function () {
+          walker.stepTimer = setTimeout(function () {
+            stageIdle(walker);
+          }, 1500 + Math.random() * 2500);
+        });
+        return;
+      }
+      walker.gathered = true;
+      walker.el.classList.add("is-gathered");
+      if (walker.stateEl) walker.stateEl.textContent = STAGE_TAGS[mode][walker.cfg.key];
+      if (mode === "meeting") {
+        stageTravel(walker, "hall", walker.cfg.meeting);
+      } else {
+        stageTravel(walker, walker.cfg.key === "sullyoon" ? "pav" : "pavDoor", walker.cfg.tea);
+      }
+    });
+  }
+
+  // 피드 상태에 따라 모드를 정합니다: 자동 회의 진행 중 → 천마전, 티타임 → 다실.
+  function stageApply(status) {
+    stageInit();
+    if (!stage.ready) return;
+    const mode = status.hall.live ? "meeting" : stage.teaHint ? "tea" : "idle";
+    if (mode === "meeting") stage.teaHint = false;
+    stageSetMode(mode);
   }
 
   // ------------------------------------------------------------ intel sheet
