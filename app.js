@@ -44,6 +44,7 @@
     previousHidden: new Set(),
     orderTimer: null,
     roomTimer: null,
+    officeTimer: null,
     acked: new Set(),
     acking: new Set(),
     googleReady: false,
@@ -289,6 +290,8 @@
   function signOut(message) {
     clearTimeout(state.orderTimer);
     clearTimeout(state.roomTimer);
+    clearTimeout(state.officeTimer);
+    closeIntelSheet();
     state.token = "";
     state.email = "";
     state.orders = [];
@@ -791,6 +794,280 @@
     }
   }
 
+  // ------------------------------------------------------------ office view
+  // 천마각 화면의 상태 문구는 모두 실제 피드에서 계산합니다(없는 수치는 만들지 않음).
+  function isToday(iso) {
+    if (!iso) return false;
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return false;
+    const now = new Date();
+    return (
+      date.getFullYear() === now.getFullYear() &&
+      date.getMonth() === now.getMonth() &&
+      date.getDate() === now.getDate()
+    );
+  }
+
+  function officeStatus() {
+    const items = state.feed || [];
+    const done = items.filter(function (item) {
+      return item.status === "done" && item.reply;
+    });
+    const pending = items.filter(function (item) {
+      return item.status === "pending";
+    });
+    const meetings = items.filter(function (item) {
+      return item.meeting_id && !isLoungeItem(item);
+    });
+    const pendingMeeting = meetings
+      .filter(function (item) {
+        return item.status === "pending";
+      })
+      .pop();
+    const lounges = items.filter(isLoungeItem);
+    const muse = done.filter(function (item) {
+      return item.source !== "pickle";
+    });
+    const pickle = done.filter(function (item) {
+      return item.source === "pickle";
+    });
+    const openQuestions = pending.filter(function (item) {
+      return !item.meeting_id;
+    });
+
+    const lastMuse = muse.length ? muse[muse.length - 1] : null;
+    const lastPickle = pickle.length ? pickle[pickle.length - 1] : null;
+    const lastMeeting = meetings.length ? meetings[meetings.length - 1] : null;
+
+    const hall = pendingMeeting
+      ? {
+          text: "회의 " + pendingMeeting.turn_index + "/" + pendingMeeting.max_turns + " 진행",
+          live: true,
+        }
+      : lastMeeting
+        ? { text: "회의 " + (formatTime(lastMeeting.created_at) || "대기"), live: false }
+        : { text: "자동 회의 대기", live: false };
+
+    const library = lastMuse
+      ? { text: "원영 " + (formatTime(lastMuse.replied_at || lastMuse.created_at) || "대기"), live: false }
+      : { text: "원영 · 대기", live: false };
+
+    const intel = lastPickle
+      ? { text: "서연 " + (formatTime(lastPickle.replied_at || lastPickle.created_at) || "대기"), live: false }
+      : { text: "서연 · 대기", live: false };
+
+    const tea = lounges.length
+      ? { text: "티타임 " + Math.ceil(lounges.length / 2) + "회", live: false }
+      : { text: "티타임 대기", live: false };
+
+    const todayCount = done.filter(function (item) {
+      return isToday(item.replied_at || item.created_at);
+    }).length;
+
+    const note =
+      items.length === 0
+        ? "아직 비서실에 오간 기록이 없습니다. 아래 구역에서 첫 말을 걸어 보세요."
+        : "오늘 답변 " +
+          todayCount +
+          "건 · 원영 " +
+          muse.length +
+          " · 서연 " +
+          pickle.length +
+          (pending.length ? " · 답변 대기 " + pending.length : " · 대기 없음");
+
+    return { hall: hall, library: library, intel: intel, tea: tea, note: note };
+  }
+
+  function refreshOffice() {
+    const status = officeStatus();
+    ["hall", "library", "intel", "tea"].forEach(function (zone) {
+      const sceneText = document.getElementById("scene-" + zone + "-status");
+      if (sceneText) sceneText.textContent = status[zone].text;
+      document.querySelectorAll('[data-zone-status="' + zone + '"]').forEach(function (node) {
+        node.textContent = status[zone].text;
+      });
+      document.querySelectorAll('[data-zone="' + zone + '"]').forEach(function (node) {
+        node.classList.toggle("is-live", status[zone].live);
+      });
+    });
+    const note = $("office-note");
+    if (note) note.textContent = status.note;
+  }
+
+  async function syncOffice() {
+    clearTimeout(state.officeTimer);
+    try {
+      await syncRoom();
+    } catch (error) {
+      /* 다음 차례에 다시 시도합니다. */
+    }
+    refreshOffice();
+    scheduleOffice();
+  }
+
+  function scheduleOffice() {
+    clearTimeout(state.officeTimer);
+    if (state.tab !== "office") return;
+    state.officeTimer = setTimeout(function () {
+      syncOffice();
+    }, ROOM_POLL_MS);
+  }
+
+  function openZone(zone) {
+    if (zone === "intel") {
+      openIntelSheet();
+      return;
+    }
+    const input = $("room-input");
+    if (zone === "hall") {
+      state.mode = "meeting";
+      sessionStorage.setItem(K.mode, state.mode);
+      applyMode();
+      switchTab("room");
+      if (input) input.focus();
+      toast("천마전 — 원영이 먼저 답하는 자동 회의를 준비했습니다.");
+      return;
+    }
+    if (zone === "library") {
+      state.mode = "meeting";
+      state.roomTarget = "muse";
+      sessionStorage.setItem(K.mode, state.mode);
+      sessionStorage.setItem(K.roomTarget, state.roomTarget);
+      applyMode();
+      switchTab("room");
+      if (input) input.focus();
+      toast("비서 서고 — 공모전·전략 안건을 회의로 정리합니다.");
+      return;
+    }
+    if (zone === "tea") {
+      state.mode = "lounge";
+      sessionStorage.setItem(K.mode, state.mode);
+      applyMode();
+      switchTab("room");
+      if (input) input.focus();
+      toast("매화 다실 — ☕ 티타임으로 들어갑니다.");
+    }
+  }
+
+  // ------------------------------------------------------------ intel sheet
+  function sheetRow(title, meta) {
+    const item = el("li");
+    item.appendChild(el("span", null, title));
+    if (meta) item.appendChild(el("span", "sheet__meta", meta));
+    return item;
+  }
+
+  function openIntelSheet() {
+    const sheet = $("intel-sheet");
+    const body = $("intel-body");
+    if (!sheet || !body) return;
+    body.textContent = "";
+
+    const items = state.feed || [];
+    const done = items.filter(function (item) {
+      return item.status === "done" && item.reply;
+    });
+    const pending = items.filter(function (item) {
+      return item.status === "pending";
+    });
+    const muse = done.filter(function (item) {
+      return item.source !== "pickle";
+    });
+    const pickle = done.filter(function (item) {
+      return item.source === "pickle";
+    });
+
+    const stats = el("ul", "sheet__stats");
+    [
+      ["오늘", done.filter(function (item) {
+        return isToday(item.replied_at || item.created_at);
+      }).length],
+      ["서연", pickle.length],
+      ["원영", muse.length],
+      ["대기", pending.length],
+    ].forEach(function (pair) {
+      const cell = el("li");
+      cell.appendChild(el("b", null, String(pair[1])));
+      cell.appendChild(el("span", null, pair[0]));
+      stats.appendChild(cell);
+    });
+    body.appendChild(stats);
+
+    body.appendChild(el("h4", "section-title", "내 최근 지시"));
+    const orders = (state.orders || []).slice(0, 3);
+    if (orders.length) {
+      const list = el("ul", "sheet__list");
+      orders.forEach(function (order) {
+        const text = String(order.message || "").replace(/\s+/g, " ").trim();
+        list.appendChild(
+          sheetRow(
+            text.length > 54 ? text.slice(0, 54) + "…" : text,
+            targetLabel(order.target) + " · " + (order.status === "done" ? "답변 도착" : "답변 대기")
+          )
+        );
+      });
+      body.appendChild(list);
+    } else {
+      body.appendChild(el("p", "sheet__empty", "보낸 지시가 아직 없습니다."));
+    }
+
+    body.appendChild(el("h4", "section-title", "최근 도착한 답변"));
+    const recent = done.slice(-2).reverse();
+    if (recent.length) {
+      const list = el("ul", "sheet__list");
+      recent.forEach(function (item) {
+        const text = String(item.reply || "").replace(/\s+/g, " ").trim();
+        list.appendChild(
+          sheetRow(
+            text.length > 64 ? text.slice(0, 64) + "…" : text,
+            agentFor(item.source).name + " · " + formatTime(item.replied_at || item.created_at)
+          )
+        );
+      });
+      body.appendChild(list);
+    } else {
+      body.appendChild(el("p", "sheet__empty", "아직 도착한 답변이 없습니다."));
+    }
+
+    const actions = el("div", "sheet__actions");
+    const ask = el("button", "primary", "서연에게 수집 현황 묻기");
+    ask.type = "button";
+    ask.dataset.sheetAsk = "1";
+    actions.appendChild(ask);
+    body.appendChild(actions);
+
+    body.appendChild(
+      el(
+        "p",
+        "sheet__note",
+        "경품·설문 원장은 '자동 쌀먹' 쪽 대시보드에서 따로 돌아갑니다. 정보각에는 비서실에서 오간 기록만 모입니다."
+      )
+    );
+
+    sheet.hidden = false;
+  }
+
+  function closeIntelSheet() {
+    const sheet = $("intel-sheet");
+    if (sheet) sheet.hidden = true;
+  }
+
+  function askIntel() {
+    closeIntelSheet();
+    state.mode = "single";
+    state.roomTarget = "pickle";
+    sessionStorage.setItem(K.mode, state.mode);
+    sessionStorage.setItem(K.roomTarget, state.roomTarget);
+    applyMode();
+    switchTab("room");
+    const input = $("room-input");
+    if (input) {
+      if (!input.value.trim()) input.value = "경품·설문 수집 현황 정리해 줘";
+      autoGrow(input);
+      input.focus();
+    }
+  }
+
   // ----------------------------------------------------------- mode / tabs
   function applyMode() {
     const meeting = state.mode === "meeting";
@@ -834,15 +1111,21 @@
     });
     $("tab-order").hidden = tab !== "order";
     $("tab-room").hidden = tab !== "room";
+    $("tab-office").hidden = tab !== "office";
     clearTimeout(state.orderTimer);
     clearTimeout(state.roomTimer);
+    clearTimeout(state.officeTimer);
     if (tab === "order") {
       renderOrders();
       pollOrders();
       ackVisibleOrders();
-    } else {
+    } else if (tab === "room") {
       syncRoom({ force: true });
       scrollToBottom();
+    } else {
+      refreshOffice();
+      syncOffice();
+      $("tab-office").scrollTop = 0;
     }
   }
 
@@ -916,9 +1199,41 @@
     $("tidy").addEventListener("click", tidy);
     $("untidy").addEventListener("click", untidy);
 
+    const office = $("tab-office");
+    office.addEventListener("click", function (event) {
+      const target = event.target.closest("[data-zone]");
+      if (target && office.contains(target)) {
+        event.preventDefault();
+        openZone(target.dataset.zone);
+      }
+    });
+    office.addEventListener("keydown", function (event) {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      const target = event.target.closest("[data-zone]");
+      if (!target) return;
+      event.preventDefault();
+      openZone(target.dataset.zone);
+    });
+    $("office-refresh").addEventListener("click", function () {
+      refreshOffice();
+      syncOffice();
+      toast("천마각 상태를 다시 불러왔습니다.");
+    });
+
+    document.querySelectorAll("[data-sheet-close]").forEach(function (button) {
+      button.addEventListener("click", closeIntelSheet);
+    });
+    $("intel-body").addEventListener("click", function (event) {
+      if (event.target.closest("[data-sheet-ask]")) askIntel();
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeIntelSheet();
+    });
+
     document.addEventListener("visibilitychange", function () {
       if (!document.hidden) {
         if (state.tab === "room") syncRoom({ force: true });
+        else if (state.tab === "office") syncOffice();
         else pollOrders();
       }
     });
