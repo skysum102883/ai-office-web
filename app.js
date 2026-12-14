@@ -852,7 +852,7 @@
 
     const hall = pendingMeeting
       ? {
-          text: "회의 " + pendingMeeting.turn_index + "/" + pendingMeeting.max_turns + " 진행",
+          text: "회의 " + (pendingMeeting.turn_index || 1) + "/" + (pendingMeeting.max_turns || 1) + " 진행",
           live: true,
         }
       : lastMeeting
