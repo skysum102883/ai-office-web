@@ -131,6 +131,19 @@
       .join(" · ");
   }
 
+  // 마지막 이름의 받침을 보고 조사를 골라 "설윤는" 대신 "설윤은"으로 씁니다.
+  function hasBatchim(text) {
+    const word = String(text || "").trim().split(" ").pop();
+    if (!word) return false;
+    const code = word.charCodeAt(word.length - 1);
+    if (code < 0xac00 || code > 0xd7a3) return false;
+    return (code - 0xac00) % 28 !== 0;
+  }
+
+  function withJosa(text, afterBatchim, afterVowel) {
+    return text + (hasBatchim(text) ? afterBatchim : afterVowel);
+  }
+
   function isLoungeMode() {
     return state.mode === "lounge";
   }
@@ -579,8 +592,8 @@
     if (!guests.length) return "";
     return (
       " " +
-      memberNames(guests) +
-      "는 자기 앱(Cue!/Vooy)이 확인할 때 답하므로, 그 차례에서는 잠시 기다립니다."
+      withJosa(memberNames(guests), "은", "는") +
+      " 자기 앱(Cue!/Vooy)이 확인할 때 답하므로, 그 차례에서는 잠시 기다립니다."
     );
   }
 
@@ -905,7 +918,7 @@
       await syncRoom({ force: true });
       if (meeting) toast(state.turns + "턴 자동 회의를 시작했습니다. " + rosterLabel() + " 순서로 발언합니다.");
       else if (lounge) {
-        toast("☕ 티타임에 말을 걸었습니다. " + rosterLabel() + "가 차례로 답합니다.");
+        toast("☕ 티타임에 말을 걸었습니다. " + withJosa(rosterLabel(), "이", "가") + " 차례로 답합니다.");
         stage.teaHint = true;
         refreshOffice();
       }
@@ -1827,8 +1840,8 @@
       input.placeholder = "편하게 말을 거세요";
       hint.textContent =
         "☕ 티타임 — " +
-        rosterLabel() +
-        "가 한 번씩 답하고 끝납니다(" +
+        withJosa(rosterLabel(), "이", "가") +
+        " 한 번씩 답하고 끝납니다(" +
         state.members.length +
         "턴)." +
         guestNote();
