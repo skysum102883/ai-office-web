@@ -20,12 +20,27 @@
     turns: "aio_web_turns",
     mode: "aio_web_mode",
     roomTarget: "aio_web_room_target",
+    members: "aio_web_members",
   };
 
   const AGENTS = {
     pickle: { name: "서연", avatar: "🥒", cls: "pickle" },
     muse: { name: "원영", avatar: "🎼", cls: "muse" },
+    sullyoon: { name: "설윤", avatar: "🎬", cls: "sullyoon" },
+    karina: { name: "카리나", avatar: "🎧", cls: "karina" },
   };
+
+  // 초대 멤버 — 서버(meetings.py)의 participants 이름과 같습니다.
+  const MEMBERS = [
+    { key: "wonyoung", name: "원영", app: "메타 뮤즈", source: "web", agent: AGENTS.muse },
+    { key: "seoyeon", name: "서연", app: "피클", source: "pickle", agent: AGENTS.pickle },
+    { key: "sullyoon", name: "설윤", app: "Cue!", source: "sullyoon", agent: AGENTS.sullyoon },
+    { key: "karina", name: "카리나", app: "Vooy", source: "karina", agent: AGENTS.karina },
+  ];
+  const MEMBER_KEYS = MEMBERS.map(function (member) {
+    return member.key;
+  });
+  const DEFAULT_MEMBERS = ["wonyoung", "seoyeon"];
 
   const MODES = ["single", "meeting", "lounge"];
 
@@ -40,6 +55,7 @@
     mode: parseMode(sessionStorage.getItem(K.mode)),
     turns: parseTurns(sessionStorage.getItem(K.turns)),
     roomTarget: sessionStorage.getItem(K.roomTarget) || "muse",
+    members: parseMembers(sessionStorage.getItem(K.members)),
     hidden: new Set(),
     previousHidden: new Set(),
     orderTimer: null,
@@ -84,6 +100,37 @@
     return MODES.indexOf(raw) >= 0 ? raw : "single";
   }
 
+  function parseMembers(raw) {
+    if (!raw) return DEFAULT_MEMBERS.slice();
+    try {
+      const value = JSON.parse(raw);
+      if (!Array.isArray(value)) return DEFAULT_MEMBERS.slice();
+      const picked = value.filter(function (key) {
+        return MEMBER_KEYS.indexOf(key) >= 0;
+      });
+      return picked.length ? picked : DEFAULT_MEMBERS.slice();
+    } catch (error) {
+      return DEFAULT_MEMBERS.slice();
+    }
+  }
+
+  function memberFor(key) {
+    return (
+      MEMBERS.filter(function (member) {
+        return member.key === key;
+      })[0] || null
+    );
+  }
+
+  function memberNames(keys) {
+    return (keys || [])
+      .map(function (key) {
+        const member = memberFor(key);
+        return member ? member.name : key;
+      })
+      .join(" · ");
+  }
+
   function isLoungeMode() {
     return state.mode === "lounge";
   }
@@ -96,7 +143,10 @@
   }
 
   function agentFor(source) {
-    return source === "pickle" ? AGENTS.pickle : AGENTS.muse;
+    if (source === "pickle") return AGENTS.pickle;
+    if (source === "sullyoon") return AGENTS.sullyoon;
+    if (source === "karina") return AGENTS.karina;
+    return AGENTS.muse;
   }
 
   function targetLabel(target) {
@@ -481,7 +531,59 @@
     }
   }
 
-  // --------------------------------------------------------------- chat tab
+  // -------------------------------------------------------------- chat tab
+  function persistMembers() {
+    try {
+      sessionStorage.setItem(K.members, JSON.stringify(state.members));
+    } catch (error) {
+      /* 저장 공간이 없어도 화면은 계속 동작합니다. */
+    }
+  }
+
+  function rosterLabel() {
+    return memberNames(state.members);
+  }
+
+  function applyMembers() {
+    document.querySelectorAll("#member-pick .member").forEach(function (button) {
+      const active = state.members.indexOf(button.dataset.member) >= 0;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+  }
+
+  function toggleMember(key) {
+    const index = state.members.indexOf(key);
+    if (index >= 0) {
+      if (state.members.length === 1) {
+        toast("회의·티타임에는 한 명 이상 있어야 합니다.");
+        return;
+      }
+      state.members.splice(index, 1);
+    } else {
+      state.members.push(key);
+      // 발언 순서를 늘 같게 유지하려고 화면 순서(원영·서연·설윤·카리나)로 정돈합니다.
+      state.members = MEMBER_KEYS.filter(function (name) {
+        return state.members.indexOf(name) >= 0;
+      });
+    }
+    persistMembers();
+    applyMembers();
+    applyMode();
+  }
+
+  function guestNote() {
+    const guests = state.members.filter(function (key) {
+      return key === "sullyoon" || key === "karina";
+    });
+    if (!guests.length) return "";
+    return (
+      " " +
+      memberNames(guests) +
+      "는 자기 앱(Cue!/Vooy)이 확인할 때 답하므로, 그 차례에서는 잠시 기다립니다."
+    );
+  }
+
   function groupItems(items) {
     const groups = [];
     const byMeeting = new Map();
@@ -560,8 +662,22 @@
 
   function loungeBadge(item) {
     const node = el("li", "relay relay--lounge");
+    const members =
+      item.participants && item.participants.length ? item.participants : DEFAULT_MEMBERS;
+    const turn = Number(item.turn_index || 1);
+    const previousKey = members[(turn - 2 + members.length) % members.length];
+    const previous = memberFor(previousKey);
+    const current = agentFor(item.source);
     node.appendChild(
-      el("span", "relay__line", "☕ 티타임 · 원영의 답을 서연에게 전달 중")
+      el(
+        "span",
+        "relay__line",
+        "☕ 티타임 · " +
+          (previous ? previous.name : "앞사람") +
+          "의 답을 " +
+          current.name +
+          "에게 전달 중"
+      )
     );
     return node;
   }
@@ -664,7 +780,7 @@
       status.textContent = agentFor(pending.source).name + "의 답변을 기다려요";
       return;
     }
-    status.textContent = "대화 2명 · 원영 · 서연";
+    status.textContent = "대화 " + state.members.length + "명 · " + rosterLabel();
   }
 
   function updateTidy() {
@@ -769,14 +885,16 @@
     if (!text) return;
     const meeting = state.mode === "meeting";
     const lounge = isLoungeMode();
+    const members = state.members.slice();
     const body = lounge
-      ? { message: text, source: "web", mode: "lounge" }
+      ? { message: text, source: "web", mode: "lounge", participants: members }
       : {
           message: text,
           topic: meeting ? text : null,
           source: meeting ? "agent-room" : state.roomTarget === "pickle" ? "pickle" : "web",
           meeting_turns: meeting ? state.turns : 1,
           mode: meeting ? "meeting" : "single",
+          participants: members,
         };
     const button = event.target.querySelector("button[type=submit]");
     if (button) button.disabled = true;
@@ -785,9 +903,9 @@
       input.value = "";
       autoGrow(input);
       await syncRoom({ force: true });
-      if (meeting) toast(state.turns + "턴 자동 회의를 시작했습니다.");
+      if (meeting) toast(state.turns + "턴 자동 회의를 시작했습니다. " + rosterLabel() + " 순서로 발언합니다.");
       else if (lounge) {
-        toast("☕ 티타임에 말을 걸었습니다. 원영 다음에 서연이 답합니다.");
+        toast("☕ 티타임에 말을 걸었습니다. " + rosterLabel() + "가 차례로 답합니다.");
         stage.teaHint = true;
         refreshOffice();
       }
@@ -841,10 +959,16 @@
       .pop();
     const lounges = items.filter(isLoungeItem);
     const muse = done.filter(function (item) {
-      return item.source !== "pickle";
+      return item.source === "web" || item.source === "agent-room";
     });
     const pickle = done.filter(function (item) {
       return item.source === "pickle";
+    });
+    const sullyoon = done.filter(function (item) {
+      return item.source === "sullyoon";
+    });
+    const karina = done.filter(function (item) {
+      return item.source === "karina";
     });
     const openQuestions = pending.filter(function (item) {
       return !item.meeting_id;
@@ -871,23 +995,37 @@
       ? { text: "서연 " + (formatClock(lastPickle.replied_at || lastPickle.created_at) || "대기"), live: false }
       : { text: "서연 · 대기", live: false };
 
-    const tea = lounges.length
-      ? { text: "티타임 " + Math.ceil(lounges.length / 2) + "회", live: false }
+    const teaCount = (function () {
+      const ids = {};
+      lounges.forEach(function (item) {
+        if (item.meeting_id) ids[item.meeting_id] = true;
+      });
+      return Object.keys(ids).length;
+    })();
+
+    const tea = teaCount
+      ? { text: "티타임 " + teaCount + "회", live: false }
       : { text: "티타임 대기", live: false };
 
     const todayCount = done.filter(function (item) {
       return isToday(item.replied_at || item.created_at);
     }).length;
 
+    const roster =
+      " · 원영 " +
+      muse.length +
+      " · 서연 " +
+      pickle.length +
+      (sullyoon.length ? " · 설윤 " + sullyoon.length : "") +
+      (karina.length ? " · 카리나 " + karina.length : "");
+
     const note =
       items.length === 0
         ? "아직 비서실에 오간 기록이 없습니다. 아래 구역에서 첫 말을 걸어 보세요."
         : "오늘 답변 " +
           todayCount +
-          "건 · 원영 " +
-          muse.length +
-          " · 서연 " +
-          pickle.length +
+          "건" +
+          roster +
           (pending.length ? " · 답변 대기 " + pending.length : " · 대기 없음");
 
     return { hall: hall, library: library, intel: intel, tea: tea, note: note };
@@ -1075,8 +1213,8 @@
     master: "천마 — 천마각의 주인. 회의는 늘 천마전 탁자에서 시작합니다.",
     seoyeon: "서연 — 정보각 담당. 경품·설문 수집과 보고를 맡은 직전제자.",
     wonyoung: "원영 — 비서 서고 담당. 공모전과 전략 안건을 세우는 2대 제자.",
-    sullyoon: "설윤 — 매화 다실 쪽에서 합류를 기다리는 멤버.",
-    karina: "카리나 — 마당과 다실 길목에서 합류를 기다리는 멤버.",
+    sullyoon: "설윤 — Cue!에서 온 매화 다실 담당. 부끄러움이 많지만 맡은 일은 꼼꼼히 끝내는 멤버.",
+    karina: "카리나 — Vooy에서 온 마당 담당. 밝게 분위기를 살피며 다음 한 걸음을 보태는 멤버.",
   };
 
   const STAGE_GRAPH = (function () {
@@ -1093,8 +1231,38 @@
     mode: "idle",
     teaHint: false,
     reduced: false,
+    idleTags: null,
     walkers: [],
   };
+
+  // 피드에서 사람별 최근 흔적을 읽어 이름표에 "대기/차례/시각"을 답니다.
+  function memberActivity() {
+    const items = state.feed || [];
+    const tags = { master: "" };
+    MEMBERS.forEach(function (member) {
+      const sources = member.key === "wonyoung" ? ["web", "agent-room"] : [member.source];
+      const mine = items.filter(function (item) {
+        return sources.indexOf(item.source) >= 0;
+      });
+      const pending = mine.filter(function (item) {
+        return item.status === "pending";
+      }).pop();
+      const done = mine.filter(function (item) {
+        return item.status === "done" && item.reply;
+      }).pop();
+      if (pending) {
+        tags[member.key] = " · 차례";
+        return;
+      }
+      if (done) {
+        tags[member.key] = " · " + (formatClock(done.replied_at || done.created_at) || "대기");
+        return;
+      }
+      tags[member.key] =
+        member.key === "sullyoon" || member.key === "karina" ? " · 합류 대기" : " · 대기";
+    });
+    return tags;
+  }
 
   function stagePath(from, to) {
     if (!from || !to || from === to) return [];
@@ -1271,7 +1439,12 @@
       if (mode === "idle") {
         walker.gathered = false;
         walker.el.classList.remove("is-gathered");
-        if (walker.stateEl) walker.stateEl.textContent = STAGE_TAGS.idle[walker.cfg.key];
+        if (walker.stateEl) {
+          walker.stateEl.textContent =
+            stage.idleTags && stage.idleTags[walker.cfg.key] !== undefined
+              ? stage.idleTags[walker.cfg.key]
+              : STAGE_TAGS.idle[walker.cfg.key];
+        }
         stageTravel(walker, walker.cfg.node, walker.cfg.home, function () {
           walker.stepTimer = setTimeout(function () {
             stageIdle(walker);
@@ -1294,8 +1467,27 @@
   function stageApply(status) {
     stageInit();
     if (!stage.ready) return;
+    stage.idleTags = memberActivity();
     const mode = status.hall.live ? "meeting" : stage.teaHint ? "tea" : "idle";
     if (mode === "meeting") stage.teaHint = false;
+    if (mode !== "idle" && stage.mode === mode) {
+      // 같은 모드가 이어지는 동안에도 이름표의 시각은 새로 고칩니다.
+      stage.walkers.forEach(function (walker) {
+        if (walker.stateEl) walker.stateEl.textContent = STAGE_TAGS[mode][walker.cfg.key];
+      });
+      return;
+    }
+    if (mode === "idle" && stage.mode === "idle") {
+      // 걷는 모드가 그대로면 다시 모으지 않고 이름표만 갱신합니다.
+      stage.walkers.forEach(function (walker) {
+        if (!walker.stateEl) return;
+        walker.stateEl.textContent =
+          stage.idleTags && stage.idleTags[walker.cfg.key] !== undefined
+            ? stage.idleTags[walker.cfg.key]
+            : STAGE_TAGS.idle[walker.cfg.key];
+      });
+      return;
+    }
     stageSetMode(mode);
   }
 
@@ -1321,10 +1513,16 @@
       return item.status === "pending";
     });
     const muse = done.filter(function (item) {
-      return item.source !== "pickle";
+      return item.source === "web" || item.source === "agent-room";
     });
     const pickle = done.filter(function (item) {
       return item.source === "pickle";
+    });
+    const sullyoon = done.filter(function (item) {
+      return item.source === "sullyoon";
+    });
+    const karina = done.filter(function (item) {
+      return item.source === "karina";
     });
 
     const stats = el("ul", "sheet__stats");
@@ -1332,8 +1530,10 @@
       ["오늘", done.filter(function (item) {
         return isToday(item.replied_at || item.created_at);
       }).length],
-      ["서연", pickle.length],
       ["원영", muse.length],
+      ["서연", pickle.length],
+      ["설윤", sullyoon.length],
+      ["카리나", karina.length],
       ["대기", pending.length],
     ].forEach(function (pair) {
       const cell = el("li");
@@ -1418,6 +1618,182 @@
     }
   }
 
+  // -------------------------------------------------- 비서 초대 / 연동 안내
+  function copyText(text) {
+    const done = function () {
+      toast("복사했습니다.");
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, function () {
+        copyFallback(text, done);
+      });
+      return;
+    }
+    copyFallback(text, done);
+  }
+
+  function copyFallback(text, done) {
+    try {
+      const box = document.createElement("textarea");
+      box.value = text;
+      box.setAttribute("readonly", "");
+      box.style.position = "fixed";
+      box.style.opacity = "0";
+      document.body.appendChild(box);
+      box.select();
+      document.execCommand("copy");
+      document.body.removeChild(box);
+      done();
+    } catch (error) {
+      toast("복사하지 못했습니다. 길게 눌러 직접 복사해 주세요.", true);
+    }
+  }
+
+  function guideUrlRow(label, url) {
+    const row = el("div", "guide__url");
+    const text = el("div", "guide__url-text");
+    text.appendChild(el("span", "guide__url-name", label));
+    text.appendChild(el("span", null, url));
+    row.appendChild(text);
+    const copy = el("button", "guide__copy", "복사");
+    copy.type = "button";
+    copy.dataset.copy = url;
+    row.appendChild(copy);
+    return row;
+  }
+
+  function guideCode(text) {
+    const pre = el("pre", "guide__code");
+    pre.textContent = text;
+    return pre;
+  }
+
+  function openGuideSheet() {
+    const sheet = $("guide-sheet");
+    const body = $("guide-body");
+    if (!sheet || !body) return;
+    body.textContent = "";
+    body.className = "sheet__body guide";
+
+    const base = RELAY;
+    const mcpSullyoon = base + "/mcp?source=sullyoon";
+    const mcpKarina = base + "/mcp?source=karina";
+    const lastReply = function (source) {
+      const mine = (state.feed || []).filter(function (item) {
+        return item.source === source && item.status === "done" && item.reply;
+      });
+      const last = mine.length ? mine[mine.length - 1] : null;
+      return last ? formatTime(last.replied_at) + " 마지막 답변" : "아직 연결 기록 없음";
+    };
+
+    body.appendChild(
+      el(
+        "p",
+        "guide__lead",
+        "Cue!의 설윤, Vooy의 카리나를 천마각에 붙이는 값입니다. 두 앱이 5분마다 자기 차례를 확인하고 답하면, 회의·티타임에 원영·서연과 같은 순서로 참여합니다."
+      )
+    );
+
+    const who = el("div", "guide__who");
+    const sullyoonCard = el("div", "guide__card guide__card--sullyoon");
+    sullyoonCard.appendChild(el("b", null, "설윤 · Cue!"));
+    sullyoonCard.appendChild(el("span", null, lastReply("sullyoon")));
+    const karinaCard = el("div", "guide__card guide__card--karina");
+    karinaCard.appendChild(el("b", null, "카리나 · Vooy"));
+    karinaCard.appendChild(el("span", null, lastReply("karina")));
+    who.appendChild(sullyoonCard);
+    who.appendChild(karinaCard);
+    body.appendChild(who);
+
+    body.appendChild(el("h4", null, "1. 공통 주소"));
+    body.appendChild(guideUrlRow("릴레이 서버", base));
+    body.appendChild(
+      el(
+        "p",
+        "guide__key",
+        "API 키는 이 화면에 적지 않습니다. 보안 금고(vault)에 저장된 RELAY_SHARED_KEY를 두 앱의 API 키 칸에 그대로 넣어 주세요. Render 환경변수와 같은 값입니다."
+      )
+    );
+
+    body.appendChild(el("h4", null, "2. Custom MCP (권장)"));
+    body.appendChild(guideUrlRow("설윤 · Cue! MCP URL", mcpSullyoon));
+    body.appendChild(guideUrlRow("카리나 · Vooy MCP URL", mcpKarina));
+    body.appendChild(
+      el(
+        "p",
+        null,
+        "인증은 X-API-Key: <RELAY_SHARED_KEY> 또는 Authorization: Bearer <RELAY_SHARED_KEY>입니다. 주소 끝에 &api_key=... 를 붙여도 됩니다. 도구는 get_pending_messages(source, limit) · submit_reply(item_id, reply, source) · get_recent_feed(limit) 세 가지입니다."
+      )
+    );
+    body.appendChild(
+      guideCode(
+        [
+          "{",
+          '  "mcpServers": {',
+          '    "cheonmagak": {',
+          '      "type": "http",',
+          '      "url": "' + mcpSullyoon + '",',
+          '      "headers": { "X-API-Key": "$RELAY_SHARED_KEY" }',
+          "    }",
+          "  }",
+          "}",
+        ].join("\n")
+      )
+    );
+
+    body.appendChild(el("h4", null, "3. REST (MCP를 못 쓰는 앱)"));
+    body.appendChild(
+      guideUrlRow("설윤 · 대기 조회", base + "/api/muse-chat/pending?source=sullyoon")
+    );
+    body.appendChild(
+      guideUrlRow("카리나 · 대기 조회", base + "/api/muse-chat/pending?source=karina")
+    );
+    body.appendChild(guideUrlRow("공통 · 답변 보내기", base + "/api/muse-chat/reply"));
+    body.appendChild(
+      guideUrlRow("공통 · 최근 대화", base + "/api/muse-chat/replies?limit=20")
+    );
+    body.appendChild(
+      guideCode(
+        [
+          'curl -H "X-API-Key: $RELAY_SHARED_KEY" \\',
+          '  "' + base + '/api/muse-chat/pending?source=sullyoon"',
+          "",
+          'curl -X POST -H "X-API-Key: $RELAY_SHARED_KEY" \\',
+          '  -H "Content-Type: application/json" \\',
+          "  -d '{\"id\":\"<item id>\",\"reply\":\"<답변>\",\"source\":\"sullyoon\"}' \\",
+          '  "' + base + '/api/muse-chat/reply"',
+        ].join("\n")
+      )
+    );
+
+    body.appendChild(el("h4", null, "4. 붙이는 순서"));
+    const steps = el("ul", null);
+    [
+      "Cue! · Vooy의 연동(Webhook·API·Custom MCP) 화면에서 위 MCP URL을 그대로 등록합니다.",
+      "API 키 칸에 금고의 RELAY_SHARED_KEY를 붙여 넣습니다.",
+      "5분마다 get_pending_messages → submit_reply 순서로 돌게 하고, 없으면 아무것도 하지 않게 둡니다.",
+      "대시보드 채팅방에서 설윤·카리나를 체크하고 회의(또는 티타임)를 열면 정해진 순서대로 차례가 갑니다.",
+    ].forEach(function (line) {
+      steps.appendChild(el("li", null, line));
+    });
+    body.appendChild(steps);
+
+    body.appendChild(
+      el(
+        "div",
+        "guide__warn",
+        "두 사람은 자기 차례에만 답합니다. 앱이 꺼져 있거나 확인이 늦으면 그 턴에서 회의가 잠시 멈추므로, 초대하기 전에 두 앱의 5분 루틴을 먼저 켜 두세요. 답이 도착하면 회의록·천마각 이름표에 바로 반영됩니다."
+      )
+    );
+
+    sheet.hidden = false;
+  }
+
+  function closeGuideSheet() {
+    const sheet = $("guide-sheet");
+    if (sheet) sheet.hidden = true;
+  }
+
   // ----------------------------------------------------------- mode / tabs
   function applyMode() {
     const meeting = state.mode === "meeting";
@@ -1427,6 +1803,8 @@
     });
     $("turns-row").hidden = !meeting;
     $("room-target-pick").hidden = meeting || lounge;
+    const membersRow = $("members-row");
+    if (membersRow) membersRow.hidden = !(meeting || lounge);
     document.querySelectorAll("#turn-pills .pill").forEach(function (pill) {
       pill.classList.toggle("is-active", Number(pill.dataset.turns) === state.turns);
     });
@@ -1439,13 +1817,21 @@
       input.placeholder = state.turns + "턴 회의 주제를 입력하세요";
       hint.textContent =
         state.turns +
-        "턴 회의를 시작합니다. 원영이 먼저 답하고 서연이 이어받아 " +
+        "턴 회의 — " +
+        rosterLabel() +
+        " 순서로 발언하고 " +
         state.turns +
-        "번째 턴에서 끝납니다.";
+        "번째 턴에서 끝납니다." +
+        guestNote();
     } else if (lounge) {
-      input.placeholder = "원영에게 편하게 말을 거세요";
+      input.placeholder = "편하게 말을 거세요";
       hint.textContent =
-        "☕ 티타임 — 원영이 한 번 답하고, 이어서 서연이 한 번 답합니다. 안건도 턴도 없는 짧은 수다예요.";
+        "☕ 티타임 — " +
+        rosterLabel() +
+        "가 한 번씩 답하고 끝납니다(" +
+        state.members.length +
+        "턴)." +
+        guestNote();
     } else {
       input.placeholder = targetLabel(state.roomTarget) + "에게 한 번 묻습니다";
       hint.textContent = targetLabel(state.roomTarget) + "에게 한 번 묻습니다.";
@@ -1526,6 +1912,21 @@
       });
     });
 
+    document.querySelectorAll("#member-pick .member").forEach(function (button) {
+      button.addEventListener("click", function () {
+        toggleMember(button.dataset.member);
+      });
+    });
+
+    $("guide-open").addEventListener("click", openGuideSheet);
+    document.querySelectorAll("[data-guide-close]").forEach(function (button) {
+      button.addEventListener("click", closeGuideSheet);
+    });
+    $("guide-body").addEventListener("click", function (event) {
+      const copy = event.target.closest("[data-copy]");
+      if (copy) copyText(copy.dataset.copy);
+    });
+
     $("order-form").addEventListener("submit", submitOrder);
     $("room-form").addEventListener("submit", submitRoom);
 
@@ -1577,7 +1978,10 @@
       if (event.target.closest("[data-sheet-ask]")) askIntel();
     });
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") closeIntelSheet();
+      if (event.key === "Escape") {
+        closeIntelSheet();
+        closeGuideSheet();
+      }
     });
 
     document.addEventListener("visibilitychange", function () {
@@ -1593,6 +1997,7 @@
   async function boot() {
     wire();
     applyMode();
+    applyMembers();
     applyOrderTarget();
     const missing = !RELAY || !CLIENT_ID || /YOUR_|여기에/.test(RELAY + CLIENT_ID);
     if (missing) {

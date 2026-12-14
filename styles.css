@@ -1,12 +1,5 @@
-@font-face {
-  font-family: "NanumBarunpen";
-  src: url("./assets/NanumBarunpenR.woff2") format("woff2"),
-    url("https://hangeul.pstatic.net/hangeul_static/webfont/NanumBarunpen/NanumBarunpenR.woff")
-      format("woff");
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
+/* 글꼴: Pretendard(가변 웹폰트). index.html에서 CDN 한 장으로 불러오고,
+   CDN이 막혀도 아래 대체 목록으로 읽힙니다. */
 
 :root {
   --yellow: #fee500;
@@ -17,6 +10,12 @@
   --lav: #eae4fb;
   --lav-line: #bca9f0;
   --lav-ink: #332352;
+  --rose: #fde8ef;
+  --rose-line: #eeb0c6;
+  --rose-ink: #5c2439;
+  --sky: #e3f0fd;
+  --sky-line: #a9cdea;
+  --sky-ink: #143a58;
   --ink: #1b1b1f;
   --muted: #6b6b75;
   --bg: #f5f5f8;
@@ -25,6 +24,8 @@
   --primary: #2b2b33;
   --radius: 16px;
   --shadow: 0 1px 2px rgba(20, 20, 30, 0.06), 0 8px 24px rgba(20, 20, 30, 0.06);
+  --sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont,
+    "Apple SD Gothic Neo", "Noto Sans KR", system-ui, "Segoe UI", Roboto, sans-serif;
 }
 
 * {
@@ -40,13 +41,35 @@ body {
 body {
   background: var(--bg);
   color: var(--ink);
-  font-family: "NanumBarunpen", "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", system-ui,
-    sans-serif;
+  font-family: var(--sans);
   font-size: 15.5px;
-  line-height: 1.55;
-  letter-spacing: 0.005em;
+  font-weight: 400;
+  line-height: 1.62;
+  letter-spacing: -0.011em;
+  word-break: keep-all;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
   -webkit-text-size-adjust: 100%;
   overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3,
+h4,
+strong,
+b {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+input,
+textarea,
+button,
+select {
+  font-family: inherit;
+  letter-spacing: inherit;
 }
 
 [hidden] {
@@ -257,6 +280,73 @@ button {
   font-weight: 600;
 }
 
+/* ---------- 초대 멤버 체크 ---------- */
+.members-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 8px;
+  min-width: 0;
+}
+
+.members-row__label {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+
+.members {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+
+.member {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: #8a8a95;
+  border-radius: 999px;
+  padding: 4px 10px 4px 8px;
+  font-size: 12.5px;
+  line-height: 1.5;
+  transition: border-color 120ms ease, color 120ms ease, background 120ms ease;
+}
+
+.member.is-active {
+  border-color: var(--ink);
+  color: var(--ink);
+  background: #fff;
+  font-weight: 600;
+}
+
+.member__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #d3d3dc;
+}
+
+.member.is-active .member__dot--muse {
+  background: #8d6fd6;
+}
+
+.member.is-active .member__dot--pickle {
+  background: #35a483;
+}
+
+.member.is-active .member__dot--sullyoon {
+  background: #d9739a;
+}
+
+.member.is-active .member__dot--karina {
+  background: #4b93cf;
+}
+
 /* ---------- composer ---------- */
 .panel-head {
   display: flex;
@@ -448,6 +538,16 @@ button {
   color: var(--mint-ink);
 }
 
+.chip--sullyoon {
+  background: var(--rose);
+  color: var(--rose-ink);
+}
+
+.chip--karina {
+  background: var(--sky);
+  color: var(--sky-ink);
+}
+
 .chip--wait {
   background: #f1f1f5;
   color: var(--muted);
@@ -598,18 +698,35 @@ button {
   border-bottom-left-radius: 6px;
 }
 
+.bubble--sullyoon {
+  background: var(--rose);
+  color: var(--rose-ink);
+  border: 1px solid var(--rose-line);
+  border-bottom-left-radius: 6px;
+}
+
+.bubble--karina {
+  background: var(--sky);
+  color: var(--sky-ink);
+  border: 1px solid var(--sky-line);
+  border-bottom-left-radius: 6px;
+}
+
 .bubble__meta {
   display: flex;
   align-items: center;
   gap: 6px;
   margin-top: 5px;
   font-size: 11px;
+  font-variant-numeric: tabular-nums;
   opacity: 0.72;
   white-space: normal;
 }
 
 .bubble--muse .bubble__meta,
-.bubble--pickle .bubble__meta {
+.bubble--pickle .bubble__meta,
+.bubble--sullyoon .bubble__meta,
+.bubble--karina .bubble__meta {
   justify-content: flex-start;
 }
 
@@ -634,6 +751,14 @@ button {
 
 .bubble--pickle .turnbadge {
   background: rgba(16, 69, 58, 0.12);
+}
+
+.bubble--sullyoon .turnbadge {
+  background: rgba(92, 36, 57, 0.12);
+}
+
+.bubble--karina .turnbadge {
+  background: rgba(20, 58, 88, 0.12);
 }
 
 .turnbadge--lounge {
@@ -1322,7 +1447,7 @@ button {
 
 .sheet__stats {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(62px, 1fr));
   gap: 6px;
   list-style: none;
   margin: 0 0 14px;
@@ -1391,6 +1516,164 @@ button {
   line-height: 1.5;
 }
 
+/* ---------- 비서 초대 · 연동 안내 ---------- */
+.guide__lead {
+  margin: 0 0 12px;
+  font-size: 13.5px;
+  color: #3c3c45;
+  line-height: 1.6;
+}
+
+.guide__who {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 14px;
+}
+
+.guide__card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px 12px;
+  background: #fbfbfd;
+  min-width: 0;
+}
+
+.guide__card b {
+  display: block;
+  font-size: 13.5px;
+}
+
+.guide__card span {
+  display: block;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.guide__card--sullyoon {
+  border-color: var(--rose-line);
+  background: #fff7fa;
+}
+
+.guide__card--karina {
+  border-color: var(--sky-line);
+  background: #f5faff;
+}
+
+.guide h4 {
+  margin: 16px 0 8px;
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.guide h4 .guide__tag {
+  margin-left: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--muted);
+}
+
+.guide p {
+  margin: 0 0 8px;
+  font-size: 12.5px;
+  color: #4a4a55;
+  line-height: 1.6;
+}
+
+.guide__url {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 7px 8px 7px 10px;
+  background: #fff;
+  margin: 0 0 7px;
+}
+
+.guide__url-text {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0;
+  color: #23324a;
+  overflow-wrap: anywhere;
+}
+
+.guide__url-name {
+  display: block;
+  font-family: var(--sans);
+  font-size: 11px;
+  color: var(--muted);
+  letter-spacing: -0.01em;
+  margin-bottom: 1px;
+}
+
+.guide__copy {
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  background: #f6f6fa;
+  border-radius: 9px;
+  padding: 5px 9px;
+  font-size: 11.5px;
+  color: #33333c;
+  font-weight: 600;
+}
+
+.guide__copy:active {
+  background: #ececf3;
+}
+
+.guide pre {
+  margin: 0 0 9px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #1d2026;
+  color: #e9edf5;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.6;
+  letter-spacing: 0;
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.guide ul {
+  margin: 0 0 10px;
+  padding-left: 18px;
+  font-size: 12.5px;
+  color: #4a4a55;
+  line-height: 1.62;
+}
+
+.guide li {
+  margin-bottom: 3px;
+}
+
+.guide__warn {
+  border: 1px solid #f0dcc0;
+  background: #fff9ef;
+  border-radius: 12px;
+  padding: 9px 11px;
+  font-size: 12px;
+  color: #6a4a17;
+  line-height: 1.58;
+  margin: 12px 0 0;
+}
+
+.guide__key {
+  border: 1px solid var(--line);
+  background: #f7f7fb;
+  border-radius: 12px;
+  padding: 9px 11px;
+  font-size: 12px;
+  color: #3a3a44;
+  line-height: 1.58;
+  margin: 0 0 10px;
+}
+
 @media (max-width: 460px) {
   .zcard__name em {
     display: none;
@@ -1404,8 +1687,16 @@ button {
     font-size: 13px;
   }
 
+  .who {
+    display: none;
+  }
+
   .sheet__stats {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .guide__who {
+    grid-template-columns: 1fr;
   }
 }
 

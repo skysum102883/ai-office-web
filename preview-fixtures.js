@@ -142,7 +142,7 @@
     {
       id: "m2t2",
       message:
-        "[자동 회의 2/2] 주제: 새벽 브리핑 첫 줄\n\n[직전 답변 · 메타 뮤즈]\n> 첫 줄은 날씨 한 마디와 오늘의 한 가지로 고정하는 편이 좋습니다.\n\n직전 발언을 이어받아 실행 관점에서 보완해 주세요.",
+        "[자동 회의 2/2] 주제: 새벽 브리핑 첫 줄\n\n[직전 답변 · 원영]\n> 첫 줄은 날씨 한 마디와 오늘의 한 가지로 고정하는 편이 좋습니다.\n\n직전 발언을 이어받아 실행 관점에서 보완해 주세요.",
       source: "pickle",
       status: "done",
       reply: "첫 줄 형식은 '기온 · 오늘의 한 가지'로 두겠습니다. 매일 같은 틀로 보냅니다.",
@@ -153,7 +153,82 @@
       topic: "새벽 브리핑 첫 줄",
       turn_index: 2,
       max_turns: 2,
-      turns_left: 0
+      turns_left: 0,
+      participants: ["wonyoung", "seoyeon"]
+    },
+    {
+      id: "m3t1",
+      message:
+        "[자동 회의 1/4] 주제: 연말 인사 문구\n\n참여: 원영 · 서연 · 설윤 · 카리나",
+      source: "agent-room",
+      speaker: "원영",
+      status: "done",
+      reply:
+        "세 갈래로 나눠 봤습니다.\n1) 짧은 감사 인사\n2) 내년 계획 한 줄\n3) 정산 안내와 분리",
+      created_at: iso(22),
+      replied_at: iso(21),
+      acked: true,
+      meeting_id: "mtg3",
+      topic: "연말 인사 문구",
+      turn_index: 1,
+      max_turns: 4,
+      turns_left: 3,
+      participants: ["wonyoung", "seoyeon", "sullyoon", "karina"]
+    },
+    {
+      id: "m3t2",
+      message:
+        "[자동 회의 2/4] 주제: 연말 인사 문구\n\n참여: 원영 · 서연 · 설윤 · 카리나\n\n[직전 답변 · 원영]\n> 세 갈래로 나눠 봤습니다.\n\n직전 발언을 이어받아 실행 관점에서 보완해 주세요.",
+      source: "pickle",
+      speaker: "서연",
+      status: "done",
+      reply: "1번으로 가되, 문장은 두 개까지만 쓰겠습니다. 정산 안내는 따로 보내야 오해가 없습니다.",
+      created_at: iso(20),
+      replied_at: iso(19),
+      acked: true,
+      meeting_id: "mtg3",
+      topic: "연말 인사 문구",
+      turn_index: 2,
+      max_turns: 4,
+      turns_left: 2,
+      participants: ["wonyoung", "seoyeon", "sullyoon", "karina"]
+    },
+    {
+      id: "m3t3",
+      message:
+        "[자동 회의 3/4] 주제: 연말 인사 문구\n\n참여: 원영 · 서연 · 설윤 · 카리나\n\n[직전 답변 · 서연]\n> 문장은 두 개까지만 쓰겠습니다.\n\n직전 발언을 이어받아 꼼꼼히 검토하고 빠진 부분을 짚어 주세요.",
+      source: "sullyoon",
+      speaker: "설윤",
+      status: "done",
+      reply:
+        "두 문장 모두 확인했습니다. 다만 마지막 줄에 '문의는 댓글로'를 넣지 않으면 다시 물어보시는 분이 생깁니다. 한 줄만 더 넣어 주세요.",
+      created_at: iso(18),
+      replied_at: iso(17),
+      acked: true,
+      meeting_id: "mtg3",
+      topic: "연말 인사 문구",
+      turn_index: 3,
+      max_turns: 4,
+      turns_left: 1,
+      participants: ["wonyoung", "seoyeon", "sullyoon", "karina"]
+    },
+    {
+      id: "m3t4",
+      message:
+        "[자동 회의 4/4] 주제: 연말 인사 문구\n\n참여: 원영 · 서연 · 설윤 · 카리나\n\n[직전 답변 · 설윤]\n> 한 줄만 더 넣어 주세요.\n\n직전 발언을 이어받아 밝은 기운으로 다음 한 걸음을 보태 주세요.",
+      source: "karina",
+      speaker: "카리나",
+      status: "pending",
+      reply: null,
+      created_at: iso(16),
+      replied_at: null,
+      acked: false,
+      meeting_id: "mtg3",
+      topic: "연말 인사 문구",
+      turn_index: 4,
+      max_turns: 4,
+      turns_left: 0,
+      participants: ["wonyoung", "seoyeon", "sullyoon", "karina"]
     },
     {
       id: "l0t1",
@@ -230,6 +305,21 @@
   };
 
   var counter = 0;
+  var NAMES = { wonyoung: "원영", seoyeon: "서연", sullyoon: "설윤", karina: "카리나" };
+  var SOURCES = { wonyoung: "agent-room", seoyeon: "pickle", sullyoon: "sullyoon", karina: "karina" };
+  var membership = function (list) {
+    return Array.isArray(list) && list.length ? list : ["wonyoung", "seoyeon"];
+  };
+  var rosterLine = function (list) {
+    return (
+      "참여: " +
+      list
+        .map(function (key) {
+          return NAMES[key] || key;
+        })
+        .join(" · ")
+    );
+  };
   function respond(data) {
     return Promise.resolve({
       ok: true,
@@ -259,14 +349,20 @@
       var mid = "preview-chat-" + counter;
       var nowIso = new Date().toISOString();
       if (body.mode === "lounge" || (body.mode === undefined && body.lounge)) {
+        var loungeMembers = membership(body.participants);
         var loungeUser = String(body.message || "");
         var loungeFirst = {
           id: mid + "-1",
           message:
-            "[자유 대화 · 티타임] 스승님의 말씀\n\n> " +
+            "[자유 대화 · 티타임] 스승님의 말씀\n\n" +
+            (loungeMembers.length > 2 ? rosterLine(loungeMembers) + "\n\n" : "") +
+            "> " +
             loungeUser +
-            "\n\n원영, 회의가 아니라 티타임이에요. 편하게 두세 문장으로만 말해 주세요.",
+            "\n\n" +
+            (NAMES[loungeMembers[0]] || "원영") +
+            ", 회의가 아니라 티타임이에요. 편하게 두세 문장으로만 말해 주세요.",
           source: "web",
+          speaker: NAMES[loungeMembers[0]] || "원영",
           status: "done",
           reply: "네, 스승님. 그렇게 말씀하시니 마음이 놓입니다.",
           created_at: nowIso,
@@ -275,9 +371,10 @@
           meeting_id: mid,
           topic: null,
           turn_index: 1,
-          max_turns: 2,
-          turns_left: 1,
+          max_turns: loungeMembers.length,
+          turns_left: loungeMembers.length - 1,
           kind: "lounge",
+          participants: loungeMembers,
           user_message: loungeUser
         };
         var loungeSecond = {
@@ -285,8 +382,11 @@
           message:
             "[자유 대화 · 티타임] 이어 말하기\n\n[스승님의 말씀]\n> " +
             loungeUser +
-            "\n\n[원영의 답]\n> 네, 스승님.\n\n서연, 회의가 아니라 티타임이에요. 편하게 두세 문장으로만 말해 주세요.",
-          source: "pickle",
+            "\n\n[원영의 답]\n> 네, 스승님.\n\n" +
+            (NAMES[loungeMembers[1]] || "서연") +
+            ", 회의가 아니라 티타임이에요. 편하게 두세 문장으로만 말해 주세요.",
+          source: SOURCES[loungeMembers[1]] || "pickle",
+          speaker: NAMES[loungeMembers[1]] || "서연",
           status: "pending",
           reply: null,
           created_at: nowIso,
@@ -295,22 +395,29 @@
           meeting_id: mid,
           topic: null,
           turn_index: 2,
-          max_turns: 2,
-          turns_left: 0,
+          max_turns: loungeMembers.length,
+          turns_left: Math.max(0, loungeMembers.length - 2),
           kind: "lounge",
+          participants: loungeMembers,
           user_message: loungeUser
         };
         FEED.push(loungeFirst, loungeSecond);
         return respond({ item: loungeFirst });
       }
       var turns = Number(body.meeting_turns || 1);
+      var meetingMembers = membership(body.participants);
       var item = {
         id: "preview-" + counter,
         message:
           turns > 1
-            ? "[자동 회의 1/" + turns + "] 주제: " + (body.topic || body.message)
+            ? "[자동 회의 1/" +
+              turns +
+              "] 주제: " +
+              (body.topic || body.message) +
+              (meetingMembers.length > 2 ? "\n\n" + rosterLine(meetingMembers) : "")
             : body.message,
         source: turns > 1 ? "agent-room" : body.source || "web",
+        speaker: turns > 1 ? "원영" : "",
         status: "pending",
         reply: null,
         created_at: nowIso,
@@ -322,6 +429,7 @@
         max_turns: turns,
         turns_left: Math.max(0, turns - 1),
         kind: turns > 1 ? "meeting" : "question",
+        participants: turns > 1 ? meetingMembers : undefined,
         user_message: body.message
       };
       FEED.push(item);
