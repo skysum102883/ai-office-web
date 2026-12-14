@@ -808,6 +808,17 @@
     );
   }
 
+  function formatClock(iso) {
+    if (!iso) return "";
+    const date = new Date(iso);
+    if (Number.isNaN(date.getTime())) return "";
+    return date.toLocaleTimeString("ko-KR", {
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: false,
+    });
+  }
+
   function officeStatus() {
     const items = state.feed || [];
     const done = items.filter(function (item) {
@@ -845,15 +856,15 @@
           live: true,
         }
       : lastMeeting
-        ? { text: "회의 " + (formatTime(lastMeeting.created_at) || "대기"), live: false }
+        ? { text: "회의 " + (formatClock(lastMeeting.created_at) || "대기"), live: false }
         : { text: "자동 회의 대기", live: false };
 
     const library = lastMuse
-      ? { text: "원영 " + (formatTime(lastMuse.replied_at || lastMuse.created_at) || "대기"), live: false }
+      ? { text: "원영 " + (formatClock(lastMuse.replied_at || lastMuse.created_at) || "대기"), live: false }
       : { text: "원영 · 대기", live: false };
 
     const intel = lastPickle
-      ? { text: "서연 " + (formatTime(lastPickle.replied_at || lastPickle.created_at) || "대기"), live: false }
+      ? { text: "서연 " + (formatClock(lastPickle.replied_at || lastPickle.created_at) || "대기"), live: false }
       : { text: "서연 · 대기", live: false };
 
     const tea = lounges.length
