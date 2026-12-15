@@ -88,11 +88,19 @@ def run(page, name, viewport, base, live):
     print("   state:", page.eval_on_selector_all(".ucard__state", "els => els.map(e => e.innerText)"))
     page.screenshot(path=f"{OUT}/cheonmagak_v5_{name}_usage.png")
 
-    # 크레딧 입력이 저장되는지
+    # 크레딧 입력이 저장되는지 (모바일에서는 카드가 화면 밖이라 먼저 끌어올린다)
+    page.eval_on_selector(
+        '.ucard__credit-input[data-credit="seoyeon"]',
+        "el => el.scrollIntoView({block: 'center'})",
+    )
+    page.wait_for_timeout(250)
     page.fill('.ucard__credit-input[data-credit="seoyeon"]', "42")
     page.wait_for_timeout(120)
     stored = page.evaluate("() => localStorage.getItem('aio_web_credit_seoyeon')")
     check(stored == "42", f"크레딧 입력 저장({stored})")
+    page.evaluate(
+        "() => { const p = document.getElementById('tab-usage'); if (p) p.scrollTop = 0; }"
+    )
 
     # ---- 2) 공모전
     go("contests")
