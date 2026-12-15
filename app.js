@@ -12,6 +12,7 @@
 
   const ORDER_POLL_MS = 25000;
   const ROOM_POLL_MS = 28000;
+  const USAGE_POLL_MS = 25000;
 
   const K = {
     token: "aio_web_token",
@@ -61,6 +62,10 @@
     orderTimer: null,
     roomTimer: null,
     officeTimer: null,
+    usageTimer: null,
+    usageItems: [],
+    usageAt: "",
+    usageError: "",
     acked: new Set(),
     acking: new Set(),
     googleReady: false,
@@ -354,12 +359,16 @@
     clearTimeout(state.orderTimer);
     clearTimeout(state.roomTimer);
     clearTimeout(state.officeTimer);
+    clearTimeout(state.usageTimer);
     closeIntelSheet();
     state.token = "";
     state.email = "";
     state.orders = [];
     state.feed = [];
     state.feedSignature = "";
+    state.usageItems = [];
+    state.usageAt = "";
+    state.usageError = "";
     state.acked = new Set();
     sessionStorage.removeItem(K.token);
     sessionStorage.removeItem(K.email);
@@ -381,6 +390,7 @@
     applyMode();
     applyOrderTarget();
     renderOrders();
+    loadContests().then(renderOfficeBanner);
     try {
       await syncRoom({ force: true });
     } catch (error) {
@@ -1531,6 +1541,533 @@
     stageSetMode(mode);
   }
 
+  // --------------------------------------------------------- 사용량 · 공모전
+  // 두 탭은 "있는 그대로"만 적습니다. 릴레이가 보관한 대화 기록과
+  // assets/contests-data.json(빌드 스크립트 산출물) 밖의 수치는 만들지 않습니다.
+
+  const CREDIT_KEY = "aio_web_credit_";
+
+  // 담당 영역 — 천마각 무대의 구역 소개와 같은 내용입니다.
+  const AGENT_ROLE = {
+    wonyoung: "비서 서고 · 공모전·전략",
+    seoyeon: "정보각 · 경품·설문 수집과 보고",
+    sullyoon: "매화 다실 · 검토와 빠진 점",
+    karina: "마당 · 분위기와 다음 한 걸음",
+  };
+
+  function sourcesOf(member) {
+    return member.key === "wonyoung" ? ["web", "agent-room"] : [member.source];
+  }
+
+  function formatDay(iso) {
+    if (!iso) return "";
+    const text = String(iso);
+    const date = new Date(text.length === 10 ? text + "T00:00:00" : text);
+    if (Number.isNaN(date.getTime())) return "";
+    const mm = String(date.getMonth() + 1).padStart(2, "0");
+    const dd = String(date.getDate()).padStart(2, "0");
+    const sameYear = date.getFullYear() === new Date().getFullYear();
+    return (sameYear ? "" : date.getFullYear() + ".") + mm + "." + dd;
+  }
+
+  function relTime(iso) {
+    const time = Date.parse(iso || "");
+    if (!Number.isFinite(time)) return "";
+    const gap = Math.max(0, Date.now() - time) / 1000;
+    if (gap < 60) return "방금";
+    if (gap < 3600) return Math.floor(gap / 60) + "분 전";
+    if (gap < 86400) return Math.floor(gap / 3600) + "시간 전";
+    if (gap < 86400 * 7) return Math.floor(gap / 86400) + "일 전";
+    return formatDay(iso);
+  }
+
+  function formatGap(seconds) {
+    if (seconds === null || seconds === undefined || !Number.isFinite(seconds)) return "—";
+    if (seconds < 1) return "1초 미만";
+    if (seconds < 60) return Math.round(seconds) + "초";
+    const minutes = Math.floor(seconds / 60);
+    const rest = Math.round(seconds % 60);
+    if (minutes < 60) return rest ? minutes + "분 " + rest + "초" : minutes + "분";
+    return Math.floor(minutes / 60) + "시간 " + (minutes % 60) + "분";
+  }
+
+  // 날짜 문자열(YYYY-MM-DD)과 오늘(로컬 자정)의 날짜 차이.
+  function daysUntil(iso) {
+    if (!iso) return null;
+    const text = String(iso);
+    const target = new Date(text.length === 10 ? text + "T00:00:00" : text);
+    if (Number.isNaN(target.getTime())) return null;
+    const now = new Date();
+    const a = new Date(target.getFullYear(), target.getMonth(), target.getDate());
+    const b = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    return Math.round((a.getTime() - b.getTime()) / 86400000);
+  }
+
+  function ddayText(days) {
+    if (days === null) return "마감 미확인";
+    if (days === 0) return "오늘 마감";
+    if (days > 0) return "D-" + days;
+    if (days === -1) return "어제 마감";
+    return Math.abs(days) + "일 지남";
+  }
+
+  function ddayClass(days) {
+    if (days === null) return "is-unknown";
+    if (days < 0) return "is-past";
+    if (days <= 3) return "is-hot";
+    if (days <= 7) return "is-soon";
+    return "is-open";
+  }
+
+  // ---- 사용량: 릴레이 기록을 비서별로 센다 ----
+  function usageRows(items) {
+    return MEMBERS.map(function (member) {
+      const sources = sourcesOf(member);
+      const mine = items.filter(function (item) {
+        return sources.indexOf(item.source) >= 0;
+      });
+      const done = mine.filter(function (item) {
+        return item.status === "done" && item.reply;
+      });
+      const pending = mine.filter(function (item) {
+        return item.status === "pending";
+      });
+      const gaps = [];
+      done.forEach(function (item) {
+        const start = Date.parse(item.created_at || "");
+        const end = Date.parse(item.replied_at || "");
+        if (!Number.isFinite(start) || !Number.isFinite(end)) return;
+        const gap = (end - start) / 1000;
+        if (gap >= 0 && gap < 6 * 3600) gaps.push(gap);
+      });
+      let last = "";
+      done.forEach(function (item) {
+        const at = item.replied_at || item.created_at || "";
+        if (!last || Date.parse(at) > Date.parse(last)) last = at;
+      });
+      return {
+        member: member,
+        calls: mine.length,
+        replies: done.length,
+        pending: pending.length,
+        gapSum: gaps.reduce(function (a, b) {
+          return a + b;
+        }, 0),
+        gapCount: gaps.length,
+        avg: gaps.length ? gaps.reduce(function (a, b) {
+          return a + b;
+        }, 0) / gaps.length : null,
+        last: last,
+        today: done.filter(function (item) {
+          return isToday(item.replied_at || item.created_at);
+        }).length,
+      };
+    });
+  }
+
+  function creditValue(key) {
+    try {
+      return localStorage.getItem(CREDIT_KEY + key) || "";
+    } catch (error) {
+      return "";
+    }
+  }
+
+  function usageCard(row) {
+    const member = row.member;
+    const node = el("article", "ucard ucard--" + member.agent.cls);
+
+    const head = el("div", "ucard__head");
+    head.appendChild(el("b", "ucard__name", member.name));
+    head.appendChild(el("span", "ucard__app", member.app));
+    const stateText = row.pending
+      ? "차례 " + row.pending
+      : row.last
+        ? relTime(row.last)
+        : "기록 없음";
+    head.appendChild(
+      el("span", "ucard__state" + (row.pending ? " is-now" : ""), stateText)
+    );
+    node.appendChild(head);
+    node.appendChild(el("p", "ucard__role", AGENT_ROLE[member.key] || ""));
+
+    const stats = el("dl", "ucard__stats");
+    [
+      ["호출", String(row.calls)],
+      ["응답", String(row.replies)],
+      ["대기", String(row.pending)],
+      ["평균 응답", formatGap(row.avg)],
+      ["최근 활동", row.last ? formatClock(row.last) : "—"],
+    ].forEach(function (pair) {
+      const cell = el("div", "ucard__cell");
+      cell.appendChild(el("dt", null, pair[0]));
+      cell.appendChild(el("dd", null, pair[1]));
+      stats.appendChild(cell);
+    });
+    node.appendChild(stats);
+
+    const credit = el("div", "ucard__credit");
+    const label = el("span", "ucard__credit-label");
+    label.appendChild(el("span", null, "외부 앱 크레딧"));
+    label.appendChild(el("em", null, "미제공(수동 참고)"));
+    credit.appendChild(label);
+    const box = el("label", "ucard__credit-box");
+    const input = document.createElement("input");
+    input.type = "number";
+    input.min = "0";
+    input.max = "100";
+    input.step = "1";
+    input.inputMode = "numeric";
+    input.placeholder = "—";
+    input.className = "ucard__credit-input";
+    input.dataset.credit = member.key;
+    input.setAttribute("aria-label", member.name + " 앱 잔여 크레딧 %");
+    const saved = creditValue(member.key);
+    if (saved) input.value = saved;
+    box.appendChild(input);
+    box.appendChild(el("span", "ucard__credit-unit", "%"));
+    credit.appendChild(box);
+    node.appendChild(credit);
+
+    return node;
+  }
+
+  function renderUsage() {
+    const cards = $("usage-cards");
+    const bars = $("usage-bars");
+    const sum = $("usage-sum");
+    const note = $("usage-note");
+    const live = $("usage-live");
+    if (!cards || !bars || !sum) return;
+
+    const items = state.usageItems || [];
+    const rows = usageRows(items);
+    const replies = rows.reduce(function (total, row) {
+      return total + row.replies;
+    }, 0);
+    const waiting = rows.reduce(function (total, row) {
+      return total + row.pending;
+    }, 0);
+    const today = rows.reduce(function (total, row) {
+      return total + row.today;
+    }, 0);
+
+    sum.textContent = "";
+    const gapSum = rows.reduce(function (total, row) {
+      return total + row.gapSum;
+    }, 0);
+    const gapCount = rows.reduce(function (total, row) {
+      return total + row.gapCount;
+    }, 0);
+    [
+      ["오늘 답변", today + "건"],
+      ["누적 응답", replies + "건"],
+      ["대기 중", waiting + "건"],
+      ["4인 평균 응답", gapCount ? formatGap(gapSum / gapCount) : "—"],
+    ].forEach(function (pair) {
+      const cell = el("li");
+      cell.appendChild(el("b", null, pair[1]));
+      cell.appendChild(el("span", null, pair[0]));
+      sum.appendChild(cell);
+    });
+
+    cards.textContent = "";
+    rows.forEach(function (row) {
+      cards.appendChild(usageCard(row));
+    });
+
+    bars.textContent = "";
+    const top = rows.reduce(function (max, row) {
+      return Math.max(max, row.replies);
+    }, 0);
+    rows.forEach(function (row) {
+      const line = el("li", "ubar ubar--" + row.member.agent.cls);
+      line.appendChild(el("span", "ubar__name", row.member.name));
+      const track = el("span", "ubar__track");
+      const fill = el("i");
+      const width = top ? Math.max(row.replies ? 4 : 0, (row.replies / top) * 100) : 0;
+      fill.style.width = width + "%";
+      track.appendChild(fill);
+      line.appendChild(track);
+      const value = el("span", "ubar__value");
+      value.appendChild(el("b", null, row.replies + "건"));
+      if (row.pending) value.appendChild(el("em", null, "대기 " + row.pending));
+      line.appendChild(value);
+      bars.appendChild(line);
+    });
+
+    if (live) {
+      live.textContent = state.usageError
+        ? state.usageError
+        : state.usageAt
+          ? "25초마다 갱신 · " + formatClock(state.usageAt)
+          : "불러오는 중…";
+      live.classList.toggle("is-error", Boolean(state.usageError));
+    }
+
+    if (note) {
+      note.textContent =
+        "위 숫자는 릴레이 서버가 보관한 대화 기록(/api/agent-chat/feed)을 그대로 센 값입니다 — 호출은 그 사람에게 배정된 차례, 응답은 답이 도착한 차례, 평균 응답은 응답까지 걸린 시간입니다. " +
+        "피클·메타 뮤즈·Cue!·Vooy 앱 안의 잔여 크레딧과 토큰 비용은 외부 API가 없어 자동으로 받아올 수 없습니다. 그래서 '미제공(수동 참고)'로 두고, 카드의 칸에 직접 적어 두시면 이 브라우저에만 저장됩니다.";
+    }
+  }
+
+  async function syncUsage() {
+    clearTimeout(state.usageTimer);
+    try {
+      const data = await api("/api/agent-chat/feed?limit=500");
+      state.usageItems = data.items || [];
+      state.usageAt = new Date().toISOString();
+      state.usageError = "";
+    } catch (error) {
+      if (error.message === "unauthorized") return;
+      state.usageError = "릴레이에 닿지 못했습니다 · 다시 시도합니다";
+    }
+    renderUsage();
+    scheduleUsage();
+  }
+
+  function scheduleUsage() {
+    clearTimeout(state.usageTimer);
+    if (state.tab !== "usage") return;
+    state.usageTimer = setTimeout(syncUsage, USAGE_POLL_MS);
+  }
+
+  // ---- 공모전: 정적 번들(assets/contests-data.json) ----
+  const CONTEST_STATUS = { all: "전체", done: "제출 완료", pending: "미응모·대기" };
+  const ODDS_LABEL = { high: "높음", mid: "중간", low: "낮음", unknown: "미확인" };
+  const ODDS_RANK = { high: 3, mid: 2, low: 1, unknown: 0 };
+  const contestView = { status: "all", mode: "all", sort: "deadline" };
+  let contestData = null;
+
+  function validContests(data) {
+    return data && Array.isArray(data.items) && data.items.length ? data : null;
+  }
+
+  async function loadContests(force) {
+    if (contestData && !force) return contestData;
+    // 미리보기·오프라인 사본이 먼저 있으면 그것을, 없으면 JSON을 받아옵니다.
+    let data = validContests(window.CONTESTS_DATA);
+    if (!data) {
+      try {
+        const response = await fetch("./assets/contests-data.json?v=16", { cache: "no-cache" });
+        if (response.ok) data = validContests(await response.json());
+      } catch (error) {
+        data = null;
+      }
+    }
+    contestData = data;
+    return contestData;
+  }
+
+  function contestDeadlineRank(item) {
+    const days = daysUntil(item.deadline);
+    if (days === null) return { group: 2, key: 0 };
+    if (days >= 0) return { group: 0, key: days };
+    return { group: 1, key: -days };
+  }
+
+  function compareDeadline(a, b) {
+    const left = contestDeadlineRank(a);
+    const right = contestDeadlineRank(b);
+    if (left.group !== right.group) return left.group - right.group;
+    if (left.key !== right.key) return left.key - right.key;
+    return String(a.title).localeCompare(String(b.title), "ko");
+  }
+
+  function visibleContests(data) {
+    const list = (data.items || []).filter(function (item) {
+      if (contestView.mode !== "all" && item.mode !== contestView.mode) return false;
+      if (contestView.status === "done" && item.status === "pending") return false;
+      if (contestView.status === "pending" && item.status !== "pending") return false;
+      return true;
+    });
+    if (contestView.sort === "prize") {
+      list.sort(function (a, b) {
+        return (
+          (b.prize_max || 0) - (a.prize_max || 0) ||
+          ODDS_RANK[b.odds] - ODDS_RANK[a.odds] ||
+          compareDeadline(a, b)
+        );
+      });
+    } else if (contestView.sort === "odds") {
+      list.sort(function (a, b) {
+        return (
+          (ODDS_RANK[b.odds] || 0) - (ODDS_RANK[a.odds] || 0) ||
+          (b.winners || 0) - (a.winners || 0) ||
+          compareDeadline(a, b)
+        );
+      });
+    } else {
+      list.sort(compareDeadline);
+    }
+    return list;
+  }
+
+  function announceText(raw) {
+    // "2026-12-24" 같은 날짜만 적힌 발표일은 12.24로, "2026-12 중 예정"은 2026년 12월로 다듬고
+    // 앞머리에 '발표'를 붙입니다.
+    const text = String(raw || "").trim();
+    if (!text) return "";
+    let body = text.replace(/^20(\d\d)-(\d\d)-(\d\d)\s*/, function (whole, yy, mm, dd) {
+      return formatDay("20" + yy + "-" + mm + "-" + dd) + " ";
+    });
+    body = body.replace(/^(20\d\d)-(\d\d)(?!-\d)\s*/, function (whole, year, month) {
+      return year + "년 " + Number(month) + "월 ";
+    });
+    body = body.trim();
+    return /^(발표|공지|개별)/.test(body) ? body : "발표 " + body;
+  }
+
+  function contestRow(label, valueNode, className) {    const row = el("div", "ccard__row" + (className ? " " + className : ""));
+    row.appendChild(el("span", "ccard__k", label));
+    row.appendChild(valueNode);
+    return row;
+  }
+
+  function contestCard(item) {    const node = el(
+      "li",
+      "ccard ccard--" + item.status + (item.mode === "master" ? " ccard--master" : "")
+    );
+
+    const top = el("div", "ccard__top");
+    top.appendChild(el("span", "chip chip--cat", item.category));
+    top.appendChild(el("span", "badge badge--" + item.status, item.status_label));
+    top.appendChild(
+      el("span", "badge " + (item.mode === "self" ? "badge--self" : "badge--master"), item.mode_label)
+    );
+    if (item.count > 1) top.appendChild(el("span", "badge badge--count", item.count + "건 제출"));
+    const days = daysUntil(item.deadline);
+    top.appendChild(el("span", "ccard__dday " + ddayClass(days), ddayText(days)));
+    node.appendChild(top);
+
+    node.appendChild(el("p", "ccard__title", item.title));
+
+    const prize = el("span", "ccard__v ccard__v--prize", item.prize_receipt);
+    node.appendChild(contestRow("상금", prize));
+
+    const when = el("span", "ccard__v ccard__v--schedule");
+    const announce = item.announce ? announceText(item.announce) : "";
+    when.textContent =
+      (item.deadline ? "마감 " + formatDay(item.deadline) : "마감 미확인") +
+      (item.submitted_at ? " · 접수 " + formatDay(item.submitted_at) : "") +
+      (announce ? " · " + announce : "");
+    node.appendChild(contestRow("일정", when));
+
+    const odds = el("span", "ccard__v ccard__v--odds");
+    odds.appendChild(el("b", "odds odds--" + item.odds, ODDS_LABEL[item.odds] || "미확인"));
+    odds.appendChild(
+      el("span", "ccard__ev", item.winners_evidence ? " · " + item.winners_evidence : " · 근거 미확인")
+    );
+    node.appendChild(contestRow("당첨 가능성", odds));
+
+    const work = item.entry
+      ? "제출 " + item.entry
+      : item.mode_reason
+        ? "대기 사유 " + item.mode_reason
+        : "";
+    if (work) node.appendChild(el("p", "ccard__work", work));
+
+    const foot = el("div", "ccard__foot");
+    const meta = el("span", "ccard__org");
+    meta.textContent = (item.org || "주최 미확인") + (item.method ? " · " + item.method : "");
+    foot.appendChild(meta);
+    if (item.url) {
+      const link = document.createElement("a");
+      link.className = "ccard__link";
+      link.href = item.url;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "공식 링크";
+      foot.appendChild(link);
+    } else {
+      foot.appendChild(el("span", "ccard__nolink", "공식 링크 미확인"));
+    }
+    node.appendChild(foot);
+
+    return node;
+  }
+
+  function renderContests() {
+    const list = $("contest-list");
+    const sub = $("contest-sub");
+    const foot = $("contest-foot");
+    if (!list) return;
+    const data = validContests(contestData);
+    if (!data) {
+      list.textContent = "";
+      list.appendChild(
+        el("li", "contest-empty", "공모전 자료를 불러오지 못했습니다. 새로고침을 눌러 다시 시도해 주세요.")
+      );
+      if (sub) sub.textContent = "자료 없음";
+      if (foot) foot.textContent = "";
+      return;
+    }
+
+    const counts = data.counts || {};
+    const total = counts.total || data.items.length;
+    if ($("cnt-all")) $("cnt-all").textContent = String(total);
+    if ($("cnt-done")) $("cnt-done").textContent = String(counts.submitted || 0);
+    if ($("cnt-pending")) $("cnt-pending").textContent = String(counts.pending || 0);
+
+    if (sub) {
+      sub.textContent =
+        "기록 " + total + "건 · 마지막 갱신 " +
+        (data.built_at ? formatDay(data.built_at) + " " + formatClock(data.built_at) : "미확인");
+    }
+
+    const visible = visibleContests(data);
+    list.textContent = "";
+    if (!visible.length) {
+      list.appendChild(el("li", "contest-empty", "조건에 맞는 공모전이 없습니다."));
+    } else {
+      visible.forEach(function (item) {
+        list.appendChild(contestCard(item));
+      });
+    }
+
+    if (foot) {
+      const noteParts = [];
+      if (data.notice) noteParts.push(data.notice);
+      noteParts.push(
+        "지금 " + visible.length + "건 표시 중 · tools/build_contests.py로 갱신" +
+          (data.source_note ? " (" + data.source_note.replace(/^출처: /, "") + ")" : "")
+      );
+      foot.textContent = noteParts.join(" ");
+    }
+  }
+
+  function renderOfficeBanner() {
+    const banner = $("office-banner");
+    const text = $("office-banner-text");
+    if (!banner || !text) return;
+    const data = validContests(contestData);
+    if (!data) {
+      banner.hidden = true;
+      return;
+    }
+    const pending = data.items.filter(function (item) {
+      return item.status === "pending";
+    });
+    const approve = pending.filter(function (item) {
+      return item.mode === "master";
+    }).length;
+    const soon = pending.filter(function (item) {
+      const days = daysUntil(item.deadline);
+      return days !== null && days >= 0 && days <= 7;
+    }).length;
+    const parts = ["승인 대기 " + approve + "건", soon ? "마감 임박 " + soon + "건" : "마감 임박 없음"];
+    text.textContent = parts.join(" · ");
+    banner.hidden = false;
+    banner.classList.toggle("is-quiet", approve + soon === 0);
+  }
+
+  async function refreshContests(force) {
+    await loadContests(force);
+    renderContests();
+    renderOfficeBanner();
+  }
+
   // ------------------------------------------------------------ intel sheet
   function sheetRow(title, meta) {
     const item = el("li");
@@ -1888,9 +2425,12 @@
     $("tab-order").hidden = tab !== "order";
     $("tab-room").hidden = tab !== "room";
     $("tab-office").hidden = tab !== "office";
+    $("tab-usage").hidden = tab !== "usage";
+    $("tab-contests").hidden = tab !== "contests";
     clearTimeout(state.orderTimer);
     clearTimeout(state.roomTimer);
     clearTimeout(state.officeTimer);
+    clearTimeout(state.usageTimer);
     if (tab === "order") {
       renderOrders();
       pollOrders();
@@ -1898,10 +2438,19 @@
     } else if (tab === "room") {
       syncRoom({ force: true });
       scrollToBottom();
-    } else {
+    } else if (tab === "office") {
       refreshOffice();
       syncOffice();
+      renderOfficeBanner();
       $("tab-office").scrollTop = 0;
+    } else if (tab === "usage") {
+      renderUsage();
+      syncUsage();
+      $("tab-usage").scrollTop = 0;
+    } else {
+      renderContests();
+      refreshContests();
+      $("tab-contests").scrollTop = 0;
     }
   }
 
@@ -2011,6 +2560,56 @@
       toast("천마각 상태를 다시 불러왔습니다.");
     });
 
+    // 사용량: 새로고침 + 카드의 잔여 크레딧 입력(이 브라우저에만 저장)
+    $("usage-refresh").addEventListener("click", function () {
+      syncUsage();
+      toast("사용량을 다시 셉니다.");
+    });
+    $("usage-cards").addEventListener("input", function (event) {
+      const input = event.target.closest("[data-credit]");
+      if (!input) return;
+      const key = input.dataset.credit;
+      const raw = String(input.value || "").trim();
+      try {
+        if (!raw) localStorage.removeItem(CREDIT_KEY + key);
+        else localStorage.setItem(CREDIT_KEY + key, raw.slice(0, 3));
+      } catch (error) {
+        /* 저장 공간이 없어도 화면은 그대로입니다. */
+      }
+    });
+
+    // 공모전: 필터·정렬·새로고침
+    $("contest-refresh").addEventListener("click", function () {
+      refreshContests(true).then(function () {
+        toast("공모전 자료를 다시 불러왔습니다.");
+      });
+    });
+    [
+      ["contest-status", "status"],
+      ["contest-mode", "mode"],
+      ["contest-sort", "sort"],
+    ].forEach(function (pair) {
+      const group = $(pair[0]);
+      if (!group) return;
+      group.addEventListener("click", function (event) {
+        const button = event.target.closest(".seg");
+        if (!button) return;
+        contestView[pair[1]] = button.dataset[pair[1]];
+        group.querySelectorAll(".seg").forEach(function (node) {
+          node.classList.toggle("is-active", node === button);
+        });
+        $("tab-contests").scrollTop = 0;
+        renderContests();
+      });
+    });
+
+    const banner = $("office-banner");
+    if (banner) {
+      banner.addEventListener("click", function () {
+        switchTab("contests");
+      });
+    }
+
     document.querySelectorAll("[data-sheet-close]").forEach(function (button) {
       button.addEventListener("click", closeIntelSheet);
     });
@@ -2028,6 +2627,8 @@
       if (!document.hidden) {
         if (state.tab === "room") syncRoom({ force: true });
         else if (state.tab === "office") syncOffice();
+        else if (state.tab === "usage") syncUsage();
+        else if (state.tab === "contests") renderContests();
         else pollOrders();
       }
     });

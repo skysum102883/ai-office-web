@@ -12,8 +12,14 @@
   const finder = document.getElementById("finder");
   if (!finder) return;
 
-  const TITLES = { order: "지시", room: "채팅방", office: "천마각" };
-  const TAB_ORDER = ["order", "room", "office"];
+  const TITLES = {
+    order: "지시",
+    room: "채팅방",
+    office: "천마각",
+    usage: "사용량",
+    contests: "공모전",
+  };
+  const TAB_ORDER = ["order", "room", "office", "usage", "contests"];
 
   const titleEl = document.getElementById("view-title");
   const sidebar = document.getElementById("sidebar");

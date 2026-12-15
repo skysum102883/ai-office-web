@@ -330,6 +330,9 @@
     });
   }
 
+  // 진짜 fetch는 JSON 번들 경로 점검(?realfetch=1)에만 씁니다.
+  var realFetch = window.fetch ? window.fetch.bind(window) : null;
+
   window.fetch = function (url, options) {
     var target = String(url);
     var body = {};
@@ -340,6 +343,14 @@
     }
     if (target.indexOf("/api/agent-chat/feed") >= 0) {
       return respond({ items: FEED, count: FEED.length });
+    }
+    if (target.indexOf("contests-data.json") >= 0) {
+      // ?realfetch=1 이면 가짜 응답을 건너뛰고 진짜 JSON을 받아 봅니다(배포 경로 점검용).
+      if (/[?&]realfetch=1(&|$)/.test(window.location.search) && realFetch) {
+        return realFetch(url, options);
+      }
+      // 실제 배포에서는 JSON을 fetch로 받습니다. 미리보기는 file:// 이라 같은 내용의 사본을 돌려줍니다.
+      return respond(window.CONTESTS_DATA || {});
     }
     if (target.indexOf("/api/muse-chat/ack") >= 0) {
       return respond({ items: [] });

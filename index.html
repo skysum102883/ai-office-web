@@ -10,7 +10,7 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
     />
-    <link rel="stylesheet" href="./styles.css?v=15" />
+    <link rel="stylesheet" href="./styles.css?v=16" />
   </head>
   <body>
     <div id="boot" class="boot">불러오는 중…</div>
@@ -86,6 +86,28 @@
                 </svg>
               </span>
               <span class="sidebar__label">지시</span>
+            </button>
+            <button type="button" class="sidebar__item tab" data-tab="usage" role="tab" aria-selected="false">
+              <span class="sidebar__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3.6 20.2h16.8" />
+                  <path d="M6.6 20.2v-5.6M12 20.2V6.6M17.4 20.2v-9.4" />
+                </svg>
+              </span>
+              <span class="sidebar__label">사용량</span>
+            </button>
+            <button type="button" class="sidebar__item tab" data-tab="contests" role="tab" aria-selected="false">
+              <span class="sidebar__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M8.4 4.6h7.2v3.2a3.6 3.6 0 0 1-7.2 0z" />
+                  <path d="M8.4 6.4H6.3a2.3 2.3 0 0 0 2.7 3.4" />
+                  <path d="M15.6 6.4h2.1a2.3 2.3 0 0 1-2.7 3.4" />
+                  <path d="M12 11.6v3.2" />
+                  <path d="M10.4 15.1h3.2l.7 4.3H9.7z" />
+                  <path d="M9.4 19.8h5.2" />
+                </svg>
+              </span>
+              <span class="sidebar__label">공모전</span>
             </button>
 
             <p class="sidebar__section">도움말</p>
@@ -244,6 +266,12 @@
             </section>
 
             <section id="tab-office" class="tabpanel tabpanel--office" role="tabpanel" hidden>
+              <button type="button" class="office-banner" id="office-banner" hidden>
+                <span class="office-banner__label">스승님 결정 대기</span>
+                <span class="office-banner__text" id="office-banner-text">불러오는 중…</span>
+                <span class="office-banner__go" aria-hidden="true">›</span>
+              </button>
+
               <div class="office-head">
                 <div>
                   <h2 class="office-title">천마각</h2>
@@ -442,6 +470,59 @@
 
               <p id="office-note" class="office-note muted tiny">대화 기록을 불러오는 중…</p>
             </section>
+
+            <section id="tab-usage" class="tabpanel tabpanel--usage" role="tabpanel" hidden>
+              <div class="usage-head">
+                <div>
+                  <h2 class="usage-title">사용량</h2>
+                  <p class="usage-sub">릴레이 기록에서 25초마다 다시 셉니다</p>
+                </div>
+                <button id="usage-refresh" type="button" class="ghost tiny">새로고침</button>
+              </div>
+
+              <ul class="usage-sum" id="usage-sum"></ul>
+
+              <h3 class="section-title">비서 4인 <span id="usage-live" class="liveflag">대기</span></h3>
+              <div class="usage-cards" id="usage-cards"></div>
+
+              <h3 class="section-title">응답 수 비교</h3>
+              <ul class="usage-bars" id="usage-bars"></ul>
+
+              <p class="usage-note" id="usage-note"></p>
+            </section>
+
+            <section id="tab-contests" class="tabpanel tabpanel--contests" role="tabpanel" hidden>
+              <div class="usage-head contest-head">
+                <div>
+                  <h2 class="usage-title">공모전</h2>
+                  <p class="usage-sub" id="contest-sub">기록을 불러오는 중…</p>
+                </div>
+                <button id="contest-refresh" type="button" class="ghost tiny">새로고침</button>
+              </div>
+
+              <div class="contest-filters">
+                <div class="segmented contest-seg" id="contest-status" role="group" aria-label="상태 필터">
+                  <button type="button" class="seg is-active" data-status="all">전체 <b id="cnt-all">0</b></button>
+                  <button type="button" class="seg" data-status="done">제출 완료 <b id="cnt-done">0</b></button>
+                  <button type="button" class="seg" data-status="pending">미응모·대기 <b id="cnt-pending">0</b></button>
+                </div>
+                <div class="contest-filter-row">
+                  <div class="segmented contest-seg" id="contest-mode" role="group" aria-label="참여 방식 필터">
+                    <button type="button" class="seg is-active" data-mode="all">참여 전체</button>
+                    <button type="button" class="seg" data-mode="self">4인 단독 가능</button>
+                    <button type="button" class="seg" data-mode="master">스승님 필요</button>
+                  </div>
+                  <div class="segmented contest-seg" id="contest-sort" role="group" aria-label="정렬">
+                    <button type="button" class="seg is-active" data-sort="deadline">마감일 순</button>
+                    <button type="button" class="seg" data-sort="prize">상금 금액대 순</button>
+                    <button type="button" class="seg" data-sort="odds">당첨 가능성</button>
+                  </div>
+                </div>
+              </div>
+
+              <ul class="contest-list" id="contest-list"></ul>
+              <p class="contest-foot" id="contest-foot"></p>
+            </section>
           </main>
         </div>
       </div>
@@ -472,7 +553,7 @@
     </section>
 
     <script src="./config.js?v=11"></script>
-    <script src="./app.js?v=15"></script>
-    <script src="./shell.js?v=15"></script>
+    <script src="./app.js?v=16"></script>
+    <script src="./shell.js?v=16"></script>
   </body>
 </html>
