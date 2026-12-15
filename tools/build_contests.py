@@ -32,6 +32,9 @@ ROOT = WORK.parent
 SSAL = WORK / "ssalmeok" / "data.json"
 BOARD = WORK / "contest-board" / "contest_data.json"
 PREP_DIR = WORK / "contests"
+# 2026-12-16 기준 접수 중인 공모전을 원문(위비티 상세→주최 공식 페이지)에서 확인해 모은 목록.
+# 사제들이 다른 사이트에서 모아 온 후보도 검증 뒤 이 파일에 합친다.
+OPEN = WORK / "contests" / "open-2026-12-16.json"
 OUT_JSON = WEB / "assets" / "contests-data.json"
 OUT_JS = WEB / "assets" / "contests-data.js"
 
@@ -674,6 +677,22 @@ def build() -> dict:
             }
         )
 
+    # 검증된 진행 중 공모전(원문 확인분) — 제출 완료·이미 있는 후보와 겹치면 뺀다.
+    open_rows: list[dict] = []
+    if OPEN.exists():
+        known = [row["title"] for row in merged.values()] + [c["title"] for c in pending_blocks]
+        for row in json.loads(OPEN.read_text(encoding="utf-8")).get("items", []):
+            title = (row.get("title") or "").strip()
+            if not title:
+                continue
+            if any(similar(title, other) for other in known):
+                continue
+            deadline = (row.get("deadline") or "")[:10]
+            if deadline and deadline < today.isoformat():
+                continue
+            open_rows.append(row)
+            known.append(title)
+
     for candidate in pending_blocks:
         title = candidate["title"]
         meta = meta_for(title)
@@ -694,7 +713,7 @@ def build() -> dict:
                 "org": candidate["org"],
                 "category": meta.get("category") or "기타",
                 "status": "pending",
-                "status_label": "미응모·대기",
+                "status_label": "미응모·접수중",
                 "mode": mode,
                 "mode_label": "4인 단독 가능" if mode == "self" else "스승님 필요",
                 "mode_reason": reason,
@@ -718,6 +737,51 @@ def build() -> dict:
             }
         )
 
+    for row in open_rows:
+        title = row["title"]
+        prize_text = _clean(row.get("prize_text") or "")
+        prize_max = int(row.get("prize_max") or 0)
+        kind = row.get("prize_kind") or "unknown"
+        if not prize_max:
+            parsed_max, parsed_kind = prize_max_krw(prize_text)
+            prize_max, kind = parsed_max, (kind if kind != "unknown" else parsed_kind)
+        winners = row.get("winners")
+        level, evidence = odds_of(winners, prize_text)
+        note_parts = [part for part in (row.get("eligibility"), row.get("note")) if part]
+        items.append(
+            {
+                "id": "ct-" + hashlib.md5(norm(title).encode("utf-8")).hexdigest()[:8],
+                "title": title,
+                "org": row.get("org") or "",
+                "category": row.get("category") or "기타",
+                "status": "pending",
+                "status_label": "미응모·접수중",
+                "mode": row.get("mode") if row.get("mode") in ("self", "master") else "master",
+                "mode_label": "4인 단독 가능" if row.get("mode") == "self" else "스승님 필요",
+                "mode_reason": row.get("mode_reason") or "",
+                "method": row.get("method") or "",
+                "submitted_at": None,
+                "deadline": row.get("deadline") or None,
+                "announce": row.get("announce") or "",
+                "prize_text": prize_text,
+                "prize_max": prize_max,
+                "prize_kind": kind,
+                "prize_receipt": receipt_line(prize_text, prize_max, kind),
+                "winners": winners,
+                "winners_evidence": evidence,
+                "odds": level,
+                "entry": "",
+                "entries": [],
+                "count": 1,
+                "url": row.get("url") or row.get("source_url") or "",
+                "source_url": row.get("source_url") or "",
+                "eligibility": row.get("eligibility") or "",
+                "verified_at": row.get("verified_at") or "",
+                "note": " · ".join(note_parts),
+                "sources": ["contests/open-2026-12-16.json"],
+            }
+        )
+
     def sort_key(item: dict):
         return (item["deadline"] or "9999-99-99", item["title"])
 
@@ -729,7 +793,8 @@ def build() -> dict:
         "schema": 1,
         "built_at": datetime.now(KST).isoformat(timespec="seconds"),
         "source_note": (
-            "출처: ssalmeok/data.json · contest-board/contest_data.json · contests/prep_*.md"
+            "출처: ssalmeok/data.json · contest-board/contest_data.json · contests/prep_*.md · "
+            "contests/open-2026-12-16.json(원문 확인분)"
         ),
         "notice": (
             "실수령은 현금 상금에 기타소득 22%(5만 원 이하 비과세)를 적용한 추정치입니다. "

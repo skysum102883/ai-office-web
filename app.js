@@ -1910,7 +1910,7 @@
     let data = validContests(window.CONTESTS_DATA);
     if (!data) {
       try {
-        const response = await fetch("./assets/contests-data.json?v=16", { cache: "no-cache" });
+        const response = await fetch("./assets/contests-data.json?v=17", { cache: "no-cache" });
         if (response.ok) data = validContests(await response.json());
       } catch (error) {
         data = null;
@@ -2018,9 +2018,12 @@
 
     const odds = el("span", "ccard__v ccard__v--odds");
     odds.appendChild(el("b", "odds odds--" + item.odds, ODDS_LABEL[item.odds] || "미확인"));
-    odds.appendChild(
-      el("span", "ccard__ev", item.winners_evidence ? " · " + item.winners_evidence : " · 근거 미확인")
-    );
+    const oddsNote = item.winners_evidence
+      ? " · " + item.winners_evidence
+      : item.odds === "unknown"
+        ? " · 공개된 수상 인원 없음"
+        : " · 근거 미확인";
+    odds.appendChild(el("span", "ccard__ev", oddsNote));
     node.appendChild(contestRow("당첨 가능성", odds));
 
     const work = item.entry
@@ -2116,7 +2119,7 @@
     }).length;
     const soon = pending.filter(function (item) {
       const days = daysUntil(item.deadline);
-      return days !== null && days >= 0 && days <= 7;
+      return days !== null && days >= 0 && days <= 14;
     }).length;
     const parts = ["승인 대기 " + approve + "건", soon ? "마감 임박 " + soon + "건" : "마감 임박 없음"];
     text.textContent = parts.join(" · ");

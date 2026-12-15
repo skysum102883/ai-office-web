@@ -106,7 +106,9 @@ def run(page, name, viewport, base, live):
     go("contests")
     check(page.inner_text("#view-title").strip() == "공모전", "공모전 제목")
     total = page.eval_on_selector_all(".ccard", "els => els.length")
-    print("   cards:", total, "| sub:", page.inner_text("#contest-sub"))
+    counts = page.evaluate("() => (window.CONTESTS_DATA && window.CONTESTS_DATA.counts) || {}")
+    done_expected = counts.get("submitted") or 0
+    print("   cards:", total, "| sub:", page.inner_text("#contest-sub"), "| counts:", counts)
     check(total >= 20, "공모전 카드 20건 이상")
     for item in clipped(page, ".ccard, .ccard__row, .ccard__top"):
         problems.append("contests clipped: " + item)
@@ -118,13 +120,13 @@ def run(page, name, viewport, base, live):
     page.wait_for_timeout(320)
     pending_cards = page.eval_on_selector_all(".ccard", "els => els.length")
     labels = page.eval_on_selector_all(".ccard .badge--pending", "els => els.length")
-    check(pending_cards == 1 and labels == 1, f"미응모·대기 필터 1건 ({pending_cards})")
+    check(pending_cards == total - done_expected and labels == pending_cards and pending_cards > 0, f"미응모·대기 필터 {pending_cards}건")
     page.screenshot(path=f"{OUT}/cheonmagak_v5_{name}_contests_pending.png")
 
     page.click('#contest-status .seg[data-status="done"]')
     page.wait_for_timeout(320)
     done_cards = page.eval_on_selector_all(".ccard", "els => els.length")
-    check(done_cards == total - 1, f"제출 완료 필터 {done_cards}건")
+    check(done_cards == done_expected, f"제출 완료 필터 {done_cards}건")
 
     page.click('#contest-mode .seg[data-mode="self"]')
     page.wait_for_timeout(320)
