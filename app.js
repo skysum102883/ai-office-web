@@ -3,7 +3,7 @@
 /*
  * AI 비서실 대시보드.
  * 이 파일에는 비밀값이 없습니다. 설정은 config.js(릴레이 주소, 구글 클라이언트 ID)뿐이고,
- * 세션 토큰은 sessionStorage에만 저장합니다.
+ * 세션 토큰은 localStorage에 두어 창을 닫았다 열어도 30일 동안 유지합니다(로그아웃·만료 401에만 삭제).
  */
 (function () {
   const CFG = window.AI_OFFICE_CONFIG || {};
@@ -23,6 +23,62 @@
     roomTarget: "aio_web_room_target",
     members: "aio_web_members",
   };
+
+  // 로그인 세션(K.token·K.email)은 창을 닫아도 남도록 localStorage에 둡니다.
+  // 시크릿 모드처럼 localStorage를 막아 둔 브라우저에서는 sessionStorage로 물러섭니다.
+  const AUTH_STORE = (function () {
+    try {
+      const probe = "aio_web_probe";
+      window.localStorage.setItem(probe, "1");
+      window.localStorage.removeItem(probe);
+      return window.localStorage;
+    } catch (error) {
+      return window.sessionStorage;
+    }
+  })();
+
+  function authRead(key) {
+    let saved = "";
+    try {
+      saved = AUTH_STORE.getItem(key) || "";
+    } catch (error) {
+      saved = "";
+    }
+    if (saved) return saved;
+    // 예전 버전은 탭 세션(sessionStorage)에 두었습니다. 남아 있으면 한 번만 옮겨 옵니다.
+    try {
+      const legacy = window.sessionStorage.getItem(key) || "";
+      if (!legacy) return "";
+      authWrite(key, legacy);
+      if (AUTH_STORE !== window.sessionStorage) window.sessionStorage.removeItem(key);
+      return legacy;
+    } catch (error) {
+      return "";
+    }
+  }
+
+  function authWrite(key, value) {
+    try {
+      AUTH_STORE.setItem(key, value);
+    } catch (error) {
+      /* 저장 공간이 없어도 이번 화면은 계속 동작합니다. */
+    }
+  }
+
+  function authClear() {
+    try {
+      AUTH_STORE.removeItem(K.token);
+      AUTH_STORE.removeItem(K.email);
+    } catch (error) {
+      /* 이미 지워졌으면 그대로 둡니다. */
+    }
+    try {
+      window.sessionStorage.removeItem(K.token);
+      window.sessionStorage.removeItem(K.email);
+    } catch (error) {
+      /* 예전 저장소가 없으면 그대로 둡니다. */
+    }
+  }
 
   const AGENTS = {
     pickle: { name: "서연", slug: "seoyeon", cls: "pickle" },
@@ -46,8 +102,8 @@
   const MODES = ["single", "meeting", "lounge"];
 
   const state = {
-    token: sessionStorage.getItem(K.token) || "",
-    email: sessionStorage.getItem(K.email) || "",
+    token: authRead(K.token),
+    email: authRead(K.email),
     tab: "order",
     orderTarget: "muse",
     orders: readJSON(K.orders, []),
@@ -329,8 +385,8 @@
         }
         return;
       }
-      sessionStorage.setItem(K.token, data.token);
-      sessionStorage.setItem(K.email, data.email || "");
+      authWrite(K.token, data.token);
+      authWrite(K.email, data.email || "");
       state.token = data.token;
       state.email = data.email || "";
       await enterApp();
@@ -370,9 +426,13 @@
     state.usageAt = "";
     state.usageError = "";
     state.acked = new Set();
-    sessionStorage.removeItem(K.token);
-    sessionStorage.removeItem(K.email);
+    authClear();
     sessionStorage.removeItem(K.orders);
+    try {
+      window.localStorage.removeItem(K.orders);
+    } catch (error) {
+      /* 지시 기록은 지금도 탭 저장소를 씁니다. 예전에 남은 값이 있으면 같이 지웁니다. */
+    }
     $("order-list").textContent = "";
     $("chat").textContent = "";
     showLogin(message || "");

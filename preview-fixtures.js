@@ -275,8 +275,8 @@
     });
   }
 
-  sessionStorage.setItem("aio_web_token", "preview-token");
-  sessionStorage.setItem("aio_web_email", "preview@example.com");
+  localStorage.setItem("aio_web_token", "preview-token");
+  localStorage.setItem("aio_web_email", "preview@example.com");
   sessionStorage.setItem(
     "aio_web_orders",
     JSON.stringify([
