@@ -891,6 +891,18 @@
     }
   }
 
+  // 회의 주제는 입력 전체가 아니라 '주제'로 따로 나갑니다. 릴레이의 topic 필드는
+  // 길이 제한이 있어 긴 글을 그대로 넣으면 요청이 거절되므로, 공백을 정리한 뒤
+  // TOPIC_LIMIT 자로 줄여 보냅니다. 글 전체는 message로 온전히 전달됩니다.
+  const TOPIC_LIMIT = 180;
+
+  function meetingTopic(text) {
+    const cleaned = String(text || "").replace(/\s+/g, " ").trim();
+    if (cleaned.length <= TOPIC_LIMIT) return cleaned;
+    const clipped = Array.from(cleaned).slice(0, TOPIC_LIMIT - 1).join("").trimEnd();
+    return (clipped || cleaned.slice(0, TOPIC_LIMIT - 1)) + "…";
+  }
+
   async function submitRoom(event) {
     event.preventDefault();
     const input = $("room-input");
@@ -903,7 +915,7 @@
       ? { message: text, source: "web", mode: "lounge", participants: members }
       : {
           message: text,
-          topic: meeting ? text : null,
+          topic: meeting ? meetingTopic(text) : null,
           source: meeting ? "agent-room" : state.roomTarget === "pickle" ? "pickle" : "web",
           meeting_turns: meeting ? state.turns : 1,
           mode: meeting ? "meeting" : "single",
