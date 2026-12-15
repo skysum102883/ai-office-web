@@ -1919,13 +1919,15 @@
     return /^(발표|공지|개별)/.test(body) ? body : "발표 " + body;
   }
 
-  function contestRow(label, valueNode, className) {    const row = el("div", "ccard__row" + (className ? " " + className : ""));
+  function contestRow(label, valueNode, className) {
+    const row = el("div", "ccard__row" + (className ? " " + className : ""));
     row.appendChild(el("span", "ccard__k", label));
     row.appendChild(valueNode);
     return row;
   }
 
-  function contestCard(item) {    const node = el(
+  function contestCard(item) {
+    const node = el(
       "li",
       "ccard ccard--" + item.status + (item.mode === "master" ? " ccard--master" : "")
     );
