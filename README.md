@@ -7,6 +7,13 @@ AI 비서실 대시보드입니다. GitHub Pages로 열리는 정적 페이지 �
 
 ## 화면
 
+- **🪟 macOS Finder 스타일 껍데기** — 화면 전체가 둥근 모서리(22px)·부드러운 그림자를 가진
+  밝은 창 하나로 감싸집니다. 왼쪽은 `backdrop-filter` 반투명 사이드바입니다 — 맨 위
+  빨강·노랑·초록 신호등, 아래로 `천마각` / `비서실` / `도움말` 섹션과 `채팅방`·`천마각`·`지시`
+  탭이 놓이고 선택한 줄은 회색(`--select`)으로 칠해집니다. 오른쪽 위는 알약(pill) 툴바로
+  `‹ ›` 이동 기록 + 지금 화면 제목 + `계정 이메일 · 비서 초대 · 나가기`를 담습니다.
+  768px 이하에서는 사이드바가 상단 좌측 `☰` 버튼으로 여는 드로어가 되고 스크림·`Esc`·탭 선택으로
+  접힙니다. 껍데기만 `shell.js`가 맡고, 화면 전환·데이터는 `app.js` 그대로입니다.
 - **글꼴** — 화면 전체가 **Pretendard**(가변 웹폰트)입니다. `index.html`에서 jsDelivr의
   `pretendardvariable-dynamic-subset.min.css` 한 장으로 불러오고, CDN이 막힐 때를 위해
   `Apple SD Gothic Neo` · `Noto Sans KR` · `system-ui`를 대체 목록으로 둡니다. 본문
@@ -96,7 +103,9 @@ window.AI_OFFICE_CONFIG = {
 `preview.html`은 가짜 데이터로 화면만 확인하는 페이지입니다(로그인·서버 불필요).
 `index.html`을 고친 뒤에는 `python3 tools/make_preview.py`로 다시 만들어 주세요.
 가짜 피드에는 설윤·카리나가 섞인 4인 회의(`mtg3`)가 들어 있어 새 말풍선·배지를 바로 볼 수
-있습니다. 화면 캡처는 `tools/shoot_redesign.py`(채팅방·초대 줄·연동 안내·천마각).
+있습니다. 화면 캡처는 `tools/shoot_redesign.py`(채팅방·초대 줄·연동 안내·천마각),
+macOS 껍데기 캡처·동작 점검은 `tools/shoot_macos.py`(데스크톱 1280×800·모바일 390×844에서
+탭 전환·툴바 제목·`‹ ›` 기록·드로어·가로 넘침·비서 초대 시트를 확인).
 
 ## 보안
 

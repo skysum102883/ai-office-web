@@ -13,8 +13,10 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BANNER = (
-    '<div style="background:#111;color:#fff;font-size:11px;font-weight:600;'
-    'letter-spacing:.08em;text-align:center;padding:4px 8px">PREVIEW · 가짜 데이터</div>\n    '
+    '<div class="preview-badge" style="position:fixed;bottom:8px;left:8px;z-index:120;'
+    'background:rgba(17,17,17,.8);color:#fff;font-size:10px;font-weight:600;letter-spacing:.08em;'
+    'text-align:center;padding:3px 9px;border-radius:999px;pointer-events:none">'
+    'PREVIEW · 가짜 데이터</div>\n    '
 )
 CONFIG_TAG = re.compile(r'<script src="\./config\.js(?:\?[^"]*)?"></script>')
 APP_TAG = re.compile(r'<script src="\./app\.js\?v=([^"]+)"></script>')

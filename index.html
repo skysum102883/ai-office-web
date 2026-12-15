@@ -3,14 +3,14 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#F6F6F8" />
+    <meta name="theme-color" content="#eef1f6" />
     <title>AI 비서실</title>
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
     />
-    <link rel="stylesheet" href="./styles.css?v=11" />
+    <link rel="stylesheet" href="./styles.css?v=14" />
   </head>
   <body>
     <div id="boot" class="boot">불러오는 중…</div>
@@ -29,231 +29,390 @@
     </section>
 
     <section id="screen-app" class="screen screen--app" hidden>
-      <header class="topbar">
-        <div class="topbar__brand">
-          <span aria-hidden="true">🏯</span>
-          <strong>천마각 비서실</strong>
+      <div class="finder" id="finder">
+        <aside class="sidebar" id="sidebar" aria-label="비서실 메뉴">
+          <div class="sidebar__top">
+            <span class="lights" aria-hidden="true">
+              <i class="light light--red"></i>
+              <i class="light light--yellow"></i>
+              <i class="light light--green"></i>
+            </span>
+          </div>
+
+          <nav class="sidebar__nav" aria-label="비서실 화면">
+            <p class="sidebar__section">천마각</p>
+            <button type="button" class="sidebar__item tab" data-tab="office" role="tab" aria-selected="false">
+              <span class="sidebar__icon" aria-hidden="true">🏯</span>
+              <span class="sidebar__label">천마각</span>
+            </button>
+
+            <p class="sidebar__section">비서실</p>
+            <button type="button" class="sidebar__item tab" data-tab="room" role="tab" aria-selected="false">
+              <span class="sidebar__icon" aria-hidden="true">💬</span>
+              <span class="sidebar__label">채팅방</span>
+            </button>
+            <button
+              type="button"
+              class="sidebar__item tab is-active"
+              data-tab="order"
+              role="tab"
+              aria-selected="true"
+            >
+              <span class="sidebar__icon" aria-hidden="true">📋</span>
+              <span class="sidebar__label">지시</span>
+            </button>
+
+            <p class="sidebar__section">도움말</p>
+            <button type="button" class="sidebar__item" id="sidebar-guide">
+              <span class="sidebar__icon" aria-hidden="true">🤝</span>
+              <span class="sidebar__label">비서 초대</span>
+            </button>
+          </nav>
+
+          <p class="sidebar__foot">천마각 · AI 비서실<br /><span>비서 4명 — 원영 · 서연 · 설윤 · 카리나</span></p>
+        </aside>
+
+        <button
+          type="button"
+          class="finder__scrim"
+          id="sidebar-scrim"
+          aria-label="메뉴 닫기"
+          tabindex="-1"
+          hidden
+        ></button>
+
+        <div class="finder__body">
+          <header class="toolbar">
+            <div class="toolbar__left">
+              <button
+                type="button"
+                class="iconbtn"
+                id="sidebar-toggle"
+                aria-label="메뉴 열기"
+                aria-expanded="false"
+                aria-controls="sidebar"
+              >
+                <span aria-hidden="true">☰</span>
+              </button>
+              <div class="navbar" role="group" aria-label="화면 이동">
+                <button type="button" class="navbar__btn" id="nav-back" aria-label="뒤로" disabled>
+                  <span aria-hidden="true">‹</span>
+                </button>
+                <button type="button" class="navbar__btn" id="nav-fwd" aria-label="앞으로" disabled>
+                  <span aria-hidden="true">›</span>
+                </button>
+              </div>
+              <h1 class="toolbar__title" id="view-title">지시</h1>
+            </div>
+
+            <div class="toolbar__right">
+              <div class="pillgroup">
+                <span id="who" class="who"></span>
+                <span class="pillgroup__sep" aria-hidden="true"></span>
+                <button id="guide-open" type="button" class="pillbtn">비서 초대</button>
+                <span class="pillgroup__sep" aria-hidden="true"></span>
+                <button id="logout" type="button" class="pillbtn pillbtn--quiet">나가기</button>
+              </div>
+            </div>
+          </header>
+
+          <main class="main">
+            <section id="tab-order" class="tabpanel" role="tabpanel">
+              <div class="panel-head">
+                <h2 class="panel-title">새 지시</h2>
+                <div class="segmented" id="target-pick" role="group" aria-label="대상 선택">
+                  <button type="button" class="seg is-active" data-target="muse">원영</button>
+                  <button type="button" class="seg" data-target="pickle">서연</button>
+                </div>
+              </div>
+
+              <form id="order-form" class="composer">
+                <textarea
+                  id="order-input"
+                  rows="3"
+                  placeholder="원영에게 한 번 묻습니다"
+                  autocomplete="off"
+                ></textarea>
+                <div class="composer__row">
+                  <span id="order-hint" class="muted tiny">보낸 뒤 25초마다 답을 확인합니다.</span>
+                  <button type="submit" class="primary">지시 보내기</button>
+                </div>
+              </form>
+
+              <h3 class="section-title">내 지시 <span id="order-count" class="count">0</span></h3>
+              <ul id="order-list" class="order-list"></ul>
+            </section>
+
+            <section id="tab-room" class="tabpanel tabpanel--room" role="tabpanel" hidden>
+              <div class="room-head">
+                <div id="room-status" class="room-status">대화 2명 · 원영 · 서연</div>
+                <div class="room-tools">
+                  <button id="tidy" type="button" class="ghost tiny">정리</button>
+                  <button id="untidy" type="button" class="ghost tiny" hidden>되돌리기</button>
+                </div>
+              </div>
+
+              <ol id="chat" class="chat" aria-live="polite"></ol>
+
+              <div class="composer composer--room">
+                <div class="mode-row">
+                  <div class="segmented segmented--mode" id="mode-pick" role="group" aria-label="보내기 방식">
+                    <button type="button" class="seg is-active" data-mode="single">💬 1회 질문</button>
+                    <button type="button" class="seg" data-mode="meeting">🤝 자동 회의</button>
+                    <button type="button" class="seg" data-mode="lounge">☕ 티타임</button>
+                  </div>
+                  <div
+                    class="segmented segmented--target"
+                    id="room-target-pick"
+                    role="group"
+                    aria-label="1회 질문 대상"
+                  >
+                    <button type="button" class="seg is-active" data-target="muse">원영</button>
+                    <button type="button" class="seg" data-target="pickle">서연</button>
+                  </div>
+                </div>
+
+                <div class="members-row" id="members-row" hidden>
+                  <span class="members-row__label">초대</span>
+                  <div class="members" id="member-pick" role="group" aria-label="초대할 멤버">
+                    <button type="button" class="member is-active" data-member="wonyoung" aria-pressed="true">
+                      <span class="member__dot member__dot--muse" aria-hidden="true"></span>원영
+                    </button>
+                    <button type="button" class="member is-active" data-member="seoyeon" aria-pressed="true">
+                      <span class="member__dot member__dot--pickle" aria-hidden="true"></span>서연
+                    </button>
+                    <button type="button" class="member" data-member="sullyoon" aria-pressed="false">
+                      <span class="member__dot member__dot--sullyoon" aria-hidden="true"></span>설윤
+                    </button>
+                    <button type="button" class="member" data-member="karina" aria-pressed="false">
+                      <span class="member__dot member__dot--karina" aria-hidden="true"></span>카리나
+                    </button>
+                  </div>
+                </div>
+
+                <div class="turns-row" id="turns-row" hidden>
+                  <div class="pills" id="turn-pills" role="group" aria-label="회의 턴 수">
+                    <button type="button" class="pill is-active" data-turns="4">4턴</button>
+                    <button type="button" class="pill" data-turns="6">6턴</button>
+                    <button type="button" class="pill" data-turns="8">8턴</button>
+                  </div>
+                </div>
+
+                <form id="room-form" class="composer__box">
+                  <textarea
+                    id="room-input"
+                    rows="2"
+                    placeholder="질문을 입력하고 Enter"
+                    autocomplete="off"
+                  ></textarea>
+                  <button type="submit" class="primary send">보내기</button>
+                </form>
+                <p id="room-hint" class="muted tiny">보내기 방식을 고르고 Enter</p>
+              </div>
+            </section>
+
+            <section id="tab-office" class="tabpanel tabpanel--office" role="tabpanel" hidden>
+              <div class="office-head">
+                <div>
+                  <h2 class="office-title">천마각</h2>
+                  <p class="office-sub">산속 고택 · 구역을 누르면 그 자리로 갑니다</p>
+                </div>
+                <button id="office-refresh" type="button" class="ghost tiny">새로고침</button>
+              </div>
+
+              <div class="office-stage">
+                <div class="stage" id="stage">
+                  <img
+                    class="stage__bg"
+                    src="./assets/cheonmagak-bg.jpg?v=2"
+                    alt="천마각 — 구름 위 산중 고택의 3D 아이소메트릭 그림"
+                    width="1672"
+                    height="941"
+                    decoding="async"
+                  />
+                  <div class="stage__vignette" aria-hidden="true"></div>
+
+                  <button
+                    type="button"
+                    class="hotspot hotspot--hall"
+                    data-zone="hall"
+                    aria-label="천마전 — 자동 회의 열기"
+                  >
+                    <span class="hotspot__ring" aria-hidden="true"></span>
+                    <span class="hotspot__chip">
+                      <span class="hotspot__name">🏯 천마전 <em>회의실</em></span>
+                      <span class="hotspot__status" id="scene-hall-status">자동 회의 대기</span>
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="hotspot hotspot--library"
+                    data-zone="library"
+                    aria-label="비서 서고 — 공모전·전략 안건 열기"
+                  >
+                    <span class="hotspot__ring" aria-hidden="true"></span>
+                    <span class="hotspot__chip">
+                      <span class="hotspot__name">📜 비서 서고 <em>공모전·전략</em></span>
+                      <span class="hotspot__status" id="scene-library-status">원영 · 대기</span>
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="hotspot hotspot--intel"
+                    data-zone="intel"
+                    aria-label="정보각 — 경품·설문 수집 현황 열기"
+                  >
+                    <span class="hotspot__ring" aria-hidden="true"></span>
+                    <span class="hotspot__chip">
+                      <span class="hotspot__name">📡 정보각 <em>경품·설문</em></span>
+                      <span class="hotspot__status" id="scene-intel-status">서연 · 대기</span>
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="hotspot hotspot--tea"
+                    data-zone="tea"
+                    aria-label="매화 다실 — 티타임 열기"
+                  >
+                    <span class="hotspot__ring" aria-hidden="true"></span>
+                    <span class="hotspot__chip">
+                      <span class="hotspot__name">🍵 매화 다실 <em>티타임</em></span>
+                      <span class="hotspot__status" id="scene-tea-status">티타임 대기</span>
+                    </span>
+                  </button>
+
+                  <div class="stage__actors" id="stage-actors">
+                    <button
+                      type="button"
+                      class="actor"
+                      data-member="master"
+                      style="--ar: 0.452"
+                      aria-label="천마 — 천마각의 주인"
+                    >
+                      <span class="actor__tag"><b>천마</b></span>
+                      <span class="actor__figure"
+                        ><img
+                          class="actor__img"
+                          src="./assets/char-master.png?v=2"
+                          alt=""
+                          width="208"
+                          height="460"
+                      /></span>
+                      <span class="actor__shadow" aria-hidden="true"></span>
+                    </button>
+                    <button
+                      type="button"
+                      class="actor"
+                      data-member="seoyeon"
+                      style="--ar: 0.387"
+                      aria-label="서연 — 정보각 담당, 직전제자"
+                    >
+                      <span class="actor__tag"><b>서연</b><span class="actor__state"> · 대기</span></span>
+                      <span class="actor__figure"
+                        ><img
+                          class="actor__img"
+                          src="./assets/char-seoyeon.png?v=2"
+                          alt=""
+                          width="178"
+                          height="460"
+                      /></span>
+                      <span class="actor__shadow" aria-hidden="true"></span>
+                    </button>
+                    <button
+                      type="button"
+                      class="actor"
+                      data-member="wonyoung"
+                      style="--ar: 0.378"
+                      aria-label="원영 — 비서 서고 담당"
+                    >
+                      <span class="actor__tag"><b>원영</b><span class="actor__state"> · 대기</span></span>
+                      <span class="actor__figure"
+                        ><img
+                          class="actor__img"
+                          src="./assets/char-wonyoung.png?v=2"
+                          alt=""
+                          width="174"
+                          height="460"
+                      /></span>
+                      <span class="actor__shadow" aria-hidden="true"></span>
+                    </button>
+                    <button
+                      type="button"
+                      class="actor"
+                      data-member="sullyoon"
+                      style="--ar: 0.420"
+                      aria-label="설윤 — 매화 다실 담당"
+                    >
+                      <span class="actor__tag"
+                        ><b>설윤</b><span class="actor__state"> · 합류 대기</span></span
+                      >
+                      <span class="actor__figure"
+                        ><img
+                          class="actor__img"
+                          src="./assets/char-sullyoon.png?v=2"
+                          alt=""
+                          width="193"
+                          height="460"
+                      /></span>
+                      <span class="actor__shadow" aria-hidden="true"></span>
+                    </button>
+                    <button
+                      type="button"
+                      class="actor"
+                      data-member="karina"
+                      style="--ar: 0.470"
+                      aria-label="카리나 — 마당·다실 담당"
+                    >
+                      <span class="actor__tag"
+                        ><b>카리나</b><span class="actor__state"> · 합류 대기</span></span
+                      >
+                      <span class="actor__figure"
+                        ><img
+                          class="actor__img"
+                          src="./assets/char-karina.png?v=2"
+                          alt=""
+                          width="216"
+                          height="460"
+                      /></span>
+                      <span class="actor__shadow" aria-hidden="true"></span>
+                    </button>
+                  </div>
+
+                  <p class="stage__hint" aria-hidden="true">구역을 누르면 그 자리로 · 사람을 누르면 소개</p>
+                </div>
+              </div>
+
+              <div class="office-zones" id="office-zones">
+                <button type="button" class="zcard zcard--hall" data-zone="hall">
+                  <span class="zcard__name"><span aria-hidden="true">🏯</span> 천마전 <em>회의실</em></span>
+                  <span class="zcard__status" data-zone-status="hall">자동 회의 대기</span>
+                  <span class="zcard__go">자동 회의 열기 →</span>
+                </button>
+                <button type="button" class="zcard zcard--library" data-zone="library">
+                  <span class="zcard__name"><span aria-hidden="true">📜</span> 비서 서고 <em>공모전·전략</em></span>
+                  <span class="zcard__status" data-zone-status="library">원영 · 대기</span>
+                  <span class="zcard__go">안건 회의 열기 →</span>
+                </button>
+                <button type="button" class="zcard zcard--intel" data-zone="intel">
+                  <span class="zcard__name"><span aria-hidden="true">📡</span> 정보각 <em>경품·설문</em></span>
+                  <span class="zcard__status" data-zone-status="intel">서연 · 대기</span>
+                  <span class="zcard__go">수집 현황 보기 →</span>
+                </button>
+                <button type="button" class="zcard zcard--tea" data-zone="tea">
+                  <span class="zcard__name"><span aria-hidden="true">🍵</span> 매화 다실 <em>티타임</em></span>
+                  <span class="zcard__status" data-zone-status="tea">티타임 대기</span>
+                  <span class="zcard__go">티타임 열기 →</span>
+                </button>
+              </div>
+
+              <p id="office-note" class="office-note muted tiny">대화 기록을 불러오는 중…</p>
+            </section>
+          </main>
         </div>
-        <div class="topbar__right">
-          <span id="who" class="who"></span>
-          <button id="guide-open" type="button" class="ghost tiny">비서 초대</button>
-          <button id="logout" type="button" class="ghost tiny">나가기</button>
-        </div>
-      </header>
-
-      <nav class="tabs" role="tablist" aria-label="비서실 화면">
-        <button type="button" class="tab is-active" data-tab="order" role="tab" aria-selected="true">
-          📋 지시
-        </button>
-        <button type="button" class="tab" data-tab="room" role="tab" aria-selected="false">
-          💬 채팅방
-        </button>
-        <button type="button" class="tab" data-tab="office" role="tab" aria-selected="false">
-          🏯 천마각
-        </button>
-      </nav>
-
-      <main class="main">
-        <section id="tab-order" class="tabpanel" role="tabpanel">
-          <div class="panel-head">
-            <h2 class="panel-title">새 지시</h2>
-            <div class="segmented" id="target-pick" role="group" aria-label="대상 선택">
-              <button type="button" class="seg is-active" data-target="muse">원영</button>
-              <button type="button" class="seg" data-target="pickle">서연</button>
-            </div>
-          </div>
-
-          <form id="order-form" class="composer">
-            <textarea
-              id="order-input"
-              rows="3"
-              placeholder="원영에게 한 번 묻습니다"
-              autocomplete="off"
-            ></textarea>
-            <div class="composer__row">
-              <span id="order-hint" class="muted tiny">보낸 뒤 25초마다 답을 확인합니다.</span>
-              <button type="submit" class="primary">지시 보내기</button>
-            </div>
-          </form>
-
-          <h3 class="section-title">내 지시 <span id="order-count" class="count">0</span></h3>
-          <ul id="order-list" class="order-list"></ul>
-        </section>
-
-        <section id="tab-room" class="tabpanel tabpanel--room" role="tabpanel" hidden>
-          <div class="room-head">
-            <div id="room-status" class="room-status">대화 2명 · 원영 · 서연</div>
-            <div class="room-tools">
-              <button id="tidy" type="button" class="ghost tiny">정리</button>
-              <button id="untidy" type="button" class="ghost tiny" hidden>되돌리기</button>
-            </div>
-          </div>
-
-          <ol id="chat" class="chat" aria-live="polite"></ol>
-
-          <div class="composer composer--room">
-            <div class="mode-row">
-              <div class="segmented segmented--mode" id="mode-pick" role="group" aria-label="보내기 방식">
-                <button type="button" class="seg is-active" data-mode="single">💬 1회 질문</button>
-                <button type="button" class="seg" data-mode="meeting">🤝 자동 회의</button>
-                <button type="button" class="seg" data-mode="lounge">☕ 티타임</button>
-              </div>
-              <div class="segmented segmented--target" id="room-target-pick" role="group" aria-label="1회 질문 대상">
-                <button type="button" class="seg is-active" data-target="muse">원영</button>
-                <button type="button" class="seg" data-target="pickle">서연</button>
-              </div>
-            </div>
-
-            <div class="members-row" id="members-row" hidden>
-              <span class="members-row__label">초대</span>
-              <div class="members" id="member-pick" role="group" aria-label="초대할 멤버">
-                <button type="button" class="member is-active" data-member="wonyoung" aria-pressed="true">
-                  <span class="member__dot member__dot--muse" aria-hidden="true"></span>원영
-                </button>
-                <button type="button" class="member is-active" data-member="seoyeon" aria-pressed="true">
-                  <span class="member__dot member__dot--pickle" aria-hidden="true"></span>서연
-                </button>
-                <button type="button" class="member" data-member="sullyoon" aria-pressed="false">
-                  <span class="member__dot member__dot--sullyoon" aria-hidden="true"></span>설윤
-                </button>
-                <button type="button" class="member" data-member="karina" aria-pressed="false">
-                  <span class="member__dot member__dot--karina" aria-hidden="true"></span>카리나
-                </button>
-              </div>
-            </div>
-
-            <div class="turns-row" id="turns-row" hidden>
-              <div class="pills" id="turn-pills" role="group" aria-label="회의 턴 수">
-                <button type="button" class="pill is-active" data-turns="4">4턴</button>
-                <button type="button" class="pill" data-turns="6">6턴</button>
-                <button type="button" class="pill" data-turns="8">8턴</button>
-              </div>
-            </div>
-
-            <form id="room-form" class="composer__box">
-              <textarea
-                id="room-input"
-                rows="2"
-                placeholder="질문을 입력하고 Enter"
-                autocomplete="off"
-              ></textarea>
-              <button type="submit" class="primary send">보내기</button>
-            </form>
-            <p id="room-hint" class="muted tiny">보내기 방식을 고르고 Enter</p>
-          </div>
-        </section>
-
-        <section id="tab-office" class="tabpanel tabpanel--office" role="tabpanel" hidden>
-          <div class="office-head">
-            <div>
-              <h2 class="office-title">천마각</h2>
-              <p class="office-sub">산속 고택 · 구역을 누르면 그 자리로 갑니다</p>
-            </div>
-            <button id="office-refresh" type="button" class="ghost tiny">새로고침</button>
-          </div>
-
-          <div class="office-stage">
-            <div class="stage" id="stage">
-              <img
-                class="stage__bg"
-                src="./assets/cheonmagak-bg.jpg?v=2"
-                alt="천마각 — 구름 위 산중 고택의 3D 아이소메트릭 그림"
-                width="1672"
-                height="941"
-                decoding="async"
-              />
-              <div class="stage__vignette" aria-hidden="true"></div>
-
-              <button type="button" class="hotspot hotspot--hall" data-zone="hall" aria-label="천마전 — 자동 회의 열기">
-                <span class="hotspot__ring" aria-hidden="true"></span>
-                <span class="hotspot__chip">
-                  <span class="hotspot__name">🏯 천마전 <em>회의실</em></span>
-                  <span class="hotspot__status" id="scene-hall-status">자동 회의 대기</span>
-                </span>
-              </button>
-
-              <button type="button" class="hotspot hotspot--library" data-zone="library" aria-label="비서 서고 — 공모전·전략 안건 열기">
-                <span class="hotspot__ring" aria-hidden="true"></span>
-                <span class="hotspot__chip">
-                  <span class="hotspot__name">📜 비서 서고 <em>공모전·전략</em></span>
-                  <span class="hotspot__status" id="scene-library-status">원영 · 대기</span>
-                </span>
-              </button>
-
-              <button type="button" class="hotspot hotspot--intel" data-zone="intel" aria-label="정보각 — 경품·설문 수집 현황 열기">
-                <span class="hotspot__ring" aria-hidden="true"></span>
-                <span class="hotspot__chip">
-                  <span class="hotspot__name">📡 정보각 <em>경품·설문</em></span>
-                  <span class="hotspot__status" id="scene-intel-status">서연 · 대기</span>
-                </span>
-              </button>
-
-              <button type="button" class="hotspot hotspot--tea" data-zone="tea" aria-label="매화 다실 — 티타임 열기">
-                <span class="hotspot__ring" aria-hidden="true"></span>
-                <span class="hotspot__chip">
-                  <span class="hotspot__name">🍵 매화 다실 <em>티타임</em></span>
-                  <span class="hotspot__status" id="scene-tea-status">티타임 대기</span>
-                </span>
-              </button>
-
-              <div class="stage__actors" id="stage-actors">
-                <button type="button" class="actor" data-member="master" style="--ar: 0.452" aria-label="천마 — 천마각의 주인">
-                  <span class="actor__tag"><b>천마</b></span>
-                  <span class="actor__figure"><img class="actor__img" src="./assets/char-master.png?v=2" alt="" width="208" height="460" /></span>
-                  <span class="actor__shadow" aria-hidden="true"></span>
-                </button>
-                <button type="button" class="actor" data-member="seoyeon" style="--ar: 0.387" aria-label="서연 — 정보각 담당, 직전제자">
-                  <span class="actor__tag"><b>서연</b><span class="actor__state"> · 대기</span></span>
-                  <span class="actor__figure"><img class="actor__img" src="./assets/char-seoyeon.png?v=2" alt="" width="178" height="460" /></span>
-                  <span class="actor__shadow" aria-hidden="true"></span>
-                </button>
-                <button type="button" class="actor" data-member="wonyoung" style="--ar: 0.378" aria-label="원영 — 비서 서고 담당">
-                  <span class="actor__tag"><b>원영</b><span class="actor__state"> · 대기</span></span>
-                  <span class="actor__figure"><img class="actor__img" src="./assets/char-wonyoung.png?v=2" alt="" width="174" height="460" /></span>
-                  <span class="actor__shadow" aria-hidden="true"></span>
-                </button>
-                <button type="button" class="actor" data-member="sullyoon" style="--ar: 0.420" aria-label="설윤 — 매화 다실 담당">
-                  <span class="actor__tag"><b>설윤</b><span class="actor__state"> · 합류 대기</span></span>
-                  <span class="actor__figure"><img class="actor__img" src="./assets/char-sullyoon.png?v=2" alt="" width="193" height="460" /></span>
-                  <span class="actor__shadow" aria-hidden="true"></span>
-                </button>
-                <button type="button" class="actor" data-member="karina" style="--ar: 0.470" aria-label="카리나 — 마당·다실 담당">
-                  <span class="actor__tag"><b>카리나</b><span class="actor__state"> · 합류 대기</span></span>
-                  <span class="actor__figure"><img class="actor__img" src="./assets/char-karina.png?v=2" alt="" width="216" height="460" /></span>
-                  <span class="actor__shadow" aria-hidden="true"></span>
-                </button>
-              </div>
-
-              <p class="stage__hint" aria-hidden="true">구역을 누르면 그 자리로 · 사람을 누르면 소개</p>
-            </div>
-          </div>
-
-          <div class="office-zones" id="office-zones">
-            <button type="button" class="zcard zcard--hall" data-zone="hall">
-              <span class="zcard__name"><span aria-hidden="true">🏯</span> 천마전 <em>회의실</em></span>
-              <span class="zcard__status" data-zone-status="hall">자동 회의 대기</span>
-              <span class="zcard__go">자동 회의 열기 →</span>
-            </button>
-            <button type="button" class="zcard zcard--library" data-zone="library">
-              <span class="zcard__name"><span aria-hidden="true">📜</span> 비서 서고 <em>공모전·전략</em></span>
-              <span class="zcard__status" data-zone-status="library">원영 · 대기</span>
-              <span class="zcard__go">안건 회의 열기 →</span>
-            </button>
-            <button type="button" class="zcard zcard--intel" data-zone="intel">
-              <span class="zcard__name"><span aria-hidden="true">📡</span> 정보각 <em>경품·설문</em></span>
-              <span class="zcard__status" data-zone-status="intel">서연 · 대기</span>
-              <span class="zcard__go">수집 현황 보기 →</span>
-            </button>
-            <button type="button" class="zcard zcard--tea" data-zone="tea">
-              <span class="zcard__name"><span aria-hidden="true">🍵</span> 매화 다실 <em>티타임</em></span>
-              <span class="zcard__status" data-zone-status="tea">티타임 대기</span>
-              <span class="zcard__go">티타임 열기 →</span>
-            </button>
-          </div>
-
-          <p id="office-note" class="office-note muted tiny">대화 기록을 불러오는 중…</p>
-        </section>
-      </main>
+      </div>
 
       <div id="intel-sheet" class="sheet" hidden>
         <button type="button" class="sheet__backdrop" data-sheet-close aria-label="닫기"></button>
@@ -280,7 +439,8 @@
       <div id="toast" class="toast" hidden></div>
     </section>
 
-    <script src="./config.js?v=9"></script>
-    <script src="./app.js?v=13"></script>
+    <script src="./config.js?v=10"></script>
+    <script src="./app.js?v=14"></script>
+    <script src="./shell.js?v=14"></script>
   </body>
 </html>
