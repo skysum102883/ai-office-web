@@ -60,7 +60,7 @@ def run(page, name, viewport, base, live):
     page.wait_for_timeout(900)
 
     def open_drawer():
-        if name == "mobile":
+        if name.startswith("mobile"):
             page.click("#sidebar-toggle")
             page.wait_for_timeout(420)
 
