@@ -10,7 +10,7 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
     />
-    <link rel="stylesheet" href="./styles.css?v=14" />
+    <link rel="stylesheet" href="./styles.css?v=15" />
   </head>
   <body>
     <div class="preview-badge" style="position:fixed;bottom:8px;left:8px;z-index:120;background:rgba(17,17,17,.8);color:#fff;font-size:10px;font-weight:600;letter-spacing:.08em;text-align:center;padding:3px 9px;border-radius:999px;pointer-events:none">PREVIEW · 가짜 데이터</div>
@@ -20,7 +20,14 @@
     <section id="screen-login" class="screen screen--login" hidden>
       <div class="login-card">
         <div class="brand">
-          <span class="brand__mark" aria-hidden="true">🏯</span>
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M3.2 9.6 12 4.2l8.8 5.4" />
+              <path d="M5.6 20.4h12.8" />
+              <path d="M7.5 20.4v-8.8h9v8.8" />
+              <path d="M10.3 20.4v-4.2h3.4v4.2" />
+            </svg>
+          </span>
           <h1>AI 비서실</h1>
           <p class="muted">천마각에서 원영과 서연이 함께 답합니다</p>
         </div>
@@ -44,13 +51,26 @@
           <nav class="sidebar__nav" aria-label="비서실 화면">
             <p class="sidebar__section">천마각</p>
             <button type="button" class="sidebar__item tab" data-tab="office" role="tab" aria-selected="false">
-              <span class="sidebar__icon" aria-hidden="true">🏯</span>
+              <span class="sidebar__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M3.2 9.6 12 4.2l8.8 5.4" />
+                  <path d="M5.6 20.4h12.8" />
+                  <path d="M7.5 20.4v-8.8h9v8.8" />
+                  <path d="M10.3 20.4v-4.2h3.4v4.2" />
+                </svg>
+              </span>
               <span class="sidebar__label">천마각</span>
             </button>
 
             <p class="sidebar__section">비서실</p>
             <button type="button" class="sidebar__item tab" data-tab="room" role="tab" aria-selected="false">
-              <span class="sidebar__icon" aria-hidden="true">💬</span>
+              <span class="sidebar__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path
+                    d="M20.4 11.6c0 3.6-3.8 6.6-8.4 6.6-1 0-2-.1-2.9-.4l-4.6 2 1.3-3.4c-1.7-1.2-2.3-2.9-2.3-4.8 0-3.6 3.8-6.6 8.5-6.6s8.4 3 8.4 6.6Z"
+                  />
+                </svg>
+              </span>
               <span class="sidebar__label">채팅방</span>
             </button>
             <button
@@ -60,13 +80,25 @@
               role="tab"
               aria-selected="true"
             >
-              <span class="sidebar__icon" aria-hidden="true">📋</span>
+              <span class="sidebar__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M9.2 4.6H7.8A2.3 2.3 0 0 0 5.5 6.9v12a2.3 2.3 0 0 0 2.3 2.3h8.4a2.3 2.3 0 0 0 2.3-2.3v-12a2.3 2.3 0 0 0-2.3-2.3h-1.4" />
+                  <path d="M9 3.5h6v2.7H9z" />
+                  <path d="M8.6 11.4h6.8M8.6 15.4h4.6" />
+                </svg>
+              </span>
               <span class="sidebar__label">지시</span>
             </button>
 
             <p class="sidebar__section">도움말</p>
             <button type="button" class="sidebar__item" id="sidebar-guide">
-              <span class="sidebar__icon" aria-hidden="true">🤝</span>
+              <span class="sidebar__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="9.8" cy="8.2" r="3.4" />
+                  <path d="M3.8 19.5c.8-3.3 3.1-5.1 6-5.1 1.5 0 2.8.5 3.9 1.3" />
+                  <path d="M17.5 12.7v5.1M15 15.3h5" />
+                </svg>
+              </span>
               <span class="sidebar__label">비서 초대</span>
             </button>
           </nav>
@@ -131,7 +163,7 @@
               <form id="order-form" class="composer">
                 <textarea
                   id="order-input"
-                  rows="3"
+                  rows="2"
                   placeholder="원영에게 한 번 묻습니다"
                   autocomplete="off"
                 ></textarea>
@@ -159,9 +191,9 @@
               <div class="composer composer--room">
                 <div class="mode-row">
                   <div class="segmented segmented--mode" id="mode-pick" role="group" aria-label="보내기 방식">
-                    <button type="button" class="seg is-active" data-mode="single">💬 1회 질문</button>
-                    <button type="button" class="seg" data-mode="meeting">🤝 자동 회의</button>
-                    <button type="button" class="seg" data-mode="lounge">☕ 티타임</button>
+                    <button type="button" class="seg is-active" data-mode="single">1회 질문</button>
+                    <button type="button" class="seg" data-mode="meeting">자동 회의</button>
+                    <button type="button" class="seg" data-mode="lounge">티타임</button>
                   </div>
                   <div
                     class="segmented segmented--target"
@@ -209,7 +241,7 @@
                   ></textarea>
                   <button type="submit" class="primary send">보내기</button>
                 </form>
-                <p id="room-hint" class="muted tiny">보내기 방식을 고르고 Enter</p>
+                <p id="room-hint" class="muted tiny">보내면 답이 이 화면에 차례로 쌓입니다.</p>
               </div>
             </section>
 
@@ -242,7 +274,7 @@
                   >
                     <span class="hotspot__ring" aria-hidden="true"></span>
                     <span class="hotspot__chip">
-                      <span class="hotspot__name">🏯 천마전 <em>회의실</em></span>
+                      <span class="hotspot__name">천마전 <em>회의실</em></span>
                       <span class="hotspot__status" id="scene-hall-status">자동 회의 대기</span>
                     </span>
                   </button>
@@ -255,7 +287,7 @@
                   >
                     <span class="hotspot__ring" aria-hidden="true"></span>
                     <span class="hotspot__chip">
-                      <span class="hotspot__name">📜 비서 서고 <em>공모전·전략</em></span>
+                      <span class="hotspot__name">비서 서고 <em>공모전·전략</em></span>
                       <span class="hotspot__status" id="scene-library-status">원영 · 대기</span>
                     </span>
                   </button>
@@ -268,7 +300,7 @@
                   >
                     <span class="hotspot__ring" aria-hidden="true"></span>
                     <span class="hotspot__chip">
-                      <span class="hotspot__name">📡 정보각 <em>경품·설문</em></span>
+                      <span class="hotspot__name">정보각 <em>경품·설문</em></span>
                       <span class="hotspot__status" id="scene-intel-status">서연 · 대기</span>
                     </span>
                   </button>
@@ -281,7 +313,7 @@
                   >
                     <span class="hotspot__ring" aria-hidden="true"></span>
                     <span class="hotspot__chip">
-                      <span class="hotspot__name">🍵 매화 다실 <em>티타임</em></span>
+                      <span class="hotspot__name">매화 다실 <em>티타임</em></span>
                       <span class="hotspot__status" id="scene-tea-status">티타임 대기</span>
                     </span>
                   </button>
@@ -388,25 +420,25 @@
               </div>
 
               <div class="office-zones" id="office-zones">
-                <button type="button" class="zcard zcard--hall" data-zone="hall">
-                  <span class="zcard__name"><span aria-hidden="true">🏯</span> 천마전 <em>회의실</em></span>
+                <button type="button" class="zcard zcard--hall" data-zone="hall" aria-label="천마전 — 자동 회의 열기">
+                  <span class="zcard__name">천마전 <em>회의실</em></span>
                   <span class="zcard__status" data-zone-status="hall">자동 회의 대기</span>
-                  <span class="zcard__go">자동 회의 열기 →</span>
+                  <span class="zcard__go" aria-hidden="true">›</span>
                 </button>
-                <button type="button" class="zcard zcard--library" data-zone="library">
-                  <span class="zcard__name"><span aria-hidden="true">📜</span> 비서 서고 <em>공모전·전략</em></span>
+                <button type="button" class="zcard zcard--library" data-zone="library" aria-label="비서 서고 — 공모전·전략 안건 회의 열기">
+                  <span class="zcard__name">비서 서고 <em>공모전·전략</em></span>
                   <span class="zcard__status" data-zone-status="library">원영 · 대기</span>
-                  <span class="zcard__go">안건 회의 열기 →</span>
+                  <span class="zcard__go" aria-hidden="true">›</span>
                 </button>
-                <button type="button" class="zcard zcard--intel" data-zone="intel">
-                  <span class="zcard__name"><span aria-hidden="true">📡</span> 정보각 <em>경품·설문</em></span>
+                <button type="button" class="zcard zcard--intel" data-zone="intel" aria-label="정보각 — 경품·설문 수집 현황 보기">
+                  <span class="zcard__name">정보각 <em>경품·설문</em></span>
                   <span class="zcard__status" data-zone-status="intel">서연 · 대기</span>
-                  <span class="zcard__go">수집 현황 보기 →</span>
+                  <span class="zcard__go" aria-hidden="true">›</span>
                 </button>
-                <button type="button" class="zcard zcard--tea" data-zone="tea">
-                  <span class="zcard__name"><span aria-hidden="true">🍵</span> 매화 다실 <em>티타임</em></span>
+                <button type="button" class="zcard zcard--tea" data-zone="tea" aria-label="매화 다실 — 티타임 열기">
+                  <span class="zcard__name">매화 다실 <em>티타임</em></span>
                   <span class="zcard__status" data-zone-status="tea">티타임 대기</span>
-                  <span class="zcard__go">티타임 열기 →</span>
+                  <span class="zcard__go" aria-hidden="true">›</span>
                 </button>
               </div>
 
@@ -420,7 +452,7 @@
         <button type="button" class="sheet__backdrop" data-sheet-close aria-label="닫기"></button>
         <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="intel-title">
           <div class="sheet__head">
-            <h3 id="intel-title">📡 정보각 · 수집 현황</h3>
+            <h3 id="intel-title">정보각 · 수집 현황</h3>
             <button type="button" class="ghost tiny" data-sheet-close>닫기</button>
           </div>
           <div class="sheet__body" id="intel-body"></div>
@@ -431,7 +463,7 @@
         <button type="button" class="sheet__backdrop" data-guide-close aria-label="닫기"></button>
         <div class="sheet__panel" role="dialog" aria-modal="true" aria-labelledby="guide-title">
           <div class="sheet__head">
-            <h3 id="guide-title">🤝 비서 초대 · 연동 안내</h3>
+            <h3 id="guide-title">비서 초대 · 연동 안내</h3>
             <button type="button" class="ghost tiny" data-guide-close>닫기</button>
           </div>
           <div class="sheet__body" id="guide-body"></div>
@@ -442,8 +474,8 @@
     </section>
 
     <script src="./config.js"></script>
-    <script src="./preview-fixtures.js?v=14"></script>
-    <script src="./app.js?v=14"></script>
-    <script src="./shell.js?v=14"></script>
+    <script src="./preview-fixtures.js?v=15"></script>
+    <script src="./app.js?v=15"></script>
+    <script src="./shell.js?v=15"></script>
   </body>
 </html>

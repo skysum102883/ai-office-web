@@ -24,10 +24,10 @@
   };
 
   const AGENTS = {
-    pickle: { name: "서연", avatar: "🥒", cls: "pickle" },
-    muse: { name: "원영", avatar: "🎼", cls: "muse" },
-    sullyoon: { name: "설윤", avatar: "🎬", cls: "sullyoon" },
-    karina: { name: "카리나", avatar: "🎧", cls: "karina" },
+    pickle: { name: "서연", slug: "seoyeon", cls: "pickle" },
+    muse: { name: "원영", slug: "wonyoung", cls: "muse" },
+    sullyoon: { name: "설윤", slug: "sullyoon", cls: "sullyoon" },
+    karina: { name: "카리나", slug: "karina", cls: "karina" },
   };
 
   // 초대 멤버 — 서버(meetings.py)의 participants 이름과 같습니다.
@@ -397,8 +397,7 @@
     });
     const hint = $("order-hint");
     if (hint) {
-      hint.textContent =
-        targetLabel(state.orderTarget) + "에게 한 번 묻습니다. 보낸 뒤 25초마다 답을 확인합니다.";
+      hint.textContent = "보낸 뒤 25초마다 답을 확인합니다.";
     }
     const input = $("order-input");
     if (input) {
@@ -638,10 +637,26 @@
     return node;
   }
 
+  // 아바타: assets/char-*.png의 얼굴 부분만 오린 96px 원형 사진을 씁니다.
+  // (이모지 배지를 쓰면 macOS 유리 UI와 이질감이 커서 실제 캐릭터 얼굴로 교체)
+  function avatarNode(agent) {
+    const node = el("div", "msg__avatar");
+    const img = document.createElement("img");
+    img.src = "./assets/avatar-" + agent.slug + ".png?v=15";
+    img.alt = "";
+    img.width = 52;
+    img.height = 52;
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.draggable = false;
+    node.appendChild(img);
+    return node;
+  }
+
   function agentBubble(item) {
     const agent = agentFor(item.source);
-    const node = el("li", "msg msg--agent");
-    node.appendChild(el("div", "msg__avatar", agent.avatar));
+    const node = el("li", "msg msg--agent msg--" + agent.cls);
+    node.appendChild(avatarNode(agent));
     const col = el("div", "msg__col");
     const label = el("div", "msg__name");
     label.appendChild(el("span", null, agent.name));
@@ -667,7 +682,7 @@
       el(
         "span",
         "relay__line",
-        "🤝 회의 " + item.turn_index + "/" + item.max_turns + " · " + agent.name + "에게 전달 중"
+        "회의 " + item.turn_index + "/" + item.max_turns + " · " + agent.name + "에게 전달 중"
       )
     );
     return node;
@@ -1352,7 +1367,7 @@
       });
     });
 
-    // 좁은 화면에서는 무대가 가로로 스크롤되므로 가운데(천마전)부터 보여 줍니다.
+    // 무대는 이제 화면 폭에 맞춰지지만, 폭이 모자랄 때를 대비해 가운데(천마전)부터 보여 줍니다.
     const box = document.querySelector(".office-stage");
     if (box && box.scrollWidth > box.clientWidth + 8) {
       box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
@@ -1859,7 +1874,7 @@
         guestNote();
     } else {
       input.placeholder = targetLabel(state.roomTarget) + "에게 한 번 묻습니다";
-      hint.textContent = targetLabel(state.roomTarget) + "에게 한 번 묻습니다.";
+      hint.textContent = "보내면 답이 이 화면에 차례로 쌓입니다.";
     }
   }
 
