@@ -1044,8 +1044,8 @@
     })();
 
     const tea = teaCount
-      ? { text: "티타임 " + teaCount + "회", live: false }
-      : { text: "티타임 대기", live: false };
+      ? { text: teaCount + "회 대화", live: false }
+      : { text: "대화 없음", live: false };
 
     const todayCount = done.filter(function (item) {
       return isToday(item.replied_at || item.created_at);
