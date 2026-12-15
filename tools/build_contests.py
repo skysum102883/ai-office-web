@@ -485,6 +485,24 @@ def similar(a: str, b: str) -> bool:
     return len(shared) / min(len(left), len(right)) >= 0.6 and len(shared) >= 2
 
 
+def same_contest(a: str, b: str) -> bool:
+    """원문 확인분 병합용 보수적 중복 판정.
+
+    `similar()`는 낱말 2개만 겹쳐도 같은 건으로 보기 때문에 '키위 웹소설'과 '키위 웹툰',
+    '상상인 신춘문예'와 '시산맥 신춘문예'처럼 다른 공모전을 지워 버린다.
+    손으로 검증한 목록을 합칠 때는 더 엄격하게(겹침 80% 이상 + 낱말 3개 이상,
+    또는 한 제목이 다른 제목을 통째로 포함) 본다.
+    """
+    left, right = tokens(a), tokens(b)
+    if not left or not right:
+        return False
+    short, long = (left, right) if len(left) <= len(right) else (right, left)
+    if short and short <= long:
+        return len(short) >= 2
+    shared = left & right
+    return len(shared) >= 3 and len(shared) / min(len(left), len(right)) >= 0.8
+
+
 def clean_title(title: str) -> str:
     """prep 제목에서 번호·[꼬리표]·끝의 (D-day)를 떼어 낸다."""
     text = re.sub(r"^\s*\d+\.\s*", "", (title or "").strip())
@@ -685,7 +703,7 @@ def build() -> dict:
             title = (row.get("title") or "").strip()
             if not title:
                 continue
-            if any(similar(title, other) for other in known):
+            if any(same_contest(title, other) for other in known):
                 continue
             deadline = (row.get("deadline") or "")[:10]
             if deadline and deadline < today.isoformat():

@@ -2,15 +2,15 @@
    tools/build_contests.py 가 둘을 함께 만듭니다. 직접 고치지 마세요. */
 window.CONTESTS_DATA = {
  "schema": 1,
- "built_at": "2026-12-16T07:34:35+09:00",
+ "built_at": "2026-12-16T07:37:31+09:00",
  "source_note": "출처: ssalmeok/data.json · contest-board/contest_data.json · contests/prep_*.md · contests/open-2026-12-16.json(원문 확인분)",
  "notice": "실수령은 현금 상금에 기타소득 22%(5만 원 이하 비과세)를 적용한 추정치입니다. 상품권·기프티콘은 액면가, 확인되지 않은 값은 '미확인'으로 표시합니다.",
  "counts": {
-  "total": 107,
+  "total": 112,
   "submitted": 25,
-  "pending": 82,
+  "pending": 87,
   "self": 23,
-  "master": 84,
+  "master": 89,
   "lost": 4
  },
  "items": [
@@ -691,6 +691,39 @@ window.CONTESTS_DATA = {
    ]
   },
   {
+   "id": "ct-96e85601",
+   "title": "제2회 윈디 사진 공모전",
+   "org": "한국풍력산업협회",
+   "category": "영상",
+   "status": "pending",
+   "status_label": "미응모·접수중",
+   "mode": "master",
+   "mode_label": "스승님 필요",
+   "mode_reason": "풍력발전기와 사람이 함께 나온 사진 촬영·원본 제출이 필요",
+   "method": "구글폼 온라인 접수",
+   "submitted_at": null,
+   "deadline": "2026-12-18",
+   "announce": "",
+   "prize_text": "대상 200만 원 / 최우수상 100만 원 / 우수상 2명 각 50만 원 / 장려상 2명 각 30만 원 / 입선 10명 온누리상품권 5만 원",
+   "prize_max": 2000000,
+   "prize_kind": "mixed",
+   "prize_receipt": "현금 최대 200만 원 · 실수령 약 156만 원 (+상품)",
+   "winners": 16,
+   "winners_evidence": "수상·추첨 16명",
+   "odds": "mid",
+   "entry": "",
+   "entries": [],
+   "count": 1,
+   "url": "https://www.thinkcontest.com/thinkgood/user/contest/view.do?contest_pk=110414",
+   "source_url": "https://www.thinkcontest.com/thinkgood/user/contest/view.do?contest_pk=110414",
+   "eligibility": "전 국민 누구나(연령·직업 제한 없음, 1인 2작품)",
+   "verified_at": "",
+   "note": "전 국민 누구나(연령·직업 제한 없음, 1인 2작품) · 2026년 촬영작, 합성·AI 생성물 불가, EXIF 유지. 마감 12-18 18:00.",
+   "sources": [
+    "contests/open-2026-12-16.json"
+   ]
+  },
+  {
    "id": "ct-3d2e8a37",
    "title": "제30회 보령머드축제 공식 포스터 디자인 공모전",
    "org": "보령축제관광재단",
@@ -1181,6 +1214,39 @@ window.CONTESTS_DATA = {
    ]
   },
   {
+   "id": "ct-6c029880",
+   "title": "YCU 숏폼 공모전",
+   "org": "영진사이버대학교",
+   "category": "영상",
+   "status": "pending",
+   "status_label": "미응모·접수중",
+   "mode": "master",
+   "mode_label": "스승님 필요",
+   "mode_reason": "숏폼 영상 제작과 이메일 제출이 필요",
+   "method": "이메일 접수",
+   "submitted_at": null,
+   "deadline": "2026-12-25",
+   "announce": "",
+   "prize_text": "200만 원",
+   "prize_max": 2000000,
+   "prize_kind": "cash",
+   "prize_receipt": "1인 최대 200만 원 · 실수령 약 156만 원",
+   "winners": null,
+   "winners_evidence": "",
+   "odds": "unknown",
+   "entry": "",
+   "entries": [],
+   "count": 1,
+   "url": "https://www.ycc.ac.kr/kor/CMS/Board/Board.do?mCode=MN198&mode=view&mgr_seq=31&board_seq=55600",
+   "source_url": "https://www.thinkcontest.com/thinkgood/user/contest/view.do?contest_pk=113647",
+   "eligibility": "제한 없음",
+   "verified_at": "",
+   "note": "제한 없음 · 영진사이버대학교(YCU) 숏폼 공모전. 상금 200만 원.",
+   "sources": [
+    "contests/open-2026-12-16.json"
+   ]
+  },
+  {
    "id": "ct-e3fc4ad0",
    "title": "2026년 홍천군 지역 홍보 유튜브 공모전",
    "org": "한림성심대학교 앵커사업단",
@@ -1536,6 +1602,39 @@ window.CONTESTS_DATA = {
    "eligibility": "AI·실사 숏드라마를 제작하는 개인·팀(참가비 없음)",
    "verified_at": "",
    "note": "AI·실사 숏드라마를 제작하는 개인·팀(참가비 없음) · 1화부터 이어지는 영상 최소 5화, 회차별 본편 80초 이상. 성인용·권리 침해 작품 제외.",
+   "sources": [
+    "contests/open-2026-12-16.json"
+   ]
+  },
+  {
+   "id": "ct-6ba55190",
+   "title": "2026 예원예술대 인권 공모전",
+   "org": "예원예술대학",
+   "category": "디자인",
+   "status": "pending",
+   "status_label": "미응모·접수중",
+   "mode": "master",
+   "mode_label": "스승님 필요",
+   "mode_reason": "인권 주제 디자인 작품 제작과 홈페이지 제출이 필요",
+   "method": "홈페이지 접수",
+   "submitted_at": null,
+   "deadline": "2026-12-31",
+   "announce": "",
+   "prize_text": "50만원",
+   "prize_max": 500000,
+   "prize_kind": "cash",
+   "prize_receipt": "1인 최대 50만 원 · 실수령 약 39만 원",
+   "winners": null,
+   "winners_evidence": "",
+   "odds": "unknown",
+   "entry": "",
+   "entries": [],
+   "count": 1,
+   "url": "https://yewon.ac.kr/main/?menu=191&mode=view&no=2360&utm_source=chatgpt.com",
+   "source_url": "https://www.thinkcontest.com/thinkgood/user/contest/view.do?contest_pk=113637",
+   "eligibility": "기타",
+   "verified_at": "",
+   "note": "기타 · 2026 예원예술대 인권 공모전. 상금 50만 원.",
    "sources": [
     "contests/open-2026-12-16.json"
    ]
@@ -2293,6 +2392,39 @@ window.CONTESTS_DATA = {
    "eligibility": "제한 없음(어린이~일반인)",
    "verified_at": "",
    "note": "제한 없음(어린이~일반인) · 레모네이션 BGM 음원 공모전. 아티스트가 금액 제시.",
+   "sources": [
+    "contests/open-2026-12-16.json"
+   ]
+  },
+  {
+   "id": "ct-c888a256",
+   "title": "2027년 상상인 신춘문예 공모",
+   "org": "상상인",
+   "category": "문학",
+   "status": "pending",
+   "status_label": "미응모·접수중",
+   "mode": "master",
+   "mode_label": "스승님 필요",
+   "mode_reason": "신춘문예 원고 작성과 이메일/홈페이지 투고가 필요",
+   "method": "이메일, 홈페이지 접수",
+   "submitted_at": null,
+   "deadline": "2027-01-05",
+   "announce": "",
+   "prize_text": "200만원",
+   "prize_max": 2000000,
+   "prize_kind": "cash",
+   "prize_receipt": "1인 최대 200만 원 · 실수령 약 156만 원",
+   "winners": null,
+   "winners_evidence": "",
+   "odds": "unknown",
+   "entry": "",
+   "entries": [],
+   "count": 1,
+   "url": "https://blog.naver.com/sangsangin123",
+   "source_url": "https://www.thinkcontest.com/thinkgood/user/contest/view.do?contest_pk=104315",
+   "eligibility": "제한 없음(어린이~일반인)",
+   "verified_at": "",
+   "note": "제한 없음(어린이~일반인) · 2027년 상상인 신춘문예. 상금 200만 원.",
    "sources": [
     "contests/open-2026-12-16.json"
    ]
@@ -3382,6 +3514,39 @@ window.CONTESTS_DATA = {
    "eligibility": "기타",
    "verified_at": "",
    "note": "기타 · 제2회 문학과 예술 출간 공모전.",
+   "sources": [
+    "contests/open-2026-12-16.json"
+   ]
+  },
+  {
+   "id": "ct-6e11afaa",
+   "title": "키위웹툰 제1회 웹소설 공모전",
+   "org": "키위툴즈(키위웹툰)",
+   "category": "문학",
+   "status": "pending",
+   "status_label": "미응모·접수중",
+   "mode": "master",
+   "mode_label": "스승님 필요",
+   "mode_reason": "본인 창작 원고만 인정되고(AI 작성 금지) 회원가입·연재가 필요",
+   "method": "키위웹툰 회원가입 후 작품 등록",
+   "submitted_at": null,
+   "deadline": "2027-02-28",
+   "announce": "",
+   "prize_text": "대상 1편 정식연재 계약 + 1년 수익 배분 80%(작가)",
+   "prize_max": 0,
+   "prize_kind": "unknown",
+   "prize_receipt": "대상 1편 정식연재 계약 + 1년 수익 배분 80%(작가)",
+   "winners": null,
+   "winners_evidence": "",
+   "odds": "unknown",
+   "entry": "",
+   "entries": [],
+   "count": 1,
+   "url": "https://kiwiwebtoon.com/notices/ab538cec-81ae-413d-95f1-1937a05982ab",
+   "source_url": "https://www.wevity.com/?c=find&s=1&mode=ing&gub=1&gbn=viewok&gp=1&ix=112693",
+   "eligibility": "누구나(회원가입 만 14세 이상, 연재 계약은 만 19세 이상)",
+   "verified_at": "",
+   "note": "누구나(회원가입 만 14세 이상, 연재 계약은 만 19세 이상) · AI는 자료 조사·맞춤법 보조만 허용, AI가 쓴 본문은 응모 불가. 19세 이용가 작품 제외.",
    "sources": [
     "contests/open-2026-12-16.json"
    ]
