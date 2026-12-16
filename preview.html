@@ -10,7 +10,7 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
     />
-    <link rel="stylesheet" href="./styles.css?v=17" />
+    <link rel="stylesheet" href="./styles.css?v=19" />
   </head>
   <body>
     <div class="preview-badge" style="position:fixed;bottom:8px;left:8px;z-index:120;background:rgba(17,17,17,.8);color:#fff;font-size:10px;font-weight:600;letter-spacing:.08em;text-align:center;padding:3px 9px;border-radius:999px;pointer-events:none">PREVIEW · 가짜 데이터</div>
@@ -201,7 +201,7 @@
 
             <section id="tab-room" class="tabpanel tabpanel--room" role="tabpanel" hidden>
               <div class="room-head">
-                <div id="room-status" class="room-status">대화 2명 · 원영 · 서연</div>
+                <div id="room-status" class="room-status">단톡 · 원영 · 서연 · 설윤 · 카리나</div>
                 <div class="room-tools">
                   <button id="tidy" type="button" class="ghost tiny">정리</button>
                   <button id="untidy" type="button" class="ghost tiny" hidden>되돌리기</button>
@@ -213,22 +213,44 @@
               <div class="composer composer--room">
                 <div class="mode-row">
                   <div class="segmented segmented--mode" id="mode-pick" role="group" aria-label="보내기 방식">
-                    <button type="button" class="seg is-active" data-mode="single">1회 질문</button>
-                    <button type="button" class="seg" data-mode="meeting">자동 회의</button>
-                    <button type="button" class="seg" data-mode="lounge">티타임</button>
+                    <button
+                      type="button"
+                      class="seg is-active"
+                      data-mode="broadcast"
+                      title="단톡 — 초대된 모두에게 한 번에 보내고, 각자 확인하는 대로 답합니다"
+                    >
+                      단톡(동시)
+                    </button>
+                    <button
+                      type="button"
+                      class="seg"
+                      data-mode="meeting"
+                      title="자동 회의 — 초대된 순서대로 차례로 발언합니다"
+                    >
+                      자동 회의
+                    </button>
+                    <button type="button" class="seg" data-mode="lounge" title="티타임 — 한 번씩 답하고 끝납니다">
+                      티타임
+                    </button>
+                    <button type="button" class="seg" data-mode="single" title="1인 지정 — 한 사람에게만 한 번 묻습니다">
+                      1인 지정
+                    </button>
                   </div>
                   <div
                     class="segmented segmented--target"
                     id="room-target-pick"
                     role="group"
-                    aria-label="1회 질문 대상"
+                    aria-label="1인 지정 대상"
+                    hidden
                   >
-                    <button type="button" class="seg is-active" data-target="muse">원영</button>
-                    <button type="button" class="seg" data-target="pickle">서연</button>
+                    <button type="button" class="seg is-active" data-target="wonyoung">원영</button>
+                    <button type="button" class="seg" data-target="seoyeon">서연</button>
+                    <button type="button" class="seg" data-target="sullyoon">설윤</button>
+                    <button type="button" class="seg" data-target="karina">카리나</button>
                   </div>
                 </div>
 
-                <div class="members-row" id="members-row" hidden>
+                <div class="members-row" id="members-row">
                   <span class="members-row__label">초대</span>
                   <div class="members" id="member-pick" role="group" aria-label="초대할 멤버">
                     <button type="button" class="member is-active" data-member="wonyoung" aria-pressed="true">
@@ -237,10 +259,10 @@
                     <button type="button" class="member is-active" data-member="seoyeon" aria-pressed="true">
                       <span class="member__dot member__dot--pickle" aria-hidden="true"></span>서연
                     </button>
-                    <button type="button" class="member" data-member="sullyoon" aria-pressed="false">
+                    <button type="button" class="member is-active" data-member="sullyoon" aria-pressed="true">
                       <span class="member__dot member__dot--sullyoon" aria-hidden="true"></span>설윤
                     </button>
-                    <button type="button" class="member" data-member="karina" aria-pressed="false">
+                    <button type="button" class="member is-active" data-member="karina" aria-pressed="true">
                       <span class="member__dot member__dot--karina" aria-hidden="true"></span>카리나
                     </button>
                   </div>
@@ -258,12 +280,14 @@
                   <textarea
                     id="room-input"
                     rows="2"
-                    placeholder="질문을 입력하고 Enter"
+                    placeholder="하고 싶은 말을 편하게, 연달아 보내도 됩니다"
                     autocomplete="off"
                   ></textarea>
                   <button type="submit" class="primary send">보내기</button>
                 </form>
-                <p id="room-hint" class="muted tiny">보내면 답이 이 화면에 차례로 쌓입니다.</p>
+                <p id="room-hint" class="muted tiny">
+                  답을 기다리지 말고 연달아 보내도 됩니다. 보낸 말은 위에 쌓입니다.
+                </p>
               </div>
             </section>
 
@@ -555,9 +579,9 @@
     </section>
 
     <script src="./config.js"></script>
-    <script src="./assets/contests-data.js?v=17"></script>
-    <script src="./preview-fixtures.js?v=18"></script>
-    <script src="./app.js?v=18"></script>
+    <script src="./assets/contests-data.js?v=20"></script>
+    <script src="./preview-fixtures.js?v=20"></script>
+    <script src="./app.js?v=20"></script>
     <script src="./shell.js?v=17"></script>
   </body>
 </html>

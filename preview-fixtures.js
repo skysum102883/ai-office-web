@@ -231,6 +231,192 @@
       participants: ["wonyoung", "seoyeon", "sullyoon", "karina"]
     },
     {
+      id: "bc1-1",
+      message:
+        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 설윤 · 카리나 · 서연\n\n> 밴드 12월 정산 공지를 세 줄로 줄여 줘. 오늘 저녁에 올린다.\n\n원영, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
+      source: "agent-room",
+      speaker: "원영",
+      status: "done",
+      reply:
+        "세 줄로 줄였습니다.\n1) 12월 20일 밤 10시 정산\n2) 닉네임·이모지 한 번만 확인\n3) 늦게 봐도 순서대로 반영",
+      created_at: iso(9),
+      replied_at: iso(8.4),
+      acked: true,
+      meeting_id: null,
+      topic: null,
+      turn_index: 1,
+      max_turns: 1,
+      turns_left: 0,
+      kind: "broadcast",
+      participants: ["wonyoung", "sullyoon", "karina", "seoyeon"],
+      user_message: "밴드 12월 정산 공지를 세 줄로 줄여 줘. 오늘 저녁에 올린다.",
+      group_id: "bc1",
+      seq: 1,
+      urgent: false
+    },
+    {
+      id: "bc1-2",
+      message:
+        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 설윤 · 카리나 · 서연\n\n> 밴드 12월 정산 공지를 세 줄로 줄여 줘. 오늘 저녁에 올린다.\n\n설윤, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
+      source: "sullyoon",
+      speaker: "설윤",
+      status: "done",
+      reply: "셋째 줄에 '문의는 댓글로'를 붙여 주세요. 그게 없으면 다시 물어보시는 분이 생겨요.",
+      created_at: iso(9),
+      replied_at: iso(8.1),
+      acked: true,
+      meeting_id: null,
+      topic: null,
+      turn_index: 1,
+      max_turns: 1,
+      turns_left: 0,
+      kind: "broadcast",
+      participants: ["wonyoung", "sullyoon", "karina", "seoyeon"],
+      user_message: "밴드 12월 정산 공지를 세 줄로 줄여 줘. 오늘 저녁에 올린다.",
+      group_id: "bc1",
+      seq: 2,
+      urgent: false
+    },
+    {
+      id: "bc1-3",
+      message:
+        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 설윤 · 카리나 · 서연\n\n> 밴드 12월 정산 공지를 세 줄로 줄여 줘. 오늘 저녁에 올린다.\n\n카리나, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
+      source: "karina",
+      speaker: "카리나",
+      status: "done",
+      reply: "좋아요, 스승님! 첫 줄만 조금 더 밝게 — '이번 주 토요일, 12월 정산 한 판'으로 시작하면 눈에 잘 들어옵니다.",
+      created_at: iso(9),
+      replied_at: iso(7.6),
+      acked: true,
+      meeting_id: null,
+      topic: null,
+      turn_index: 1,
+      max_turns: 1,
+      turns_left: 0,
+      kind: "broadcast",
+      participants: ["wonyoung", "sullyoon", "karina", "seoyeon"],
+      user_message: "밴드 12월 정산 공지를 세 줄로 줄여 줘. 오늘 저녁에 올린다.",
+      group_id: "bc1",
+      seq: 3,
+      urgent: false
+    },
+    {
+      id: "bc1-4",
+      message:
+        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 설윤 · 카리나 · 서연\n\n> 밴드 12월 정산 공지를 세 줄로 줄여 줘. 오늘 저녁에 올린다.\n\n서연, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
+      source: "pickle",
+      speaker: "서연",
+      status: "done",
+      reply:
+        "세 분 말씀 모두 반영해 최종 문안을 만들었습니다.\n「이번 주 토요일, 12월 정산 한 판\n닉네임과 이모지는 한 번만 확인해 주세요\n문의는 댓글로 남겨 주시면 순서대로 반영합니다」",
+      created_at: iso(9),
+      replied_at: iso(7.2),
+      acked: true,
+      meeting_id: null,
+      topic: null,
+      turn_index: 1,
+      max_turns: 1,
+      turns_left: 0,
+      kind: "broadcast",
+      participants: ["wonyoung", "sullyoon", "karina", "seoyeon"],
+      user_message: "밴드 12월 정산 공지를 세 줄로 줄여 줘. 오늘 저녁에 올린다.",
+      group_id: "bc1",
+      seq: 4,
+      urgent: false
+    },
+    {
+      id: "bc2-1",
+      message:
+        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 설윤 · 카리나 · 서연\n\n> 내일 새벽 출근 브리핑, 짧게 준비해 줘\n\n원영, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
+      source: "agent-room",
+      speaker: "원영",
+      status: "done",
+      reply: "기온 1도, 바람이 차갑습니다. 첫 줄은 '목도리'로 시작하겠습니다.",
+      created_at: iso(3),
+      replied_at: iso(2.6),
+      acked: true,
+      meeting_id: null,
+      topic: null,
+      turn_index: 1,
+      max_turns: 1,
+      turns_left: 0,
+      kind: "broadcast",
+      participants: ["wonyoung", "sullyoon", "karina", "seoyeon"],
+      user_message: "내일 새벽 출근 브리핑, 짧게 준비해 줘",
+      group_id: "bc2",
+      seq: 1,
+      urgent: false
+    },
+    {
+      id: "bc2-2",
+      message:
+        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 설윤 · 카리나 · 서연\n\n> 내일 새벽 출근 브리핑, 짧게 준비해 줘\n\n설윤, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
+      source: "sullyoon",
+      speaker: "설윤",
+      status: "done",
+      reply: "무릎이 안 좋으신 날은 앉아서 쉬는 시간을 한 번 넣어 두세요. 브리핑 끝에 한 줄로 붙여 두겠습니다.",
+      created_at: iso(3),
+      replied_at: iso(2.4),
+      acked: true,
+      meeting_id: null,
+      topic: null,
+      turn_index: 1,
+      max_turns: 1,
+      turns_left: 0,
+      kind: "broadcast",
+      participants: ["wonyoung", "sullyoon", "karina", "seoyeon"],
+      user_message: "내일 새벽 출근 브리핑, 짧게 준비해 줘",
+      group_id: "bc2",
+      seq: 2,
+      urgent: false
+    },
+    {
+      id: "bc2-3",
+      message:
+        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 설윤 · 카리나 · 서연\n\n> 내일 새벽 출근 브리핑, 짧게 준비해 줘\n\n카리나, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
+      source: "karina",
+      speaker: "카리나",
+      status: "pending",
+      reply: null,
+      created_at: iso(3),
+      replied_at: null,
+      acked: false,
+      meeting_id: null,
+      topic: null,
+      turn_index: 1,
+      max_turns: 1,
+      turns_left: 0,
+      kind: "broadcast",
+      participants: ["wonyoung", "sullyoon", "karina", "seoyeon"],
+      user_message: "내일 새벽 출근 브리핑, 짧게 준비해 줘",
+      group_id: "bc2",
+      seq: 3,
+      urgent: false
+    },
+    {
+      id: "bc2-4",
+      message:
+        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 설윤 · 카리나 · 서연\n\n> 내일 새벽 출근 브리핑, 짧게 준비해 줘\n\n서연, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
+      source: "pickle",
+      speaker: "서연",
+      status: "pending",
+      reply: null,
+      created_at: iso(3),
+      replied_at: null,
+      acked: false,
+      meeting_id: null,
+      topic: null,
+      turn_index: 1,
+      max_turns: 1,
+      turns_left: 0,
+      kind: "broadcast",
+      participants: ["wonyoung", "sullyoon", "karina", "seoyeon"],
+      user_message: "내일 새벽 출근 브리핑, 짧게 준비해 줘",
+      group_id: "bc2",
+      seq: 4,
+      urgent: false
+    },
+    {
       id: "l0t1",
       message:
         "[자유 대화 · 티타임] 스승님의 말씀\n\n> 오늘은 좀 어땠어?\n\n원영, 회의가 아니라 티타임이에요. 편하게 두세 문장으로만 말해 주세요.",
@@ -271,6 +457,7 @@
   // ?idle=1 이면 진행 중인 회의를 빼고 '평상시' 무대를 확인합니다.
   if (/[?&]idle=1(&|$)/.test(window.location.search)) {
     FEED = FEED.filter(function (item) {
+      if (item.kind === "broadcast" || item.group_id) return true;
       return item.status !== "pending" || !item.meeting_id;
     });
   }
@@ -359,6 +546,57 @@
       counter += 1;
       var mid = "preview-chat-" + counter;
       var nowIso = new Date().toISOString();
+      if (body.mode === "broadcast") {
+        var bcMembers =
+          Array.isArray(body.participants) && body.participants.length
+            ? body.participants
+            : ["wonyoung", "sullyoon", "karina", "seoyeon"];
+        var bcUser = String(body.message || "");
+        var bcGroup = "preview-bc-" + counter;
+        var bcItems = bcMembers.map(function (key, index) {
+          return {
+            id: bcGroup + "-" + (index + 1),
+            message:
+              "[단톡 · 동시 발송] 스승님의 말씀\n\n" +
+              rosterLine(bcMembers) +
+              "\n\n> " +
+              bcUser +
+              "\n\n" +
+              (NAMES[key] || key) +
+              ", 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
+            source: SOURCES[key] || "web",
+            speaker: NAMES[key] || key,
+            status: "pending",
+            reply: null,
+            created_at: nowIso,
+            replied_at: null,
+            acked: false,
+            meeting_id: null,
+            topic: null,
+            turn_index: 1,
+            max_turns: 1,
+            turns_left: 0,
+            kind: "broadcast",
+            participants: bcMembers,
+            user_message: bcUser,
+            group_id: bcGroup,
+            seq: index + 1,
+            client_msg_id: body.client_msg_id || null,
+            urgent: Boolean(body.urgent)
+          };
+        });
+        // 미리보기: 앞의 두 사람은 이미 답한 것으로, 나머지는 '대기 중' 칩으로 보여 줍니다.
+        ["원영이 정리했습니다. 세 줄로 줄여 두었어요.", "빠진 점 하나 확인했습니다. 셋째 줄에 문의 안내를 넣어 두세요."].forEach(
+          function (text, index) {
+            if (!bcItems[index]) return;
+            bcItems[index].status = "done";
+            bcItems[index].reply = text;
+            bcItems[index].replied_at = nowIso;
+          }
+        );
+        FEED.push.apply(FEED, bcItems);
+        return respond({ item: bcItems[0], items: bcItems, group_id: bcGroup, duplicate: false });
+      }
       if (body.mode === "lounge" || (body.mode === undefined && body.lounge)) {
         var loungeMembers = membership(body.participants);
         var loungeUser = String(body.message || "");

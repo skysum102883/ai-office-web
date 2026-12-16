@@ -1145,7 +1145,6 @@ button {
   justify-content: center;
   padding: 1px 0;
 }
-
 .relay__line {
   display: inline-block;
   max-width: 100%;
@@ -1164,6 +1163,66 @@ button {
   border-color: #f0e2ca;
   background: #fffaf0;
   color: #7a5a20;
+}
+
+/* ---------- 단톡 묶음: 스승님 원문 하나 + 네 사람의 답 ---------- */
+.thread {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.thread__replies {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin-left: 7px;
+  padding-left: 6px;
+  border-left: 1px solid var(--hair);
+}
+
+/* 아직 답하지 않은 사람은 말풍선 대신 자리만 잡은 칩으로 표시합니다. */
+.thread__wait {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  padding: 2px 2px 2px 35px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.thread__dot {
+  flex: none;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #d3d3dc;
+}
+
+.thread__dot--muse {
+  background: var(--dot-wonyoung);
+}
+
+.thread__dot--pickle {
+  background: var(--dot-seoyeon);
+}
+
+.thread__dot--sullyoon {
+  background: var(--dot-sullyoon);
+}
+
+.thread__dot--karina {
+  background: var(--dot-karina);
+}
+
+.thread__name {
+  font-weight: 600;
+  color: #6e6e76;
+  white-space: nowrap;
 }
 
 .pending {
@@ -1342,6 +1401,15 @@ button {
 
   .msg__col {
     max-width: calc(100% - 30px);
+  }
+
+  .thread__replies {
+    margin-left: 3px;
+    padding-left: 4px;
+  }
+
+  .thread__wait {
+    padding-left: 33px;
   }
 }
 

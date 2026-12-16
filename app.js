@@ -97,9 +97,22 @@
   const MEMBER_KEYS = MEMBERS.map(function (member) {
     return member.key;
   });
-  const DEFAULT_MEMBERS = ["wonyoung", "seoyeon"];
+  // 한 항목의 source만 보고 사람을 되찾을 때 (원영은 web·agent-room 두 곳을 씁니다)
+  const MEMBER_OF_SOURCE = {
+    web: "wonyoung",
+    "agent-room": "wonyoung",
+    pickle: "seoyeon",
+    sullyoon: "sullyoon",
+    karina: "karina",
+  };
+  // 기본 초대는 네 사람 전부입니다. 단톡(동시)이 기본 모드라 넷이 함께 듣습니다.
+  const DEFAULT_MEMBERS = MEMBER_KEYS.slice();
+  // 명단이 없는 예전 항목(원영·서연 2인)을 그릴 때만 씁니다.
+  const LEGACY_MEMBERS = ["wonyoung", "seoyeon"];
 
-  const MODES = ["single", "meeting", "lounge"];
+  // 단톡(동시)이 기본입니다 — 앞사람 답을 기다리지 않고 각자 확인하는 대로 답합니다.
+  const MODES = ["broadcast", "meeting", "lounge", "single"];
+  const DEFAULT_MODE = "broadcast";
 
   const state = {
     token: authRead(K.token),
@@ -111,10 +124,12 @@
     feedSignature: "",
     mode: parseMode(sessionStorage.getItem(K.mode)),
     turns: parseTurns(sessionStorage.getItem(K.turns)),
-    roomTarget: sessionStorage.getItem(K.roomTarget) || "muse",
+    roomTarget: parseTarget(sessionStorage.getItem(K.roomTarget)),
     members: parseMembers(sessionStorage.getItem(K.members)),
     hidden: new Set(),
     previousHidden: new Set(),
+    outbox: [],
+    sending: false,
     orderTimer: null,
     roomTimer: null,
     officeTimer: null,
@@ -158,7 +173,14 @@
   }
 
   function parseMode(raw) {
-    return MODES.indexOf(raw) >= 0 ? raw : "single";
+    return MODES.indexOf(raw) >= 0 ? raw : DEFAULT_MODE;
+  }
+
+  // 1인 지정 대상은 이제 사람 키입니다. 예전에 저장된 muse/pickle도 옮겨 읽습니다.
+  function parseTarget(raw) {
+    if (raw === "muse") return "wonyoung";
+    if (raw === "pickle") return "seoyeon";
+    return MEMBER_KEYS.indexOf(raw) >= 0 ? raw : "wonyoung";
   }
 
   function parseMembers(raw) {
@@ -209,6 +231,26 @@
     return state.mode === "lounge";
   }
 
+  function isBroadcastMode() {
+    return state.mode === "broadcast";
+  }
+
+  function isMeetingMode() {
+    return state.mode === "meeting";
+  }
+
+  // 서버가 만든 단톡(동시 발송) 항목인가? group_id만 있어도 단톡으로 봅니다.
+  function isBroadcastItem(item) {
+    if (!item) return false;
+    if (item.kind) return item.kind === "broadcast";
+    if (item.group_id) return true;
+    return /^\[단톡/.test(String(item.message || ""));
+  }
+
+  function targetMember() {
+    return memberFor(state.roomTarget) || MEMBERS[0];
+  }
+
   function el(tag, className, text) {
     const node = document.createElement(tag);
     if (className) node.className = className;
@@ -224,7 +266,8 @@
   }
 
   function targetLabel(target) {
-    return target === "pickle" ? AGENTS.pickle.name : AGENTS.muse.name;
+    const member = memberFor(target) || (target === "pickle" ? memberFor("seoyeon") : null);
+    return member ? member.name : AGENTS.muse.name;
   }
 
   function formatTime(iso) {
@@ -638,7 +681,7 @@
     const index = state.members.indexOf(key);
     if (index >= 0) {
       if (state.members.length === 1) {
-        toast("회의·티타임에는 한 명 이상 있어야 합니다.");
+        toast("한 사람 이상 초대해야 합니다.");
         return;
       }
       state.members.splice(index, 1);
@@ -659,33 +702,43 @@
       return key === "sullyoon" || key === "karina";
     });
     if (!guests.length) return "";
-    return (
-      " " +
-      withJosa(memberNames(guests), "은", "는") +
-      " 자기 앱(Cue!/Vooy)이 확인할 때 답하므로, 그 차례에서는 잠시 기다립니다."
-    );
+    return " " + withJosa(memberNames(guests), "은", "는") + " 자기 앱(Cue!/Vooy)이 확인할 때 답합니다.";
   }
 
   function groupItems(items) {
     const groups = [];
-    const byMeeting = new Map();
+    const byKey = new Map();
     items.forEach(function (item) {
-      if (!item.meeting_id) {
-        groups.push({ meetingId: null, items: [item], complete: item.status === "done" });
+      const key = item.group_id || item.meeting_id;
+      if (!key) {
+        groups.push({ key: null, kind: "single", meetingId: null, items: [item], complete: item.status === "done" });
         return;
       }
-      let group = byMeeting.get(item.meeting_id);
+      let group = byKey.get(key);
       if (!group) {
-        group = { meetingId: item.meeting_id, items: [], complete: false };
-        byMeeting.set(item.meeting_id, group);
+        group = {
+          key: key,
+          kind: isBroadcastItem(item) ? "broadcast" : "turn",
+          meetingId: item.meeting_id || null,
+          items: [],
+          complete: false,
+        };
+        byKey.set(key, group);
         groups.push(group);
       }
       group.items.push(item);
     });
-    byMeeting.forEach(function (group) {
-      group.items.sort(function (a, b) {
-        return (a.turn_index || 1) - (b.turn_index || 1);
-      });
+    byKey.forEach(function (group) {
+      if (group.kind === "broadcast") {
+        // 도착 순서와 상관없이 명단 순서(seq)로 고정해 자리가 튀지 않게 합니다.
+        group.items.sort(function (a, b) {
+          return (a.seq || 0) - (b.seq || 0);
+        });
+      } else {
+        group.items.sort(function (a, b) {
+          return (a.turn_index || 1) - (b.turn_index || 1);
+        });
+      }
       group.complete = group.items.every(function (item) {
         return item.status === "done";
       });
@@ -693,8 +746,8 @@
     return groups;
   }
 
-  function meBubble(text, item, badge, caption) {
-    const node = el("li", "msg msg--me");
+  function meBubble(text, item, badge, caption, tag) {
+    const node = el(tag || "li", "msg msg--me");
     const col = el("div", "msg__col");
     const bubble = el("div", "bubble bubble--me", text);
     const meta = el("div", "bubble__meta");
@@ -723,9 +776,9 @@
     return node;
   }
 
-  function agentBubble(item) {
+  function agentBubble(item, tag) {
     const agent = agentFor(item.source);
-    const node = el("li", "msg msg--agent msg--" + agent.cls);
+    const node = el(tag || "li", "msg msg--agent msg--" + agent.cls);
     node.appendChild(avatarNode(agent));
     const col = el("div", "msg__col");
     const label = el("div", "msg__name");
@@ -761,7 +814,7 @@
   function loungeBadge(item) {
     const node = el("li", "relay relay--lounge");
     const members =
-      item.participants && item.participants.length ? item.participants : DEFAULT_MEMBERS;
+      item.participants && item.participants.length ? item.participants : LEGACY_MEMBERS;
     const turn = Number(item.turn_index || 1);
     const previousKey = members[(turn - 2 + members.length) % members.length];
     const previous = memberFor(previousKey);
@@ -821,6 +874,73 @@
     return fragment;
   }
 
+  // ---- 단톡(동시 발송): 스승님 원문 하나에 네 사람의 답이 한 묶음으로 붙습니다 ----
+  // 답이 늦은 사람도 자리를 지키고 '대기 중' 칩으로만 표시됩니다(순서가 튀지 않음).
+  function broadcastText(item) {
+    if (item && item.user_message) return item.user_message;
+    const lines = String((item && item.message) || "").split("\n");
+    const quoted = lines
+      .filter(function (line) {
+        return line.trim().indexOf(">") === 0;
+      })
+      .map(function (line) {
+        return line.replace(/^>\s?/, "");
+      })
+      .join("\n")
+      .trim();
+    return quoted || String((item && item.message) || "");
+  }
+
+  function broadcastRoster(items) {
+    const stored = items[0] && items[0].participants;
+    if (stored && stored.length) return stored.slice();
+    return items
+      .map(function (item) {
+        return MEMBER_OF_SOURCE[item.source] || "wonyoung";
+      })
+      .filter(function (key, index, list) {
+        return list.indexOf(key) === index;
+      });
+  }
+
+  function waitRow(key) {
+    const member = memberFor(key);
+    const row = el("div", "thread__wait");
+    row.appendChild(el("span", "thread__dot thread__dot--" + (member ? member.agent.cls : "muse")));
+    row.appendChild(el("span", "thread__name", member ? member.name : key));
+    row.appendChild(el("span", "chip chip--wait", "대기 중"));
+    return row;
+  }
+
+  function broadcastThread(group) {
+    const items = group.items.slice().sort(function (a, b) {
+      return (a.seq || 0) - (b.seq || 0);
+    });
+    const head = items[0];
+    const roster = broadcastRoster(items);
+    const node = el("li", "thread thread--broadcast");
+    node.appendChild(
+      meBubble(
+        broadcastText(head),
+        head,
+        head.urgent ? "⚡ 단톡" : "단톡",
+        "→ " + memberNames(roster),
+        "div"
+      )
+    );
+    const replies = el("div", "thread__replies");
+    roster.forEach(function (key) {
+      const item = items.filter(function (candidate) {
+        return (MEMBER_OF_SOURCE[candidate.source] || "") === key;
+      })[0];
+      if (!item) return;
+      if (item.status === "done" && item.reply) replies.appendChild(agentBubble(item, "div"));
+      else replies.appendChild(waitRow(key));
+    });
+    node.appendChild(replies);
+    return node;
+  }
+
   function buildChat() {
     const chat = $("chat");
     const nearBottom = isNearBottom(chat);
@@ -829,6 +949,11 @@
     let visible = 0;
     groups.forEach(function (group) {
       if (group.meetingId && state.hidden.has(group.meetingId)) return;
+      if (group.kind === "broadcast") {
+        chat.appendChild(broadcastThread(group));
+        visible += 1;
+        return;
+      }
       group.items.forEach(function (item) {
         chat.appendChild(renderItem(item));
         visible += 1;
@@ -839,7 +964,7 @@
         el(
           "li",
           "chat-empty",
-          "아직 대화가 없습니다. 아래에서 1회 질문·자동 회의·☕ 티타임 중 하나로 말을 거세요."
+          "아직 대화가 없습니다. 아래에서 단톡(동시)·자동 회의·☕ 티타임·1인 지정 중 하나로 말을 거세요."
         )
       );
     }
@@ -864,6 +989,23 @@
         return item.status === "pending";
       })
       .pop();
+    // 단톡: 최근 묶음 하나의 답변/대기 수를 보여 줍니다.
+    const lastGroup = groupItems(state.feed)
+      .filter(function (group) {
+        return group.kind === "broadcast";
+      })
+      .pop();
+    if (lastGroup) {
+      const done = lastGroup.items.filter(function (item) {
+        return item.status === "done" && item.reply;
+      }).length;
+      const total = lastGroup.items.length;
+      if (done < total) {
+        status.textContent =
+          "단톡 · " + done + "/" + total + "명 답변 · " + (total - done) + "명 대기 중";
+        return;
+      }
+    }
     if (pending && isLoungeItem(pending)) {
       status.textContent =
         "☕ 티타임 · " + agentFor(pending.source).name + "의 답을 기다려요";
@@ -988,41 +1130,103 @@
     return (clipped || cleaned.slice(0, TOPIC_LIMIT - 1)) + "…";
   }
 
-  async function submitRoom(event) {
+  // 카톡처럼: 보내기를 누르면 입력창이 바로 비고, 전송은 뒤에서 줄을 서서 나갑니다.
+  // 답장을 기다리는 동안에도 입력창·전송 버튼을 잠그지 않습니다.
+  function newClientMsgId() {
+    if (window.crypto && typeof window.crypto.randomUUID === "function") {
+      return window.crypto.randomUUID();
+    }
+    return "m-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+  }
+
+  function composeBody(text) {
+    const members = state.members.slice();
+    if (isBroadcastMode()) {
+      return {
+        message: text,
+        mode: "broadcast",
+        participants: members,
+        client_msg_id: newClientMsgId(),
+      };
+    }
+    if (isLoungeMode()) {
+      return { message: text, source: "web", mode: "lounge", participants: members };
+    }
+    if (isMeetingMode()) {
+      return {
+        message: text,
+        topic: meetingTopic(text),
+        source: "agent-room",
+        meeting_turns: state.turns,
+        mode: "meeting",
+        participants: members,
+      };
+    }
+    const member = targetMember();
+    return {
+      message: text,
+      source: member.source,
+      mode: "single",
+      participants: [member.key],
+    };
+  }
+
+  function submitRoom(event) {
     event.preventDefault();
     const input = $("room-input");
     const text = input.value.trim();
     if (!text) return;
-    const meeting = state.mode === "meeting";
-    const lounge = isLoungeMode();
-    const members = state.members.slice();
-    const body = lounge
-      ? { message: text, source: "web", mode: "lounge", participants: members }
-      : {
-          message: text,
-          topic: meeting ? meetingTopic(text) : null,
-          source: meeting ? "agent-room" : state.roomTarget === "pickle" ? "pickle" : "web",
-          meeting_turns: meeting ? state.turns : 1,
-          mode: meeting ? "meeting" : "single",
-          participants: members,
-        };
-    const button = event.target.querySelector("button[type=submit]");
-    if (button) button.disabled = true;
+    // 보낸 시점의 모드·명단을 그대로 들고 줄을 섭니다(그사이 눌러도 섞이지 않음).
+    state.outbox.push({ body: composeBody(text), mode: state.mode });
+    input.value = "";
+    autoGrow(input);
+    pumpOutbox();
+  }
+
+  async function pumpOutbox() {
+    if (state.sending) return;
+    state.sending = true;
     try {
-      await api("/api/muse-chat/send", { method: "POST", body: body });
-      input.value = "";
-      autoGrow(input);
-      await syncRoom({ force: true });
-      if (meeting) toast(state.turns + "턴 자동 회의를 시작했습니다. " + rosterLabel() + " 순서로 발언합니다.");
-      else if (lounge) {
-        toast("☕ 티타임에 말을 걸었습니다. " + withJosa(rosterLabel(), "이", "가") + " 차례로 답합니다.");
-        stage.teaHint = true;
-        refreshOffice();
+      while (state.outbox.length) {
+        const job = state.outbox.shift();
+        try {
+          await api("/api/muse-chat/send", { method: "POST", body: job.body });
+        } catch (error) {
+          if (error.message === "unauthorized") {
+            state.outbox.length = 0;
+            break;
+          }
+          toast("보내지 못했어요 · " + error.message, true);
+          continue;
+        }
+        // 도착한 답을 기다리지 않고 바로 화면을 맞춥니다(입력은 계속 받습니다).
+        try {
+          await syncRoom({ force: true });
+        } catch (error) {
+          if (error.message === "unauthorized") {
+            state.outbox.length = 0;
+            break;
+          }
+        }
+        if (job.mode === "meeting") {
+          toast(
+            state.turns + "턴 자동 회의를 시작했습니다. " + rosterLabel() + " 순서로 발언합니다."
+          );
+        } else if (job.mode === "lounge") {
+          toast(
+            "☕ 티타임에 말을 걸었습니다. " +
+              withJosa(rosterLabel(), "이", "가") +
+              " 차례로 답합니다."
+          );
+          stage.teaHint = true;
+          refreshOffice();
+        } else if (job.mode === "single") {
+          toast(targetLabel(state.roomTarget) + "에게 전달했습니다.");
+        }
       }
-    } catch (error) {
-      if (error.message !== "unauthorized") toast(error.message, true);
     } finally {
-      if (button) button.disabled = false;
+      state.sending = false;
+      applyMode();
     }
   }
 
@@ -1195,7 +1399,7 @@
     }
     if (zone === "library") {
       state.mode = "meeting";
-      state.roomTarget = "muse";
+      state.roomTarget = "wonyoung";
       sessionStorage.setItem(K.mode, state.mode);
       sessionStorage.setItem(K.roomTarget, state.roomTarget);
       applyMode();
@@ -2247,7 +2451,7 @@
   function askIntel() {
     closeIntelSheet();
     state.mode = "single";
-    state.roomTarget = "pickle";
+    state.roomTarget = "seoyeon";
     sessionStorage.setItem(K.mode, state.mode);
     sessionStorage.setItem(K.roomTarget, state.roomTarget);
     applyMode();
@@ -2332,7 +2536,7 @@
       el(
         "p",
         "guide__lead",
-        "Cue!의 설윤, Vooy의 카리나를 천마각에 붙이는 값입니다. 두 앱이 5분마다 자기 차례를 확인하고 답하면, 회의·티타임에 원영·서연과 같은 순서로 참여합니다."
+        "Cue!의 설윤, Vooy의 카리나를 천마각에 붙이는 값입니다. 두 앱이 5분마다 자기 인박스를 확인하고 답하면, 단톡(동시)에서는 각자 확인하는 대로, 회의·티타임에서는 정해진 순서대로 원영·서연과 함께 답합니다."
       )
     );
 
@@ -2414,7 +2618,7 @@
       "Cue! · Vooy의 연동(Webhook·API·Custom MCP) 화면에서 위 MCP URL을 그대로 등록합니다.",
       "API 키 칸에 금고의 RELAY_SHARED_KEY를 붙여 넣습니다.",
       "5분마다 get_pending_messages → submit_reply 순서로 돌게 하고, 없으면 아무것도 하지 않게 둡니다.",
-      "대시보드 채팅방에서 설윤·카리나를 체크하고 회의(또는 티타임)를 열면 정해진 순서대로 차례가 갑니다.",
+      "대시보드 채팅방에서 설윤·카리나를 체크하고 단톡(동시)으로 보내면 두 사람 인박스에도 한 번에 들어갑니다. 자동 회의·티타임에서는 정해진 순서대로 차례가 갑니다.",
     ].forEach(function (line) {
       steps.appendChild(el("li", null, line));
     });
@@ -2424,7 +2628,7 @@
       el(
         "div",
         "guide__warn",
-        "두 사람은 자기 차례에만 답합니다. 앱이 꺼져 있거나 확인이 늦으면 그 턴에서 회의가 잠시 멈추므로, 초대하기 전에 두 앱의 5분 루틴을 먼저 켜 두세요. 답이 도착하면 회의록·천마각 이름표에 바로 반영됩니다."
+        "두 사람은 자기 인박스의 항목에만 답합니다. 단톡(동시)은 늦게 답해도 다른 사람을 막지 않지만, 자동 회의·티타임은 앱이 꺼져 있으면 그 턴에서 잠시 멈추므로 초대하기 전에 두 앱의 5분 루틴을 먼저 켜 두세요. 답이 도착하면 회의록·천마각 이름표에 바로 반영됩니다."
       )
     );
 
@@ -2438,15 +2642,16 @@
 
   // ----------------------------------------------------------- mode / tabs
   function applyMode() {
-    const meeting = state.mode === "meeting";
+    const meeting = isMeetingMode();
     const lounge = isLoungeMode();
+    const broadcast = isBroadcastMode();
     document.querySelectorAll("#mode-pick .seg").forEach(function (button) {
       button.classList.toggle("is-active", button.dataset.mode === state.mode);
     });
     $("turns-row").hidden = !meeting;
-    $("room-target-pick").hidden = meeting || lounge;
+    $("room-target-pick").hidden = !(state.mode === "single");
     const membersRow = $("members-row");
-    if (membersRow) membersRow.hidden = !(meeting || lounge);
+    if (membersRow) membersRow.hidden = !(meeting || lounge || broadcast);
     document.querySelectorAll("#turn-pills .pill").forEach(function (pill) {
       pill.classList.toggle("is-active", Number(pill.dataset.turns) === state.turns);
     });
@@ -2455,7 +2660,14 @@
     });
     const input = $("room-input");
     const hint = $("room-hint");
-    if (meeting) {
+    if (broadcast) {
+      input.placeholder = "하고 싶은 말을 편하게, 연달아 보내도 됩니다";
+      hint.textContent =
+        "단톡(동시) — " +
+        rosterLabel() +
+        "에게 한 번에 가고, 각자 확인하는 대로 답합니다. 답을 기다리지 말고 계속 보내도 됩니다." +
+        guestNote();
+    } else if (meeting) {
       input.placeholder = state.turns + "턴 회의 주제를 입력하세요";
       hint.textContent =
         state.turns +
@@ -2476,7 +2688,11 @@
         guestNote();
     } else {
       input.placeholder = targetLabel(state.roomTarget) + "에게 한 번 묻습니다";
-      hint.textContent = "보내면 답이 이 화면에 차례로 쌓입니다.";
+      hint.textContent =
+        "1인 지정 — " +
+        targetLabel(state.roomTarget) +
+        "에게만 가고, 그 한 사람이 답하면 그대로 남습니다." +
+        guestNote();
     }
   }
 
@@ -2560,7 +2776,7 @@
 
     document.querySelectorAll("#room-target-pick .seg").forEach(function (button) {
       button.addEventListener("click", function () {
-        state.roomTarget = button.dataset.target === "pickle" ? "pickle" : "muse";
+        state.roomTarget = parseTarget(button.dataset.target);
         sessionStorage.setItem(K.roomTarget, state.roomTarget);
         applyMode();
       });

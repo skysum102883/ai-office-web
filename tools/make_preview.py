@@ -21,6 +21,9 @@ BANNER = (
 CONFIG_TAG = re.compile(r'<script src="\./config\.js(?:\?[^"]*)?"></script>')
 APP_TAG = re.compile(r'<script src="\./app\.js\?v=([^"]+)"></script>')
 FIXTURES_TAG = "./preview-fixtures.js"
+# 미리보기는 file:// 이라 공모전 JSON을 fetch로 받을 수 없습니다. 같은 내용을
+# window.CONTESTS_DATA로 심어 두는 사본을 함께 넣습니다(없으면 「자료 없음」).
+CONTESTS_SCRIPT = "./assets/contests-data.js"
 
 
 def main() -> None:
@@ -30,6 +33,7 @@ def main() -> None:
         version = "?v=" + match.group(1) if match else ""
         html, replaced = CONFIG_TAG.subn(
             '<script src="./config.js"></script>\n    '
+            f'<script src="{CONTESTS_SCRIPT}?v={version.strip("?v=") if version else "1"}"></script>\n    '
             f'<script src="./preview-fixtures.js{version}"></script>',
             html,
             count=1,
