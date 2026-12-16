@@ -1910,7 +1910,7 @@
     let data = validContests(window.CONTESTS_DATA);
     if (!data) {
       try {
-        const response = await fetch("./assets/contests-data.json?v=17", { cache: "no-cache" });
+        const response = await fetch("./assets/contests-data.json?v=18", { cache: "no-cache" });
         if (response.ok) data = validContests(await response.json());
       } catch (error) {
         data = null;
