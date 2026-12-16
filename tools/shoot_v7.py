@@ -219,6 +219,10 @@ def run(page, name, viewport, base, live):
     hint = page.inner_text("#room-hint")
     print("   hint:", hint)
     check("카리나" in hint, "힌트에 지정 대상")
+    for item in clipped(page, ".composer--room .segmented, .composer--room .seg"):
+        problems.append("single-mode composer clipped: " + item)
+        print("  FAIL 1인 지정 잘림:", item)
+    page.screenshot(path=f"{OUT}/cheonmagak_v7_{name}_single.png")
 
     page.click('#mode-pick .seg[data-mode="broadcast"]')
     page.wait_for_timeout(200)

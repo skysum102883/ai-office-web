@@ -2687,12 +2687,17 @@
         "턴)." +
         guestNote();
     } else {
+      const target = targetMember();
+      const guest =
+        target.key === "sullyoon" || target.key === "karina"
+          ? " " + withJosa(target.name, "은", "는") + " 자기 앱(" + target.app + ")이 확인할 때 답합니다."
+          : "";
       input.placeholder = targetLabel(state.roomTarget) + "에게 한 번 묻습니다";
       hint.textContent =
         "1인 지정 — " +
         targetLabel(state.roomTarget) +
         "에게만 가고, 그 한 사람이 답하면 그대로 남습니다." +
-        guestNote();
+        guest;
     }
   }
 
