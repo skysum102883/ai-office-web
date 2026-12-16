@@ -209,7 +209,7 @@ def main():
             group_ids = {item["group_id"] for item in pending_pickle}
             check(len(group_ids) == 3, f"줄마다 다른 묶음 {len(group_ids)}개")
             # 원영은 agent-room으로 받습니다(대시보드 자신이 쓰는 web은 비어 있는 게 정상).
-            for source in ("sullyoon", "karina", "agent-room"):
+            for source in ("karina", "agent-room"):
                 count = api(f"/api/muse-chat/pending?source={source}", relay_port)["count"]
                 check(count >= 3, f"{source} 인박스에도 같은 세 줄({count}건)")
 
@@ -224,7 +224,7 @@ def main():
             )
             print("   threads:", threads)
             check(len(threads) == 3, f"화면에 세 묶음 {len(threads)}")
-            check(all(len(t["waits"]) == 4 for t in threads), "아무도 답하기 전에는 네 명 모두 대기 칩")
+            check(all(len(t["waits"]) == 3 for t in threads), "아무도 답하기 전에는 세 명 모두 대기 칩")
             geo = page.evaluate(
                 """() => {
                     const chat = document.getElementById('chat');
@@ -258,27 +258,27 @@ def main():
             )
             print("   latest thread:", latest)
             check(latest["text"].startswith("E2E 서연 답변입니다"), "서연 답변이 묶음 안에 붙음")
-            check(latest["waits"] == ["원영", "설윤", "카리나"], f"나머지는 대기 {latest['waits']}")
+            check(latest["waits"] == ["원영", "카리나"], f"나머지는 대기 {latest['waits']}")
             page.screenshot(path=f"{OUT}/cheonmagak_e2e_broadcast.png")
 
-            # ---- 1인 지정: 설윤에게만
+            # ---- 1인 지정: 카리나에게만
             page.click('#mode-pick .seg[data-mode="single"]')
-            page.click('#room-target-pick .seg[data-target="sullyoon"]')
-            page.fill("#room-input", "E2E 설윤에게만")
+            page.click('#room-target-pick .seg[data-target="karina"]')
+            page.fill("#room-input", "E2E 카리나에게만")
             page.press("#room-input", "Enter")
             page.wait_for_timeout(1200)
-            sullyoon = api("/api/muse-chat/pending?source=sullyoon", relay_port)["items"]
-            mine = [item for item in sullyoon if item.get("user_message") == "E2E 설윤에게만"]
-            check(len(mine) == 1, f"설윤 인박스에 1건 {len(mine)}")
+            karina = api("/api/muse-chat/pending?source=karina", relay_port)["items"]
+            mine = [item for item in karina if item.get("user_message") == "E2E 카리나에게만"]
+            check(len(mine) == 1, f"카리나 인박스에 1건 {len(mine)}")
             check(
                 not [
                     item
                     for item in api("/api/muse-chat/pending?source=pickle", relay_port)["items"]
-                    if item.get("user_message") == "E2E 설윤에게만"
+                    if item.get("user_message") == "E2E 카리나에게만"
                 ],
                 "서연 인박스에는 가지 않음",
             )
-            check(mine and mine[0]["source"] == "sullyoon", "항목 source=sullyoon")
+            check(mine and mine[0]["source"] == "karina", "항목 source=karina")
 
             # ---- 멱등: 같은 client_msg_id로 다시 보내도 늘지 않음
             before = api("/api/agent-chat/feed?limit=500", relay_port)["count"]
@@ -292,7 +292,7 @@ def main():
                         },
                         body: JSON.stringify({
                             message: '멱등 확인', mode: 'broadcast', client_msg_id: 'e2e-idem-1',
-                            participants: ['wonyoung', 'seoyeon', 'sullyoon', 'karina']
+                            participants: ['wonyoung', 'seoyeon', 'karina']
                         })
                     });
                 }"""
@@ -309,7 +309,7 @@ def main():
                         },
                         body: JSON.stringify({
                             message: '멱등 확인', mode: 'broadcast', client_msg_id: 'e2e-idem-1',
-                            participants: ['wonyoung', 'seoyeon', 'sullyoon', 'karina']
+                            participants: ['wonyoung', 'seoyeon', 'karina']
                         })
                     });
                 }"""
@@ -317,7 +317,7 @@ def main():
             page.wait_for_timeout(400)
             after = api("/api/agent-chat/feed?limit=500", relay_port)["count"]
             print("   feed count:", before, mid, after)
-            check(mid - before == 4 and after == mid, "재시도해도 4건만 (멱등)")
+            check(mid - before == 3 and after == mid, "재시도해도 3건만 (멱등)")
 
             overflow = page.evaluate("() => document.body.scrollWidth - document.body.clientWidth")
             check(overflow <= 0, f"가로 넘침 없음 ({overflow}px)")

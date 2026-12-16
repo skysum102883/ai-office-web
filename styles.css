@@ -32,7 +32,6 @@
   --blue-deep: #0064d8;
   --dot-wonyoung: #5b5bd6;
   --dot-seoyeon: #12b886;
-  --dot-sullyoon: #e0628f;
   --dot-karina: #e0a13c;
 
   /* macOS Finder 껍데기 */
@@ -680,10 +679,6 @@ button {
   background: #35a483;
 }
 
-.member.is-active .member__dot--sullyoon {
-  background: #d9739a;
-}
-
 .member.is-active .member__dot--karina {
   background: #4b93cf;
 }
@@ -889,11 +884,6 @@ button {
   color: var(--mint-ink);
 }
 
-.chip--sullyoon {
-  background: var(--rose);
-  color: var(--rose-ink);
-}
-
 .chip--karina {
   background: var(--sky);
   color: var(--sky-ink);
@@ -1034,7 +1024,7 @@ button {
   color: #6e6e76;
 }
 
-/* 이름 앞의 은은한 컬러 도트로 네 사람을 구분합니다. */
+/* 이름 앞의 은은한 컬러 도트로 세 사람을 구분합니다. */
 .msg--agent .msg__name::before {
   content: "";
   flex: none;
@@ -1050,10 +1040,6 @@ button {
 
 .msg--pickle .msg__name::before {
   background: var(--dot-seoyeon);
-}
-
-.msg--sullyoon .msg__name::before {
-  background: var(--dot-sullyoon);
 }
 
 .msg--karina .msg__name::before {
@@ -1080,7 +1066,6 @@ button {
 /* 비서 말풍선은 한 가지 오프화이트 + 헤어라인. 구분은 이름 옆 도트만 맡습니다. */
 .bubble--muse,
 .bubble--pickle,
-.bubble--sullyoon,
 .bubble--karina {
   background: var(--bubble);
   color: #1c1c1e;
@@ -1102,7 +1087,6 @@ button {
 
 .bubble--muse .bubble__meta,
 .bubble--pickle .bubble__meta,
-.bubble--sullyoon .bubble__meta,
 .bubble--karina .bubble__meta {
   justify-content: flex-start;
 }
@@ -1126,7 +1110,6 @@ button {
 
 .bubble--muse .turnbadge,
 .bubble--pickle .turnbadge,
-.bubble--sullyoon .turnbadge,
 .bubble--karina .turnbadge {
   background: rgba(0, 0, 0, 0.06);
 }
@@ -1165,7 +1148,7 @@ button {
   color: #7a5a20;
 }
 
-/* ---------- 단톡 묶음: 스승님 원문 하나 + 네 사람의 답 ---------- */
+/* ---------- 단톡 묶음: 스승님 원문 하나 + 세 사람의 답 ---------- */
 .thread {
   display: flex;
   flex-direction: column;
@@ -1209,10 +1192,6 @@ button {
 
 .thread__dot--pickle {
   background: var(--dot-seoyeon);
-}
-
-.thread__dot--sullyoon {
-  background: var(--dot-sullyoon);
 }
 
 .thread__dot--karina {
@@ -1645,7 +1624,7 @@ button {
   font-weight: 600;
 }
 
-/* ---------- 무대 위 5인 ---------- */
+/* ---------- 무대 위 4인 (천마 + 서연·원영·카리나) ---------- */
 .stage__actors {
   position: absolute;
   inset: 0;
@@ -2114,7 +2093,7 @@ button {
 .usage-cards {
   flex: none;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -2158,10 +2137,6 @@ button {
 
 .ucard--pickle .ucard__name::before {
   background: var(--dot-seoyeon);
-}
-
-.ucard--sullyoon .ucard__name::before {
-  background: var(--dot-sullyoon);
 }
 
 .ucard--karina .ucard__name::before {
@@ -2341,10 +2316,6 @@ button {
 
 .ubar--pickle .ubar__track i {
   background: linear-gradient(90deg, #a9e3d0, #12b886);
-}
-
-.ubar--sullyoon .ubar__track i {
-  background: linear-gradient(90deg, #f6c4d5, #e0628f);
 }
 
 .ubar--karina .ubar__track i {
@@ -2660,6 +2631,10 @@ button {
   .usage-sum {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
+
+  .usage-cards {
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  }
 }
 
 @media (max-width: 560px) {
@@ -2820,7 +2795,7 @@ button {
 
 .guide__who {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 340px);
   gap: 7px;
   margin: 0 0 12px;
 }
@@ -2855,10 +2830,6 @@ button {
   color: var(--muted);
   margin-top: 2px;
   line-height: 1.45;
-}
-
-.guide__card--sullyoon b::before {
-  background: var(--dot-sullyoon);
 }
 
 .guide__card--karina b::before {

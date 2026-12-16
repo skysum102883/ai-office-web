@@ -27,7 +27,7 @@ with sync_playwright() as p:
     page.goto(BASE + "/preview.html?idle=1", wait_until="networkidle")
     page.wait_for_timeout(900)
 
-    # 1) 채팅방: 새 발화자(설윤) 말풍선 배지
+    # 1) 채팅방: 3인 체제 말풍선·이름표
     page.click('[data-tab="room"]')
     page.wait_for_timeout(900)
     page.screenshot(path=f"{OUT}/font_chat{suffix}.png", full_page=False)
@@ -35,7 +35,6 @@ with sync_playwright() as p:
     # 2) 초대 체크와 안내 문구 (자동 회의 모드)
     page.click('#mode-pick .seg[data-mode="meeting"]')
     page.wait_for_timeout(300)
-    page.click('#member-pick .member[data-member="sullyoon"]')
     page.click('#member-pick .member[data-member="karina"]')
     page.wait_for_timeout(400)
     page.screenshot(path=f"{OUT}/font_members{suffix}.png")

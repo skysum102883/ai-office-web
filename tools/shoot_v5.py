@@ -77,14 +77,14 @@ def run(page, name, viewport, base, live):
     bars = page.eval_on_selector_all(".ubar", "els => els.length")
     sums = page.eval_on_selector_all(".usage-sum li", "els => els.length")
     print("   cards/bars/sum:", cards, bars, sums)
-    check(cards == 4, "4인 카드 4장")
-    check(bars == 4, "가로 막대 4줄")
+    check(cards == 3, "3인 카드 3장")
+    check(bars == 3, "가로 막대 3줄")
     check(sums == 4, "요약 4칸")
     for item in clipped(page, ".ucard, .ucard__cell dd, .usage-sum li, .ubar"):
         problems.append("usage clipped: " + item)
         print("  FAIL usage 잘림:", item)
     names = page.eval_on_selector_all(".ucard__name", "els => els.map(e => e.textContent.trim())")
-    check(names == ["원영", "서연", "설윤", "카리나"], f"카드 순서 {names}")
+    check(names == ["원영", "서연", "카리나"], f"카드 순서 {names}")
     print("   state:", page.eval_on_selector_all(".ucard__state", "els => els.map(e => e.innerText)"))
     page.screenshot(path=f"{OUT}/cheonmagak_v5_{name}_usage.png")
 

@@ -159,7 +159,7 @@
     {
       id: "m3t1",
       message:
-        "[자동 회의 1/4] 주제: 연말 인사 문구\n\n참여: 원영 · 서연 · 설윤 · 카리나",
+        "[자동 회의 1/3] 주제: 연말 인사 문구\n\n참여: 원영 · 서연 · 카리나",
       source: "agent-room",
       speaker: "원영",
       status: "done",
@@ -171,14 +171,14 @@
       meeting_id: "mtg3",
       topic: "연말 인사 문구",
       turn_index: 1,
-      max_turns: 4,
-      turns_left: 3,
-      participants: ["wonyoung", "seoyeon", "sullyoon", "karina"]
+      max_turns: 3,
+      turns_left: 2,
+      participants: ["wonyoung", "seoyeon", "karina"]
     },
     {
       id: "m3t2",
       message:
-        "[자동 회의 2/4] 주제: 연말 인사 문구\n\n참여: 원영 · 서연 · 설윤 · 카리나\n\n[직전 답변 · 원영]\n> 세 갈래로 나눠 봤습니다.\n\n직전 발언을 이어받아 실행 관점에서 보완해 주세요.",
+        "[자동 회의 2/3] 주제: 연말 인사 문구\n\n참여: 원영 · 서연 · 카리나\n\n[직전 답변 · 원영]\n> 세 갈래로 나눠 봤습니다.\n\n직전 발언을 이어받아 실행 관점에서 보완해 주세요.",
       source: "pickle",
       speaker: "서연",
       status: "done",
@@ -189,33 +189,14 @@
       meeting_id: "mtg3",
       topic: "연말 인사 문구",
       turn_index: 2,
-      max_turns: 4,
-      turns_left: 2,
-      participants: ["wonyoung", "seoyeon", "sullyoon", "karina"]
+      max_turns: 3,
+      turns_left: 1,
+      participants: ["wonyoung", "seoyeon", "karina"]
     },
     {
       id: "m3t3",
       message:
-        "[자동 회의 3/4] 주제: 연말 인사 문구\n\n참여: 원영 · 서연 · 설윤 · 카리나\n\n[직전 답변 · 서연]\n> 문장은 두 개까지만 쓰겠습니다.\n\n직전 발언을 이어받아 꼼꼼히 검토하고 빠진 부분을 짚어 주세요.",
-      source: "sullyoon",
-      speaker: "설윤",
-      status: "done",
-      reply:
-        "두 문장 모두 확인했습니다. 다만 마지막 줄에 '문의는 댓글로'를 넣지 않으면 다시 물어보시는 분이 생깁니다. 한 줄만 더 넣어 주세요.",
-      created_at: iso(18),
-      replied_at: iso(17),
-      acked: true,
-      meeting_id: "mtg3",
-      topic: "연말 인사 문구",
-      turn_index: 3,
-      max_turns: 4,
-      turns_left: 1,
-      participants: ["wonyoung", "seoyeon", "sullyoon", "karina"]
-    },
-    {
-      id: "m3t4",
-      message:
-        "[자동 회의 4/4] 주제: 연말 인사 문구\n\n참여: 원영 · 서연 · 설윤 · 카리나\n\n[직전 답변 · 설윤]\n> 한 줄만 더 넣어 주세요.\n\n직전 발언을 이어받아 밝은 기운으로 다음 한 걸음을 보태 주세요.",
+        "[자동 회의 3/3] 주제: 연말 인사 문구\n\n참여: 원영 · 서연 · 카리나\n\n[직전 답변 · 서연]\n> 문장은 두 개까지만 쓰겠습니다.\n\n직전 발언을 이어받아 밝은 기운으로 다음 한 걸음을 보태 주세요.",
       source: "karina",
       speaker: "카리나",
       status: "pending",
@@ -225,15 +206,15 @@
       acked: false,
       meeting_id: "mtg3",
       topic: "연말 인사 문구",
-      turn_index: 4,
-      max_turns: 4,
+      turn_index: 3,
+      max_turns: 3,
       turns_left: 0,
-      participants: ["wonyoung", "seoyeon", "sullyoon", "karina"]
+      participants: ["wonyoung", "seoyeon", "karina"]
     },
     {
       id: "bc1-1",
       message:
-        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 설윤 · 카리나 · 서연\n\n> 밴드 12월 정산 공지를 세 줄로 줄여 줘. 오늘 저녁에 올린다.\n\n원영, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
+        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 서연 · 카리나\n\n> 밴드 12월 정산 공지를 세 줄로 줄여 줘. 오늘 저녁에 올린다.\n\n원영, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
       source: "agent-room",
       speaker: "원영",
       status: "done",
@@ -248,7 +229,7 @@
       max_turns: 1,
       turns_left: 0,
       kind: "broadcast",
-      participants: ["wonyoung", "sullyoon", "karina", "seoyeon"],
+      participants: ["wonyoung", "seoyeon", "karina"],
       user_message: "밴드 12월 정산 공지를 세 줄로 줄여 줘. 오늘 저녁에 올린다.",
       group_id: "bc1",
       seq: 1,
@@ -257,30 +238,7 @@
     {
       id: "bc1-2",
       message:
-        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 설윤 · 카리나 · 서연\n\n> 밴드 12월 정산 공지를 세 줄로 줄여 줘. 오늘 저녁에 올린다.\n\n설윤, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
-      source: "sullyoon",
-      speaker: "설윤",
-      status: "done",
-      reply: "셋째 줄에 '문의는 댓글로'를 붙여 주세요. 그게 없으면 다시 물어보시는 분이 생겨요.",
-      created_at: iso(9),
-      replied_at: iso(8.1),
-      acked: true,
-      meeting_id: null,
-      topic: null,
-      turn_index: 1,
-      max_turns: 1,
-      turns_left: 0,
-      kind: "broadcast",
-      participants: ["wonyoung", "sullyoon", "karina", "seoyeon"],
-      user_message: "밴드 12월 정산 공지를 세 줄로 줄여 줘. 오늘 저녁에 올린다.",
-      group_id: "bc1",
-      seq: 2,
-      urgent: false
-    },
-    {
-      id: "bc1-3",
-      message:
-        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 설윤 · 카리나 · 서연\n\n> 밴드 12월 정산 공지를 세 줄로 줄여 줘. 오늘 저녁에 올린다.\n\n카리나, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
+        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 서연 · 카리나\n\n> 밴드 12월 정산 공지를 세 줄로 줄여 줘. 오늘 저녁에 올린다.\n\n카리나, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
       source: "karina",
       speaker: "카리나",
       status: "done",
@@ -294,21 +252,21 @@
       max_turns: 1,
       turns_left: 0,
       kind: "broadcast",
-      participants: ["wonyoung", "sullyoon", "karina", "seoyeon"],
+      participants: ["wonyoung", "seoyeon", "karina"],
       user_message: "밴드 12월 정산 공지를 세 줄로 줄여 줘. 오늘 저녁에 올린다.",
       group_id: "bc1",
-      seq: 3,
+      seq: 2,
       urgent: false
     },
     {
-      id: "bc1-4",
+      id: "bc1-3",
       message:
-        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 설윤 · 카리나 · 서연\n\n> 밴드 12월 정산 공지를 세 줄로 줄여 줘. 오늘 저녁에 올린다.\n\n서연, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
+        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 서연 · 카리나\n\n> 밴드 12월 정산 공지를 세 줄로 줄여 줘. 오늘 저녁에 올린다.\n\n서연, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
       source: "pickle",
       speaker: "서연",
       status: "done",
       reply:
-        "세 분 말씀 모두 반영해 최종 문안을 만들었습니다.\n「이번 주 토요일, 12월 정산 한 판\n닉네임과 이모지는 한 번만 확인해 주세요\n문의는 댓글로 남겨 주시면 순서대로 반영합니다」",
+        "두 분 말씀 모두 반영해 최종 문안을 만들었습니다.\n「이번 주 토요일, 12월 정산 한 판\n닉네임과 이모지는 한 번만 확인해 주세요\n문의는 댓글로 남겨 주시면 순서대로 반영합니다」",
       created_at: iso(9),
       replied_at: iso(7.2),
       acked: true,
@@ -318,16 +276,16 @@
       max_turns: 1,
       turns_left: 0,
       kind: "broadcast",
-      participants: ["wonyoung", "sullyoon", "karina", "seoyeon"],
+      participants: ["wonyoung", "seoyeon", "karina"],
       user_message: "밴드 12월 정산 공지를 세 줄로 줄여 줘. 오늘 저녁에 올린다.",
       group_id: "bc1",
-      seq: 4,
+      seq: 3,
       urgent: false
     },
     {
       id: "bc2-1",
       message:
-        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 설윤 · 카리나 · 서연\n\n> 내일 새벽 출근 브리핑, 짧게 준비해 줘\n\n원영, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
+        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 서연 · 카리나\n\n> 내일 새벽 출근 브리핑, 짧게 준비해 줘\n\n원영, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
       source: "agent-room",
       speaker: "원영",
       status: "done",
@@ -341,7 +299,7 @@
       max_turns: 1,
       turns_left: 0,
       kind: "broadcast",
-      participants: ["wonyoung", "sullyoon", "karina", "seoyeon"],
+      participants: ["wonyoung", "seoyeon", "karina"],
       user_message: "내일 새벽 출근 브리핑, 짧게 준비해 줘",
       group_id: "bc2",
       seq: 1,
@@ -350,30 +308,7 @@
     {
       id: "bc2-2",
       message:
-        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 설윤 · 카리나 · 서연\n\n> 내일 새벽 출근 브리핑, 짧게 준비해 줘\n\n설윤, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
-      source: "sullyoon",
-      speaker: "설윤",
-      status: "done",
-      reply: "무릎이 안 좋으신 날은 앉아서 쉬는 시간을 한 번 넣어 두세요. 브리핑 끝에 한 줄로 붙여 두겠습니다.",
-      created_at: iso(3),
-      replied_at: iso(2.4),
-      acked: true,
-      meeting_id: null,
-      topic: null,
-      turn_index: 1,
-      max_turns: 1,
-      turns_left: 0,
-      kind: "broadcast",
-      participants: ["wonyoung", "sullyoon", "karina", "seoyeon"],
-      user_message: "내일 새벽 출근 브리핑, 짧게 준비해 줘",
-      group_id: "bc2",
-      seq: 2,
-      urgent: false
-    },
-    {
-      id: "bc2-3",
-      message:
-        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 설윤 · 카리나 · 서연\n\n> 내일 새벽 출근 브리핑, 짧게 준비해 줘\n\n카리나, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
+        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 서연 · 카리나\n\n> 내일 새벽 출근 브리핑, 짧게 준비해 줘\n\n카리나, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
       source: "karina",
       speaker: "카리나",
       status: "pending",
@@ -387,16 +322,16 @@
       max_turns: 1,
       turns_left: 0,
       kind: "broadcast",
-      participants: ["wonyoung", "sullyoon", "karina", "seoyeon"],
+      participants: ["wonyoung", "seoyeon", "karina"],
       user_message: "내일 새벽 출근 브리핑, 짧게 준비해 줘",
       group_id: "bc2",
-      seq: 3,
+      seq: 2,
       urgent: false
     },
     {
-      id: "bc2-4",
+      id: "bc2-3",
       message:
-        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 설윤 · 카리나 · 서연\n\n> 내일 새벽 출근 브리핑, 짧게 준비해 줘\n\n서연, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
+        "[단톡 · 동시 발송] 스승님의 말씀\n\n참여: 원영 · 서연 · 카리나\n\n> 내일 새벽 출근 브리핑, 짧게 준비해 줘\n\n서연, 다른 사람 차례를 기다리지 말고 확인하는 대로 바로 답해 주세요.",
       source: "pickle",
       speaker: "서연",
       status: "pending",
@@ -410,10 +345,10 @@
       max_turns: 1,
       turns_left: 0,
       kind: "broadcast",
-      participants: ["wonyoung", "sullyoon", "karina", "seoyeon"],
+      participants: ["wonyoung", "seoyeon", "karina"],
       user_message: "내일 새벽 출근 브리핑, 짧게 준비해 줘",
       group_id: "bc2",
-      seq: 4,
+      seq: 3,
       urgent: false
     },
     {
@@ -492,8 +427,8 @@
   };
 
   var counter = 0;
-  var NAMES = { wonyoung: "원영", seoyeon: "서연", sullyoon: "설윤", karina: "카리나" };
-  var SOURCES = { wonyoung: "agent-room", seoyeon: "pickle", sullyoon: "sullyoon", karina: "karina" };
+  var NAMES = { wonyoung: "원영", seoyeon: "서연", karina: "카리나" };
+  var SOURCES = { wonyoung: "agent-room", seoyeon: "pickle", karina: "karina" };
   var membership = function (list) {
     return Array.isArray(list) && list.length ? list : ["wonyoung", "seoyeon"];
   };
@@ -550,7 +485,7 @@
         var bcMembers =
           Array.isArray(body.participants) && body.participants.length
             ? body.participants
-            : ["wonyoung", "sullyoon", "karina", "seoyeon"];
+            : ["wonyoung", "seoyeon", "karina"];
         var bcUser = String(body.message || "");
         var bcGroup = "preview-bc-" + counter;
         var bcItems = bcMembers.map(function (key, index) {

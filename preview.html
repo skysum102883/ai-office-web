@@ -10,7 +10,7 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
     />
-    <link rel="stylesheet" href="./styles.css?v=19" />
+    <link rel="stylesheet" href="./styles.css?v=20" />
   </head>
   <body>
     <div class="preview-badge" style="position:fixed;bottom:8px;left:8px;z-index:120;background:rgba(17,17,17,.8);color:#fff;font-size:10px;font-weight:600;letter-spacing:.08em;text-align:center;padding:3px 9px;border-radius:999px;pointer-events:none">PREVIEW · 가짜 데이터</div>
@@ -29,7 +29,7 @@
             </svg>
           </span>
           <h1>AI 비서실</h1>
-          <p class="muted">천마각에서 원영과 서연이 함께 답합니다</p>
+          <p class="muted">천마각에서 서연·원영·카리나가 함께 답합니다</p>
         </div>
         <div id="google-button" class="google-slot"></div>
         <p id="login-error" class="error" role="alert" hidden></p>
@@ -125,7 +125,7 @@
             </button>
           </nav>
 
-          <p class="sidebar__foot">천마각 · AI 비서실<br /><span>비서 4명 — 원영 · 서연 · 설윤 · 카리나</span></p>
+          <p class="sidebar__foot">천마각 · AI 비서실<br /><span>비서 3인 — 원영 · 서연 · 카리나</span></p>
         </aside>
 
         <button
@@ -201,7 +201,7 @@
 
             <section id="tab-room" class="tabpanel tabpanel--room" role="tabpanel" hidden>
               <div class="room-head">
-                <div id="room-status" class="room-status">단톡 · 원영 · 서연 · 설윤 · 카리나</div>
+                <div id="room-status" class="room-status">단톡 · 원영 · 서연 · 카리나</div>
                 <div class="room-tools">
                   <button id="tidy" type="button" class="ghost tiny">정리</button>
                   <button id="untidy" type="button" class="ghost tiny" hidden>되돌리기</button>
@@ -245,7 +245,6 @@
                   >
                     <button type="button" class="seg is-active" data-target="wonyoung">원영</button>
                     <button type="button" class="seg" data-target="seoyeon">서연</button>
-                    <button type="button" class="seg" data-target="sullyoon">설윤</button>
                     <button type="button" class="seg" data-target="karina">카리나</button>
                   </div>
                 </div>
@@ -258,9 +257,6 @@
                     </button>
                     <button type="button" class="member is-active" data-member="seoyeon" aria-pressed="true">
                       <span class="member__dot member__dot--pickle" aria-hidden="true"></span>서연
-                    </button>
-                    <button type="button" class="member is-active" data-member="sullyoon" aria-pressed="true">
-                      <span class="member__dot member__dot--sullyoon" aria-hidden="true"></span>설윤
                     </button>
                     <button type="button" class="member is-active" data-member="karina" aria-pressed="true">
                       <span class="member__dot member__dot--karina" aria-hidden="true"></span>카리나
@@ -428,32 +424,12 @@
                     <button
                       type="button"
                       class="actor"
-                      data-member="sullyoon"
-                      style="--ar: 0.420"
-                      aria-label="설윤 — 매화 다실 담당"
-                    >
-                      <span class="actor__tag"
-                        ><b>설윤</b><span class="actor__state"> · 합류 대기</span></span
-                      >
-                      <span class="actor__figure"
-                        ><img
-                          class="actor__img"
-                          src="./assets/char-sullyoon.png?v=2"
-                          alt=""
-                          width="193"
-                          height="460"
-                      /></span>
-                      <span class="actor__shadow" aria-hidden="true"></span>
-                    </button>
-                    <button
-                      type="button"
-                      class="actor"
                       data-member="karina"
                       style="--ar: 0.470"
-                      aria-label="카리나 — 마당·다실 담당"
+                      aria-label="카리나 — 매화 다실·마당 담당"
                     >
                       <span class="actor__tag"
-                        ><b>카리나</b><span class="actor__state"> · 합류 대기</span></span
+                        ><b>카리나</b><span class="actor__state"> · 대기</span></span
                       >
                       <span class="actor__figure"
                         ><img
@@ -508,7 +484,7 @@
 
               <ul class="usage-sum" id="usage-sum"></ul>
 
-              <h3 class="section-title">비서 4인 <span id="usage-live" class="liveflag">대기</span></h3>
+              <h3 class="section-title">비서 3인 <span id="usage-live" class="liveflag">대기</span></h3>
               <div class="usage-cards" id="usage-cards"></div>
 
               <h3 class="section-title">응답 수 비교</h3>
@@ -579,9 +555,9 @@
     </section>
 
     <script src="./config.js"></script>
-    <script src="./assets/contests-data.js?v=22"></script>
-    <script src="./preview-fixtures.js?v=22"></script>
-    <script src="./app.js?v=22"></script>
+    <script src="./assets/contests-data.js?v=23"></script>
+    <script src="./preview-fixtures.js?v=23"></script>
+    <script src="./app.js?v=23"></script>
     <script src="./shell.js?v=17"></script>
   </body>
 </html>

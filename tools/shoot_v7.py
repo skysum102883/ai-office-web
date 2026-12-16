@@ -70,7 +70,7 @@ def run(page, name, viewport, base, live):
     page.add_style_tag(content=HIDE_BADGE)
     check(page.inner_text("#view-title").strip() == "채팅방", "채팅방 제목")
 
-    # ---- 1) 기본 모드 = 단톡(동시), 초대 4인
+    # ---- 1) 기본 모드 = 단톡(동시), 초대 3인
     modes = page.eval_on_selector_all("#mode-pick .seg", "els => els.map(e => e.innerText.trim())")
     print("   modes:", modes)
     check(modes == ["단톡(동시)", "자동 회의", "티타임", "1인 지정"], f"모드 4종 {modes}")
@@ -81,7 +81,7 @@ def run(page, name, viewport, base, live):
     members = page.eval_on_selector_all(
         "#member-pick .member.is-active", "els => els.map(e => e.innerText.trim())"
     )
-    check(members == ["원영", "서연", "설윤", "카리나"], f"기본 초대 {members}")
+    check(members == ["원영", "서연", "카리나"], f"기본 초대 {members}")
     check(
         page.eval_on_selector("#members-row", "el => el.hidden") is False,
         "단톡에서 초대 줄 보임",
@@ -110,11 +110,11 @@ def run(page, name, viewport, base, live):
     check(len(threads) >= 2, f"단톡 묶음 {len(threads)}개")
     check(all(t["me"] == 1 for t in threads), "묶음마다 원문 말풍선 1개")
     check(
-        all(t["replies"] + t["waits"] == 4 for t in threads),
-        "묶음마다 네 사람 자리(답변+대기)",
+        all(t["replies"] + t["waits"] == 3 for t in threads),
+        "묶음마다 세 사람 자리(답변+대기)",
     )
     last = threads[-1]
-    check(last["waits"] == 2 and last["waitNames"] == ["카리나", "서연"], f"대기 칩 {last['waitNames']}")
+    check(last["waits"] == 2 and last["waitNames"] == ["서연", "카리나"], f"대기 칩 {last['waitNames']}")
     check(
         page.eval_on_selector_all(".thread__wait .chip--wait", "els => els.every(e => e.innerText.trim() === '대기 중')"),
         "'대기 중' 칩 문구",
@@ -170,7 +170,7 @@ def run(page, name, viewport, base, live):
     )
     print("   newest:", newest)
     check(newest["me"] == 1, "새 묶음에 원문 1개")
-    check(newest["replies"] + newest["waits"] == 4, "새 묶음에 네 사람 자리")
+    check(newest["replies"] + newest["waits"] == 3, "새 묶음에 세 사람 자리")
     check("이모지는 두 개만" in newest["text"], "마지막으로 보낸 글이 마지막 묶음")
     page.screenshot(path=f"{OUT}/cheonmagak_v7_{name}_room_burst.png")
 
@@ -184,7 +184,7 @@ def run(page, name, viewport, base, live):
     targets = page.eval_on_selector_all(
         "#room-target-pick .seg", "els => els.map(e => e.innerText.trim())"
     )
-    check(targets == ["원영", "서연", "설윤", "카리나"], f"대상 4인 {targets}")
+    check(targets == ["원영", "서연", "카리나"], f"대상 3인 {targets}")
     page.evaluate(
         """() => {
             window.__sent = [];
@@ -249,8 +249,8 @@ def run(page, name, viewport, base, live):
         "예전 저장값이 있어도 첫 화면은 단톡(동시)",
     )
     check(
-        page.eval_on_selector_all("#member-pick .member.is-active", "els => els.length") == 4,
-        "예전 명단이 있어도 기본 초대는 네 사람",
+        page.eval_on_selector_all("#member-pick .member.is-active", "els => els.length") == 3,
+        "예전 명단이 있어도 기본 초대는 세 사람",
     )
 
     # ---- 4) 가로 넘침 · 콘솔
