@@ -204,7 +204,16 @@ def run(page, name: str, viewport: dict, base: str, live: bool, shot_path: str |
     # ---- 채팅방
     open_tab("room")
     check(page.inner_text("#view-title").strip() == "채팅방", "채팅방 제목")
-    check(page.inner_text("#room-status").startswith("단톡"), "단톡 기본 모드 상태줄")
+    mode_now = page.eval_on_selector("#mode-pick .seg.is-active", "el => el.innerText.trim()")
+    check(mode_now == "단톡(동시)", f"기본 모드 {mode_now}")
+    status_line = page.inner_text("#room-status")
+    print("   room status:", status_line)
+    check(
+        bool(status_line.strip())
+        and "설윤" not in status_line
+        and "sullyoon" not in status_line.lower(),
+        f"채팅방 상태줄에 설윤 없음: {status_line}",
+    )
     members = page.eval_on_selector_all(
         "#member-pick .member", "els => els.map(e => e.innerText.trim())"
     )
