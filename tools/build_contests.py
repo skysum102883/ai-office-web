@@ -46,7 +46,7 @@ KST = timezone(timedelta(hours=9))
 #   category : 네이밍 / 슬로건 / 기획 / 아이디어 / 의견
 #   deadline : 접수 마감(문서에 적힌 날짜)
 #   method   : 접수 경로
-#   mode     : 'self' = 3인이 단독으로 끝낼 수 있음 · 'master' = 교주님 손이 필요
+#   mode     : 'self' = 4인이 단독으로 끝낼 수 있음 · 'master' = 교주님 손이 필요
 #   winners  : 공개된 수상·추첨 인원(근거가 있는 것만)
 #   url      : 공식 접수·공고 주소(문서에 남은 것만)
 META = {
@@ -269,7 +269,7 @@ META = {
     },
 }
 
-# 접수 경로만으로 3인 단독 / 교주님 필요를 가릴 때 쓰는 규칙 (META.mode가 없을 때만)
+# 접수 경로만으로 4인 단독 / 교주님 필요를 가릴 때 쓰는 규칙 (META.mode가 없을 때만)
 MASTER_HINTS = ("네이버", "이메일", "메일", "본인인증", "공동인증", "서명", "hwpx", "로그인 영수증")
 SELF_HINTS = ("구글폼", "forms.gle", "홈페이지", "게시판", "공개 폼")
 
@@ -673,7 +673,7 @@ def build() -> dict:
                 "status": status,
                 "status_label": status_label,
                 "mode": mode,
-                "mode_label": "3인 단독 가능" if mode == "self" else "교주님 필요",
+                "mode_label": "4인 단독 가능" if mode == "self" else "교주님 필요",
                 "mode_reason": reason,
                 "method": method,
                 "submitted_at": row["submitted_at"],
@@ -733,7 +733,7 @@ def build() -> dict:
                 "status": "pending",
                 "status_label": "미응모·접수중",
                 "mode": mode,
-                "mode_label": "3인 단독 가능" if mode == "self" else "교주님 필요",
+                "mode_label": "4인 단독 가능" if mode == "self" else "교주님 필요",
                 "mode_reason": reason,
                 "method": method,
                 "submitted_at": None,
@@ -775,7 +775,7 @@ def build() -> dict:
                 "status": "pending",
                 "status_label": "미응모·접수중",
                 "mode": row.get("mode") if row.get("mode") in ("self", "master") else "master",
-                "mode_label": "3인 단독 가능" if row.get("mode") == "self" else "교주님 필요",
+                "mode_label": "4인 단독 가능" if row.get("mode") == "self" else "교주님 필요",
                 "mode_reason": row.get("mode_reason") or "",
                 "method": row.get("method") or "",
                 "submitted_at": None,

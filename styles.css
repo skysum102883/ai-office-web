@@ -33,6 +33,7 @@
   --dot-wonyoung: #5b5bd6;
   --dot-seoyeon: #12b886;
   --dot-karina: #e0a13c;
+  --dot-minkyung: #c9648d;
 
   /* macOS Finder 껍데기 */
   --win-radius: 22px;
@@ -683,6 +684,10 @@ button {
   background: #4b93cf;
 }
 
+.member.is-active .member__dot--minkyung {
+  background: #cf6d94;
+}
+
 /* ---------- composer ---------- */
 .panel-head {
   display: flex;
@@ -889,6 +894,11 @@ button {
   color: var(--sky-ink);
 }
 
+.chip--minkyung {
+  background: var(--rose);
+  color: var(--rose-ink);
+}
+
 .chip--wait {
   background: #f1f1f5;
   color: var(--muted);
@@ -1046,6 +1056,10 @@ button {
   background: var(--dot-karina);
 }
 
+.msg--minkyung .msg__name::before {
+  background: var(--dot-minkyung);
+}
+
 .bubble {
   position: relative;
   border-radius: 14px;
@@ -1066,7 +1080,8 @@ button {
 /* 비서 말풍선은 한 가지 오프화이트 + 헤어라인. 구분은 이름 옆 도트만 맡습니다. */
 .bubble--muse,
 .bubble--pickle,
-.bubble--karina {
+.bubble--karina,
+.bubble--minkyung {
   background: var(--bubble);
   color: #1c1c1e;
   border: 1px solid var(--hair);
@@ -1087,7 +1102,8 @@ button {
 
 .bubble--muse .bubble__meta,
 .bubble--pickle .bubble__meta,
-.bubble--karina .bubble__meta {
+.bubble--karina .bubble__meta,
+.bubble--minkyung .bubble__meta {
   justify-content: flex-start;
 }
 
@@ -1110,7 +1126,8 @@ button {
 
 .bubble--muse .turnbadge,
 .bubble--pickle .turnbadge,
-.bubble--karina .turnbadge {
+.bubble--karina .turnbadge,
+.bubble--minkyung .turnbadge {
   background: rgba(0, 0, 0, 0.06);
 }
 
@@ -1196,6 +1213,10 @@ button {
 
 .thread__dot--karina {
   background: var(--dot-karina);
+}
+
+.thread__dot--minkyung {
+  background: var(--dot-minkyung);
 }
 
 .thread__name {
@@ -2093,7 +2114,7 @@ button {
 .usage-cards {
   flex: none;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -2143,6 +2164,10 @@ button {
   background: var(--dot-karina);
 }
 
+.ucard--minkyung .ucard__name::before {
+  background: var(--dot-minkyung);
+}
+
 .ucard__app {
   font-size: 10.5px;
   color: #8a8f9c;
@@ -2174,7 +2199,8 @@ button {
 
 .ucard__stats {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  /* 4열 카드에서도 숫자가 잘리지 않게 두 줄(3+2)로 놓습니다. */
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 4px;
   margin: 0 0 9px;
 }
@@ -2320,6 +2346,10 @@ button {
 
 .ubar--karina .ubar__track i {
   background: linear-gradient(90deg, #f6dcae, #e0a13c);
+}
+
+.ubar--minkyung .ubar__track i {
+  background: linear-gradient(90deg, #f2c3d6, #c9648d);
 }
 
 .ubar__value {
@@ -2913,7 +2943,7 @@ button {
 
 .guide__who {
   display: grid;
-  grid-template-columns: minmax(0, 340px);
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
   gap: 7px;
   margin: 0 0 12px;
 }
@@ -2952,6 +2982,10 @@ button {
 
 .guide__card--karina b::before {
   background: var(--dot-karina);
+}
+
+.guide__card--minkyung b::before {
+  background: var(--dot-minkyung);
 }
 
 .guide h4 {

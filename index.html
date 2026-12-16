@@ -10,7 +10,7 @@
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"
     />
-    <link rel="stylesheet" href="./styles.css?v=22" />
+    <link rel="stylesheet" href="./styles.css?v=23" />
   </head>
   <body>
     <div id="boot" class="boot">불러오는 중…</div>
@@ -27,7 +27,7 @@
             </svg>
           </span>
           <h1>AI 비서실</h1>
-          <p class="muted">천마각에서 서연·원영·카리나가 함께 답합니다</p>
+          <p class="muted">천마각에서 서연·원영·카리나·민경이 함께 답합니다</p>
         </div>
         <div id="google-button" class="google-slot"></div>
         <p id="login-error" class="error" role="alert" hidden></p>
@@ -123,7 +123,7 @@
             </button>
           </nav>
 
-          <p class="sidebar__foot">천마각 · AI 비서실<br /><span>비서 3인 — 원영 · 서연 · 카리나</span></p>
+          <p class="sidebar__foot">천마각 · AI 비서실<br /><span>비서 4인 — 원영 · 서연 · 카리나 · 민경</span></p>
         </aside>
 
         <button
@@ -199,7 +199,7 @@
 
             <section id="tab-room" class="tabpanel tabpanel--room" role="tabpanel" hidden>
               <div class="room-head">
-                <div id="room-status" class="room-status">단톡 · 원영 · 서연 · 카리나</div>
+                <div id="room-status" class="room-status">단톡 · 원영 · 서연 · 카리나 · 민경</div>
                 <div class="room-tools">
                   <button id="tidy" type="button" class="ghost tiny">정리</button>
                   <button id="untidy" type="button" class="ghost tiny" hidden>되돌리기</button>
@@ -244,6 +244,7 @@
                     <button type="button" class="seg is-active" data-target="wonyoung">원영</button>
                     <button type="button" class="seg" data-target="seoyeon">서연</button>
                     <button type="button" class="seg" data-target="karina">카리나</button>
+                    <button type="button" class="seg" data-target="minkyung">민경</button>
                   </div>
                 </div>
 
@@ -258,6 +259,9 @@
                     </button>
                     <button type="button" class="member is-active" data-member="karina" aria-pressed="true">
                       <span class="member__dot member__dot--karina" aria-hidden="true"></span>카리나
+                    </button>
+                    <button type="button" class="member is-active" data-member="minkyung" aria-pressed="true">
+                      <span class="member__dot member__dot--minkyung" aria-hidden="true"></span>민경
                     </button>
                   </div>
                 </div>
@@ -439,6 +443,26 @@
                       /></span>
                       <span class="actor__shadow" aria-hidden="true"></span>
                     </button>
+                    <button
+                      type="button"
+                      class="actor"
+                      data-member="minkyung"
+                      style="--ar: 0.387"
+                      aria-label="민경 — 피클2 분담 집행관, 서연의 복제아"
+                    >
+                      <span class="actor__tag"
+                        ><b>민경</b><span class="actor__state"> · 대기</span></span
+                      >
+                      <span class="actor__figure"
+                        ><img
+                          class="actor__img"
+                          src="./assets/char-minkyung.png?v=1"
+                          alt=""
+                          width="178"
+                          height="460"
+                      /></span>
+                      <span class="actor__shadow" aria-hidden="true"></span>
+                    </button>
                   </div>
 
                   <p class="stage__hint" aria-hidden="true">구역을 누르면 그 자리로 · 사람을 누르면 소개</p>
@@ -482,7 +506,7 @@
 
               <ul class="usage-sum" id="usage-sum"></ul>
 
-              <h3 class="section-title">비서 3인 <span id="usage-live" class="liveflag">대기</span></h3>
+              <h3 class="section-title">비서 4인 <span id="usage-live" class="liveflag">대기</span></h3>
               <div class="usage-cards" id="usage-cards"></div>
 
               <h3 class="section-title">응답 수 비교</h3>
@@ -509,7 +533,7 @@
                 <div class="contest-filter-row">
                   <div class="segmented contest-seg" id="contest-mode" role="group" aria-label="참여 방식 필터">
                     <button type="button" class="seg is-active" data-mode="all">참여 전체</button>
-                    <button type="button" class="seg" data-mode="self">3인 단독 가능</button>
+                    <button type="button" class="seg" data-mode="self">4인 단독 가능</button>
                     <button type="button" class="seg" data-mode="master">교주님 필요</button>
                   </div>
                   <div class="segmented contest-seg" id="contest-sort" role="group" aria-label="정렬">
@@ -553,7 +577,7 @@
     </section>
 
     <script src="./config.js?v=11"></script>
-    <script src="./app.js?v=25"></script>
+    <script src="./app.js?v=26"></script>
     <script src="./shell.js?v=17"></script>
   </body>
 </html>

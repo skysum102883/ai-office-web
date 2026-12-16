@@ -87,13 +87,16 @@
     pickle: { name: "서연", slug: "seoyeon", cls: "pickle" },
     muse: { name: "원영", slug: "wonyoung", cls: "muse" },
     karina: { name: "카리나", slug: "karina", cls: "karina" },
+    minkyung: { name: "민경", slug: "minkyung", cls: "minkyung" },
   };
 
-  // 초대 멤버 — 서버(meetings.py)의 participants 이름과 같습니다. (3인 체제: 원영·서연·카리나)
+  // 초대 멤버 — 서버(meetings.py)의 participants 이름과 같습니다.
+  // (4인 체제: 원영·서연·카리나·민경 — 민경은 서연의 복제아 '피클2'입니다)
   const MEMBERS = [
     { key: "wonyoung", name: "원영", app: "메타 뮤즈", source: "web", agent: AGENTS.muse },
     { key: "seoyeon", name: "서연", app: "피클", source: "pickle", agent: AGENTS.pickle },
     { key: "karina", name: "카리나", app: "Vooy", source: "karina", agent: AGENTS.karina },
+    { key: "minkyung", name: "민경", app: "피클2", source: "minkyung", agent: AGENTS.minkyung },
   ];
   const MEMBER_KEYS = MEMBERS.map(function (member) {
     return member.key;
@@ -104,8 +107,9 @@
     "agent-room": "wonyoung",
     pickle: "seoyeon",
     karina: "karina",
+    minkyung: "minkyung",
   };
-  // 기본 초대는 세 사람 전부입니다. 단톡(동시)이 기본 모드라 셋이 함께 듣습니다.
+  // 기본 초대는 네 사람 전부입니다. 단톡(동시)이 기본 모드라 넷이 함께 듣습니다.
   const DEFAULT_MEMBERS = MEMBER_KEYS.slice();
   // 명단이 없는 예전 항목(원영·서연 2인)을 그릴 때만 씁니다.
   const LEGACY_MEMBERS = ["wonyoung", "seoyeon"];
@@ -268,6 +272,7 @@
   function agentFor(source) {
     if (source === "pickle") return AGENTS.pickle;
     if (source === "karina") return AGENTS.karina;
+    if (source === "minkyung") return AGENTS.minkyung;
     return AGENTS.muse;
   }
 
@@ -884,7 +889,7 @@
       state.members.splice(index, 1);
     } else {
       state.members.push(key);
-      // 발언 순서를 늘 같게 유지하려고 화면 순서(원영·서연·카리나)로 정돈합니다.
+      // 발언 순서를 늘 같게 유지하려고 화면 순서(원영·서연·카리나·민경)로 정돈합니다.
       state.members = MEMBER_KEYS.filter(function (name) {
         return state.members.indexOf(name) >= 0;
       });
@@ -896,10 +901,16 @@
 
   function guestNote() {
     const guests = state.members.filter(function (key) {
-      return key === "karina";
+      return key === "karina" || key === "minkyung";
     });
     if (!guests.length) return "";
-    return " " + withJosa(memberNames(guests), "은", "는") + " 자기 앱(Vooy)이 확인할 때 답합니다.";
+    const apps = guests
+      .map(function (key) {
+        const member = memberFor(key);
+        return member ? member.name + "(" + member.app + ")" : key;
+      })
+      .join(" · ");
+    return " " + apps + "는 자기 앱이 확인할 때 답합니다.";
   }
 
   function groupItems(items) {
@@ -1492,6 +1503,9 @@
     const karina = done.filter(function (item) {
       return item.source === "karina";
     });
+    const minkyung = done.filter(function (item) {
+      return item.source === "minkyung";
+    });
     const openQuestions = pending.filter(function (item) {
       return !item.meeting_id;
     });
@@ -1538,7 +1552,8 @@
       muse.length +
       " · 서연 " +
       pickle.length +
-      (karina.length ? " · 카리나 " + karina.length : "");
+      (karina.length ? " · 카리나 " + karina.length : "") +
+      (minkyung.length ? " · 민경 " + minkyung.length : "");
 
     const note =
       items.length === 0
@@ -1668,33 +1683,42 @@
       key: "master",
       node: "hall",
       home: [51.5, 35.5],
-      meeting: [50.4, 30.5],
-      tea: [65.0, 72.8],
+      meeting: [50.0, 28.5],
+      tea: [67.0, 68.0],
       wander: ["hall", "steps", "plazaN"],
     },
     {
       key: "seoyeon",
       node: "intel",
       home: [75.5, 46.0],
-      meeting: [59.5, 34.0],
-      tea: [74.5, 78.2],
+      meeting: [56.2, 39.0],
+      tea: [78.6, 69.0],
       wander: ["intel", "rightWalk", "plazaN"],
     },
     {
       key: "wonyoung",
       node: "libDoor",
       home: [33.5, 44.0],
-      meeting: [41.5, 34.0],
-      tea: [67.5, 78.2],
+      meeting: [38.0, 34.5],
+      tea: [73.2, 72.5],
       wander: ["libDoor", "plazaL", "plazaN"],
     },
     {
       key: "karina",
       node: "pav",
       home: [69.0, 74.8],
-      meeting: [48.5, 37.5],
-      tea: [76.5, 73.2],
+      meeting: [44.0, 39.0],
+      tea: [60.8, 72.0],
       wander: ["pav", "pondN", "pavDoor"],
+    },
+    {
+      // 민경(피클2, 서연의 복제아) — 서연 곁 정보각 오른쪽에 서서 서연과 겹치지 않습니다.
+      key: "minkyung",
+      node: "intel",
+      home: [81.2, 41.0],
+      meeting: [61.6, 34.5],
+      tea: [83.8, 73.0],
+      wander: ["intel", "rightWalk", "plazaR"],
     },
   ];
 
@@ -1704,18 +1728,21 @@
       seoyeon: " · 대기",
       wonyoung: " · 대기",
       karina: " · 대기",
+      minkyung: " · 대기",
     },
     meeting: {
       master: " · 회의 주재",
       seoyeon: " · 회의 중",
       wonyoung: " · 회의 중",
       karina: " · 회의 중",
+      minkyung: " · 회의 중",
     },
     tea: {
       master: " · 다실",
       seoyeon: " · 티타임",
       wonyoung: " · 티타임",
       karina: " · 티타임",
+      minkyung: " · 티타임",
     },
   };
 
@@ -1724,6 +1751,7 @@
     seoyeon: "서연 — 정보각 담당. 경품·설문 수집과 보고를 맡은 직전제자.",
     wonyoung: "원영 — 비서 서고 담당. 공모전과 전략 안건을 세우는 2대 제자.",
     karina: "카리나 — Vooy에서 온 매화 다실·마당 담당. 밝게 분위기를 살피며 다음 한 걸음을 보태는 멤버.",
+    minkyung: "민경 — 피클2에서 온 분담 집행관. 서연의 복제아로 공모전 접수·경품 응모·서류 정리를 나눠 맡습니다.",
   };
 
   const STAGE_GRAPH = (function () {
@@ -1966,7 +1994,8 @@
       if (mode === "meeting") {
         stageTravel(walker, "hall", walker.cfg.meeting);
       } else {
-        stageTravel(walker, walker.cfg.key === "karina" ? "pav" : "pavDoor", walker.cfg.tea);
+        const teaNode = walker.cfg.key === "karina" || walker.cfg.key === "minkyung" ? "pav" : "pavDoor";
+        stageTravel(walker, teaNode, walker.cfg.tea);
       }
     });
   }
@@ -2010,6 +2039,7 @@
     wonyoung: "비서 서고 · 공모전·전략",
     seoyeon: "정보각 · 경품·설문 수집과 보고",
     karina: "매화 다실 · 분위기와 다음 한 걸음",
+    minkyung: "정보각 곁 · 공모전 접수·경품 응모 분담",
   };
 
   function sourcesOf(member) {
@@ -2220,7 +2250,7 @@
       ["오늘 답변", today + "건"],
       ["누적 응답", replies + "건"],
       ["대기 중", waiting + "건"],
-      ["3인 평균 응답", gapCount ? formatGap(gapSum / gapCount) : "—"],
+      ["4인 평균 응답", gapCount ? formatGap(gapSum / gapCount) : "—"],
     ].forEach(function (pair) {
       const cell = el("li");
       cell.appendChild(el("b", null, pair[1]));
@@ -2307,7 +2337,7 @@
     let data = validContests(window.CONTESTS_DATA);
     if (!data) {
       try {
-        const response = await fetch("./assets/contests-data.json?v=19", { cache: "no-cache" });
+        const response = await fetch("./assets/contests-data.json?v=20", { cache: "no-cache" });
         if (response.ok) data = validContests(await response.json());
       } catch (error) {
         data = null;
@@ -2712,6 +2742,7 @@
 
     const base = RELAY;
     const mcpKarina = base + "/mcp?source=karina";
+    const mcpMinkyung = base + "/mcp?source=minkyung";
     const lastReply = function (source) {
       const mine = (state.feed || []).filter(function (item) {
         return item.source === source && item.status === "done" && item.reply;
@@ -2724,7 +2755,7 @@
       el(
         "p",
         "guide__lead",
-        "Vooy의 카리나를 천마각에 붙이는 값입니다. 카리나 앱이 5분마다 자기 인박스를 확인하고 답하면, 단톡(동시)에서는 확인하는 대로, 회의·티타임에서는 정해진 순서대로 원영·서연과 함께 답합니다."
+        "Vooy의 카리나와 피클2의 민경을 천마각에 붙이는 값입니다. 각 앱이 5분마다 자기 인박스를 확인하고 답하면, 단톡(동시)에서는 확인하는 대로, 회의·티타임에서는 정해진 순서대로 원영·서연과 함께 답합니다."
       )
     );
 
@@ -2733,6 +2764,10 @@
     karinaCard.appendChild(el("b", null, "카리나 · Vooy"));
     karinaCard.appendChild(el("span", null, lastReply("karina")));
     who.appendChild(karinaCard);
+    const minkyungCard = el("div", "guide__card guide__card--minkyung");
+    minkyungCard.appendChild(el("b", null, "민경 · 피클2"));
+    minkyungCard.appendChild(el("span", null, "source=minkyung · " + lastReply("minkyung")));
+    who.appendChild(minkyungCard);
     body.appendChild(who);
 
     body.appendChild(el("h4", null, "1. 공통 주소"));
@@ -2741,12 +2776,13 @@
       el(
         "p",
         "guide__key",
-        "API 키는 이 화면에 적지 않습니다. 보안 금고(vault)에 저장된 RELAY_SHARED_KEY를 카리나 앱의 API 키 칸에 그대로 넣어 주세요. Render 환경변수와 같은 값입니다."
+        "API 키는 이 화면에 적지 않습니다. 보안 금고(vault)에 저장된 RELAY_SHARED_KEY를 각 앱의 API 키 칸에 그대로 넣어 주세요. Render 환경변수와 같은 값입니다."
       )
     );
 
     body.appendChild(el("h4", null, "2. Custom MCP (권장)"));
     body.appendChild(guideUrlRow("카리나 · Vooy MCP URL", mcpKarina));
+    body.appendChild(guideUrlRow("민경 · 피클2 MCP URL", mcpMinkyung));
     body.appendChild(
       el(
         "p",
@@ -2774,6 +2810,9 @@
     body.appendChild(
       guideUrlRow("카리나 · 대기 조회", base + "/api/muse-chat/pending?source=karina")
     );
+    body.appendChild(
+      guideUrlRow("민경 · 대기 조회", base + "/api/muse-chat/pending?source=minkyung")
+    );
     body.appendChild(guideUrlRow("공통 · 답변 보내기", base + "/api/muse-chat/reply"));
     body.appendChild(
       guideUrlRow("공통 · 최근 대화", base + "/api/muse-chat/replies?limit=20")
@@ -2782,11 +2821,11 @@
       guideCode(
         [
           'curl -H "X-API-Key: $RELAY_SHARED_KEY" \\',
-          '  "' + base + '/api/muse-chat/pending?source=karina"',
+          '  "' + base + '/api/muse-chat/pending?source=minkyung"',
           "",
           'curl -X POST -H "X-API-Key: $RELAY_SHARED_KEY" \\',
           '  -H "Content-Type: application/json" \\',
-          "  -d '{\"id\":\"<item id>\",\"reply\":\"<답변>\",\"source\":\"karina\"}' \\",
+          "  -d '{\"id\":\"<item id>\",\"reply\":\"<답변>\",\"source\":\"minkyung\"}' \\",
           '  "' + base + '/api/muse-chat/reply"',
         ].join("\n")
       )
@@ -2795,10 +2834,11 @@
     body.appendChild(el("h4", null, "4. 붙이는 순서"));
     const steps = el("ul", null);
     [
-      "Vooy의 연동(Webhook·API·Custom MCP) 화면에서 위 MCP URL을 그대로 등록합니다.",
+      "Vooy(카리나)의 연동(Webhook·API·Custom MCP) 화면에서 카리나 MCP URL을 그대로 등록합니다.",
+      "피클2(민경)에도 같은 서버의 민경 MCP URL(source=minkyung)을 등록합니다.",
       "API 키 칸에 금고의 RELAY_SHARED_KEY를 붙여 넣습니다.",
       "5분마다 get_pending_messages → submit_reply 순서로 돌게 하고, 없으면 아무것도 하지 않게 둡니다.",
-      "대시보드 채팅방에서 카리나를 체크하고 단톡(동시)으로 보내면 카리나 인박스에도 한 번에 들어갑니다. 자동 회의·티타임에서는 정해진 순서대로 차례가 갑니다.",
+      "대시보드 채팅방에서 카리나·민경을 체크하고 단톡(동시)으로 보내면 두 앱 인박스에도 한 번에 들어갑니다. 자동 회의·티타임에서는 정해진 순서대로 차례가 갑니다.",
     ].forEach(function (line) {
       steps.appendChild(el("li", null, line));
     });
@@ -2808,7 +2848,7 @@
       el(
         "div",
         "guide__warn",
-        "카리나는 자기 인박스의 항목에만 답합니다. 단톡(동시)은 늦게 답해도 다른 사람을 막지 않지만, 자동 회의·티타임은 앱이 꺼져 있으면 그 턴에서 잠시 멈추므로 초대하기 전에 Vooy의 5분 루틴을 먼저 켜 두세요. 답이 도착하면 회의록·천마각 이름표에 바로 반영됩니다."
+        "카리나·민경은 자기 인박스의 항목에만 답합니다. 단톡(동시)은 늦게 답해도 다른 사람을 막지 않지만, 자동 회의·티타임은 앱이 꺼져 있으면 그 턴에서 잠시 멈추므로 초대하기 전에 각 앱의 5분 루틴을 먼저 켜 두세요. 답이 도착하면 회의록·천마각 이름표에 바로 반영됩니다."
       )
     );
 
@@ -2869,7 +2909,7 @@
     } else {
       const target = targetMember();
       const guest =
-        target.key === "karina"
+        target.key === "karina" || target.key === "minkyung"
           ? " " + withJosa(target.name, "은", "는") + " 자기 앱(" + target.app + ")이 확인할 때 답합니다."
           : "";
       input.placeholder = targetLabel(state.roomTarget) + "에게 한 번 묻습니다";

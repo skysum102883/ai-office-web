@@ -66,7 +66,7 @@ def attachment() -> dict:
 
 def mock_feed() -> list[dict]:
     user = "연말 이벤트 이름 후보 정리해 줘"
-    members = ["wonyoung", "seoyeon", "karina"]
+    members = ["wonyoung", "seoyeon", "karina", "minkyung"]
     base = dict(
         created_at=now_iso(10),
         acked=True,
@@ -116,7 +116,19 @@ def mock_feed() -> list[dict]:
         **base,
     }
     third["acked"] = False
-    return [head, second, third]
+    fourth = {
+        "id": "mock-bc-attach-4",
+        "message": f"[단톡 · 동시 발송] 교주님의 말씀\n\n> {user}",
+        "source": "minkyung",
+        "speaker": "민경",
+        "status": "pending",
+        "reply": None,
+        "replied_at": None,
+        "seq": 4,
+        **base,
+    }
+    fourth["acked"] = False
+    return [head, second, third, fourth]
 
 
 def _json(value) -> str:
