@@ -131,7 +131,7 @@ def run(page, name, viewport, base, live):
     page.click('#contest-mode .seg[data-mode="self"]')
     page.wait_for_timeout(320)
     self_cards = page.eval_on_selector_all(".ccard", "els => els.length")
-    check(0 < self_cards < done_cards, f"4인 단독 가능 필터 {self_cards}건")
+    check(0 < self_cards < done_cards, f"3인 단독 가능 필터 {self_cards}건")
     page.click('#contest-mode .seg[data-mode="all"]')
     page.click('#contest-status .seg[data-status="all"]')
     page.wait_for_timeout(300)

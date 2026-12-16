@@ -28,7 +28,7 @@ PREVIEW = (ROOT / "preview.html").as_uri() + "?idle=1"  # 진행 중 회의를 �
 LIVE = "https://skysum102883.github.io/ai-office-web/"
 RELAY_GLOB = "**/ai-office-relay-dena.onrender.com/**"
 HIDE_BADGE = ".preview-badge{display:none !important}"
-FORBIDDEN = ("설윤", "sullyoon", "cue!")
+FORBIDDEN = ("설윤", "sullyoon", "cue!", "스승님", "4인 단독 가능")
 
 VIEWPORTS = [
     ("desktop", {"width": 1280, "height": 800}, 2),
@@ -59,7 +59,7 @@ def mock_feed() -> list[dict]:
                   reply: str | None, participants: list[str]) -> dict:
         return {
             "id": f"{group}-{seq}",
-            "message": f"[단톡 · 동시 발송] 스승님의 말씀\n\n> {user}",
+            "message": f"[단톡 · 동시 발송] 교주님의 말씀\n\n> {user}",
             "source": source,
             "speaker": speaker,
             "status": status,
@@ -317,6 +317,35 @@ def run(page, name: str, viewport: dict, base: str, live: bool, shot_path: str |
     check("3인 평균 응답" in sum_text, "요약에 '3인 평균 응답'")
     check("비서 3인" in page.inner_text("#tab-usage .section-title"), "사용량 제목 비서 3인")
     assert_no_retired(page, "사용량")
+
+    # ---- 공모전 탭: 3인 체제·교주님 호칭 문구
+    open_tab("contests")
+    page.wait_for_timeout(900)
+    mode_buttons = page.eval_on_selector_all(
+        "#contest-mode .seg", "els => els.map(e => e.innerText.trim())"
+    )
+    print("   contest modes:", mode_buttons)
+    check(
+        mode_buttons == ["참여 전체", "3인 단독 가능", "교주님 필요"],
+        f"공모전 필터 문구 {mode_buttons}",
+    )
+    contest_text = page.inner_text("#tab-contests")
+    check(
+        "스승님" not in contest_text and "4인 단독 가능" not in contest_text,
+        "공모전 탭에 옛 호칭·4인 문구 없음",
+    )
+    badges = page.eval_on_selector_all(
+        ".ccard .badge--self, .ccard .badge--master",
+        "els => els.slice(0, 12).map(e => e.innerText.trim())",
+    )
+    print("   contest badges:", badges[:4])
+    check(
+        bool(badges) and all(b in ("3인 단독 가능", "교주님 필요") for b in badges),
+        f"공모전 카드 배지 새 문구 {badges[:3]}",
+    )
+    assert_no_retired(page, "공모전")
+    open_tab("office")
+    page.wait_for_timeout(400)
 
     # ---- 비서 초대(연동 안내)
     page.click("#guide-open")

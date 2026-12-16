@@ -46,7 +46,7 @@ KST = timezone(timedelta(hours=9))
 #   category : 네이밍 / 슬로건 / 기획 / 아이디어 / 의견
 #   deadline : 접수 마감(문서에 적힌 날짜)
 #   method   : 접수 경로
-#   mode     : 'self' = 4인이 단독으로 끝낼 수 있음 · 'master' = 스승님 손이 필요
+#   mode     : 'self' = 3인이 단독으로 끝낼 수 있음 · 'master' = 교주님 손이 필요
 #   winners  : 공개된 수상·추첨 인원(근거가 있는 것만)
 #   url      : 공식 접수·공고 주소(문서에 남은 것만)
 META = {
@@ -96,7 +96,7 @@ META = {
         "deadline": "2026-12-04",
         "method": "홈페이지 작품 제출 (PPTX·PDF 10매)",
         "mode": "master",
-        "mode_reason": "파일 작성·업로드와 응모 확인을 스승님 계정으로 진행",
+        "mode_reason": "파일 작성·업로드와 응모 확인을 교주님 계정으로 진행",
         "winners": None,
     },
     "신월곡1구역": {
@@ -263,13 +263,13 @@ META = {
         "deadline": "2026-12-29",
         "method": "네이버폼 (네이버 로그인 영수증 보안확인)",
         "mode": "master",
-        "mode_reason": "네이버 로그인 영수증 보안확인을 스승님이 해 주셔야 접수됩니다",
+        "mode_reason": "네이버 로그인 영수증 보안확인을 교주님이 해 주셔야 접수됩니다",
         "winners": 104,
         "url": "https://form.naver.com/response/EvI2yz9ZKV7",
     },
 }
 
-# 접수 경로만으로 4인 단독 / 스승님 필요를 가릴 때 쓰는 규칙 (META.mode가 없을 때만)
+# 접수 경로만으로 3인 단독 / 교주님 필요를 가릴 때 쓰는 규칙 (META.mode가 없을 때만)
 MASTER_HINTS = ("네이버", "이메일", "메일", "본인인증", "공동인증", "서명", "hwpx", "로그인 영수증")
 SELF_HINTS = ("구글폼", "forms.gle", "홈페이지", "게시판", "공개 폼")
 
@@ -456,7 +456,7 @@ def mode_of(method: str, meta: dict) -> tuple[str, str]:
         return meta["mode"], meta.get("mode_reason", "")
     text = method or ""
     if any(hint in text for hint in MASTER_HINTS):
-        return "master", "로그인·메일 발송 등 스승님 확인이 필요한 접수"
+        return "master", "로그인·메일 발송 등 교주님 확인이 필요한 접수"
     if any(hint in text for hint in SELF_HINTS):
         return "self", "공개 폼에서 바로 제출"
     return "master", "접수 경로 확인 필요"
@@ -673,7 +673,7 @@ def build() -> dict:
                 "status": status,
                 "status_label": status_label,
                 "mode": mode,
-                "mode_label": "4인 단독 가능" if mode == "self" else "스승님 필요",
+                "mode_label": "3인 단독 가능" if mode == "self" else "교주님 필요",
                 "mode_reason": reason,
                 "method": method,
                 "submitted_at": row["submitted_at"],
@@ -733,7 +733,7 @@ def build() -> dict:
                 "status": "pending",
                 "status_label": "미응모·접수중",
                 "mode": mode,
-                "mode_label": "4인 단독 가능" if mode == "self" else "스승님 필요",
+                "mode_label": "3인 단독 가능" if mode == "self" else "교주님 필요",
                 "mode_reason": reason,
                 "method": method,
                 "submitted_at": None,
@@ -775,7 +775,7 @@ def build() -> dict:
                 "status": "pending",
                 "status_label": "미응모·접수중",
                 "mode": row.get("mode") if row.get("mode") in ("self", "master") else "master",
-                "mode_label": "4인 단독 가능" if row.get("mode") == "self" else "스승님 필요",
+                "mode_label": "3인 단독 가능" if row.get("mode") == "self" else "교주님 필요",
                 "mode_reason": row.get("mode_reason") or "",
                 "method": row.get("method") or "",
                 "submitted_at": None,

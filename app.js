@@ -883,7 +883,7 @@
     return fragment;
   }
 
-  // ---- 단톡(동시 발송): 스승님 원문 하나에 세 사람의 답이 한 묶음으로 붙습니다 ----
+  // ---- 단톡(동시 발송): 교주님 원문 하나에 세 사람의 답이 한 묶음으로 붙습니다 ----
   // 답이 늦은 사람도 자리를 지키고 '대기 중' 칩으로만 표시됩니다(순서가 튀지 않음).
   function broadcastText(item) {
     if (item && item.user_message) return item.user_message;
@@ -2110,7 +2110,7 @@
     let data = validContests(window.CONTESTS_DATA);
     if (!data) {
       try {
-        const response = await fetch("./assets/contests-data.json?v=18", { cache: "no-cache" });
+        const response = await fetch("./assets/contests-data.json?v=19", { cache: "no-cache" });
         if (response.ok) data = validContests(await response.json());
       } catch (error) {
         data = null;
