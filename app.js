@@ -19,9 +19,11 @@
     email: "aio_web_email",
     orders: "aio_web_orders",
     turns: "aio_web_turns",
-    mode: "aio_web_mode",
+    // 단톡(동시)이 기본이 된 뒤로 저장 키를 새로 씁니다. 예전 키에 남은
+    // '1회 질문'이나 두 사람 명단이 첫 화면을 덮지 않도록 한 번만 갈아탑니다.
+    mode: "aio_web_mode_v2",
     roomTarget: "aio_web_room_target",
-    members: "aio_web_members",
+    members: "aio_web_members_v2",
   };
 
   // 로그인 세션(K.token·K.email)은 창을 닫아도 남도록 localStorage에 둡니다.

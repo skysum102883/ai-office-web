@@ -228,6 +228,31 @@ def run(page, name, viewport, base, live):
     page.wait_for_timeout(200)
     page.screenshot(path=f"{OUT}/cheonmagak_v7_{name}_composer.png")
 
+    # ---- 3b) 예전 저장값(1회 질문·두 사람 명단)이 새 기본값을 덮지 않는지
+    page.evaluate(
+        """() => {
+            sessionStorage.setItem('aio_web_mode', 'single');
+            sessionStorage.setItem('aio_web_members', JSON.stringify(['wonyoung', 'seoyeon']));
+        }"""
+    )
+    page.reload(wait_until="networkidle")
+    page.add_style_tag(content=HIDE_BADGE)
+    page.wait_for_timeout(600)
+    if name.startswith("mobile"):
+        page.click("#sidebar-toggle")
+        page.wait_for_timeout(400)
+    page.click('.tab[data-tab="room"]')
+    page.wait_for_timeout(700)
+    check(
+        page.eval_on_selector("#mode-pick .seg.is-active", "el => el.innerText.trim()")
+        == "단톡(동시)",
+        "예전 저장값이 있어도 첫 화면은 단톡(동시)",
+    )
+    check(
+        page.eval_on_selector_all("#member-pick .member.is-active", "els => els.length") == 4,
+        "예전 명단이 있어도 기본 초대는 네 사람",
+    )
+
     # ---- 4) 가로 넘침 · 콘솔
     overflow = page.evaluate("() => document.body.scrollWidth - document.body.clientWidth")
     check(overflow <= 0, f"가로 넘침 없음 ({overflow}px)")
