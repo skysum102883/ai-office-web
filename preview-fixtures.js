@@ -8,6 +8,22 @@
     return new Date(now - minutesAgo * 60000).toISOString();
   }
 
+  var PREVIEW_FILE = {
+    id: "5f1c9a2b7d3e4c8a9b1d2e3f4a5b6c7d",
+    filename: "연말-이벤트-후보.csv",
+    content_type: "text/csv",
+    size_bytes: 214,
+    created_at: iso(29),
+    url: "/api/artifacts/5f1c9a2b7d3e4c8a9b1d2e3f4a5b6c7d",
+    download_url:
+      "/api/artifacts/5f1c9a2b7d3e4c8a9b1d2e3f4a5b6c7d/download"
+  };
+  var PREVIEW_FILE_TEXT =
+    "번호,후보,마감,상태\n" +
+    "1,마지막 주의 핀볼,2026-12-20,검증\n" +
+    "2,겨울 리스트,2026-12-24,검증\n" +
+    "3,12월의 한 판,2026-12-31,장기\n";
+
   var FEED = [
     {
       id: "o1",
@@ -48,7 +64,7 @@
       source: "pickle",
       status: "done",
       reply:
-        "3번으로 가겠습니다. 공지 첫 줄에 '12월의 한 판'을 그대로 쓰고, 정산 안내는 둘째 줄부터 두 줄로 줄이면 됩니다.",
+        "3번으로 가겠습니다. 공지 첫 줄에 '12월의 한 판'을 그대로 쓰고, 정산 안내는 둘째 줄부터 두 줄로 줄이면 됩니다. 후보 표는 파일로 붙였습니다.",
       created_at: iso(54),
       replied_at: iso(53),
       acked: true,
@@ -56,7 +72,8 @@
       topic: "연말 이벤트 이름 후보",
       turn_index: 2,
       max_turns: 2,
-      turns_left: 0
+      turns_left: 0,
+      attachments: [PREVIEW_FILE]
     },
     {
       id: "m1t1",
@@ -452,6 +469,16 @@
     });
   }
 
+  function respondFile(text, type) {
+    return Promise.resolve({
+      ok: true,
+      status: 200,
+      blob: function () {
+        return Promise.resolve(new Blob([text], { type: type || "text/csv" }));
+      }
+    });
+  }
+
   // 진짜 fetch는 JSON 번들 경로 점검(?realfetch=1)에만 씁니다.
   var realFetch = window.fetch ? window.fetch.bind(window) : null;
 
@@ -465,6 +492,13 @@
     }
     if (target.indexOf("/api/agent-chat/feed") >= 0) {
       return respond({ items: FEED, count: FEED.length });
+    }
+    // 첨부 파일: 미리보기(메타+본문)와 다운로드(blob)를 가짜로 돌려줍니다.
+    if (target.indexOf("/api/artifacts/") >= 0) {
+      if (target.indexOf("/download") >= 0) {
+        return respondFile(PREVIEW_FILE_TEXT, PREVIEW_FILE.content_type);
+      }
+      return respond({ artifact: PREVIEW_FILE, content: PREVIEW_FILE_TEXT });
     }
     if (target.indexOf("contests-data.json") >= 0) {
       // ?realfetch=1 이면 가짜 응답을 건너뛰고 진짜 JSON을 받아 봅니다(배포 경로 점검용).

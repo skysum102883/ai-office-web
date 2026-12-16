@@ -331,12 +331,203 @@
     }, 3800);
   }
 
+  // ------------------------------------------------------- 첨부 파일(아티팩트)
+  // 서버가 파일(CSV·JSON·MD·TXT, 1MB 이하)을 보관하고, 메시지에는
+  // attachments: [{id, filename, size_bytes, content_type, url, download_url}]가 실립니다.
+  // 칩을 누르면 미리보기, '저장'을 누르면 원본 다운로드입니다.
+  function formatBytes(bytes) {
+    const size = Number(bytes) || 0;
+    if (size < 1024) return size + "B";
+    if (size < 1024 * 1024) {
+      const kb = size / 1024;
+      return (kb >= 100 ? kb.toFixed(0) : kb.toFixed(1)) + "KB";
+    }
+    return (size / (1024 * 1024)).toFixed(1) + "MB";
+  }
+
+  function attachKind(attachment) {
+    const filename = String((attachment && attachment.filename) || "");
+    const dot = filename.lastIndexOf(".");
+    if (dot > 0 && dot < filename.length - 1) return filename.slice(dot + 1).toUpperCase();
+    const type = String((attachment && attachment.content_type) || "");
+    if (type.indexOf("csv") >= 0) return "CSV";
+    if (type.indexOf("json") >= 0) return "JSON";
+    if (type.indexOf("markdown") >= 0) return "MD";
+    return "TXT";
+  }
+
+  function artifactPath(attachment) {
+    const id = String((attachment && attachment.id) || "");
+    return "/api/artifacts/" + encodeURIComponent(id);
+  }
+
+  function attachmentList(list) {
+    const box = el("div", "attach");
+    (list || []).forEach(function (attachment) {
+      if (!attachment || !attachment.id) return;
+      const chip = el("button", "attach__chip");
+      chip.type = "button";
+      chip.dataset.attachId = attachment.id;
+      chip.dataset.attachName = String(attachment.filename || "");
+      chip.title = "눌러서 미리보기";
+      chip.appendChild(el("span", "attach__icon", "📎"));
+      const text = el("span", "attach__text");
+      text.appendChild(el("b", "attach__name", String(attachment.filename || "파일")));
+      text.appendChild(
+        el(
+          "i",
+          "attach__meta",
+          attachKind(attachment) + " · " + formatBytes(attachment.size_bytes)
+        )
+      );
+      chip.appendChild(text);
+      const save = el("span", "attach__save", "저장");
+      save.dataset.attachSave = attachment.id;
+      save.dataset.attachName = String(attachment.filename || "");
+      save.setAttribute("role", "button");
+      save.title = "원본 파일 내려받기";
+      chip.appendChild(save);
+      box.appendChild(chip);
+    });
+    return box;
+  }
+
+  function ensureFileSheet() {
+    let sheet = $("file-sheet");
+    if (sheet) return sheet;
+    sheet = el("div", "sheet file-sheet");
+    sheet.id = "file-sheet";
+    sheet.hidden = true;
+    const backdrop = el("button", "sheet__backdrop");
+    backdrop.type = "button";
+    backdrop.dataset.fileClose = "1";
+    backdrop.setAttribute("aria-label", "닫기");
+    sheet.appendChild(backdrop);
+    const panel = el("div", "sheet__panel");
+    panel.setAttribute("role", "dialog");
+    panel.setAttribute("aria-modal", "true");
+    panel.setAttribute("aria-labelledby", "file-title");
+    const head = el("div", "sheet__head");
+    const title = el("h3", null, "첨부 파일");
+    title.id = "file-title";
+    head.appendChild(title);
+    const close = el("button", "ghost tiny", "닫기");
+    close.type = "button";
+    close.dataset.fileClose = "1";
+    head.appendChild(close);
+    panel.appendChild(head);
+    const body = el("div", "sheet__body file-sheet__body");
+    body.id = "file-body";
+    panel.appendChild(body);
+    sheet.appendChild(panel);
+    document.body.appendChild(sheet);
+    return sheet;
+  }
+
+  function closeFileSheet() {
+    const sheet = $("file-sheet");
+    if (sheet) sheet.hidden = true;
+  }
+
+  async function openAttachment(attachmentId) {
+    if (!attachmentId) return;
+    const sheet = ensureFileSheet();
+    const body = $("file-body");
+    body.textContent = "";
+    body.appendChild(el("p", "sheet__empty", "파일을 불러오는 중…"));
+    sheet.hidden = false;
+    let data;
+    try {
+      data = await api("/api/artifacts/" + encodeURIComponent(attachmentId));
+    } catch (error) {
+      body.textContent = "";
+      body.appendChild(
+        el("p", "sheet__empty", "파일을 열지 못했습니다. " + (error.message || ""))
+      );
+      return;
+    }
+    const meta = (data && data.artifact) || {};
+    const content = String((data && data.content) || "");
+    const title = $("file-title");
+    if (title) title.textContent = String(meta.filename || "첨부 파일");
+    body.textContent = "";
+    body.appendChild(
+      el(
+        "p",
+        "sheet__note file__meta",
+        attachKind(meta) + " · " + formatBytes(meta.size_bytes) + " · " + formatTime(meta.created_at)
+      )
+    );
+    const limit = 20000;
+    const preview = content.length > limit ? content.slice(0, limit) + "\n…(이하 생략)" : content;
+    const pre = el("pre", "file__preview", preview || "(빈 파일)");
+    body.appendChild(pre);
+    const actions = el("div", "sheet__actions");
+    const save = el("button", "primary", "파일 내려받기");
+    save.type = "button";
+    save.dataset.fileDownload = attachmentId;
+    save.dataset.fileDownloadName = String(meta.filename || "");
+    actions.appendChild(save);
+    body.appendChild(actions);
+    if (content.length > limit) {
+      body.appendChild(
+        el("p", "sheet__note", "미리보기는 앞 20,000자만 보여 줍니다. 전체 내용은 파일로 내려받으세요.")
+      );
+    }
+    pre.scrollTop = 0;
+  }
+
+  async function downloadAttachment(attachmentId, filename) {
+    if (!attachmentId) return;
+    let response;
+    try {
+      response = await fetch(RELAY + "/api/artifacts/" + encodeURIComponent(attachmentId) + "/download", {
+        method: "GET",
+        headers: authHeaders()
+      });
+    } catch (error) {
+      toast("릴레이 서버에 연결하지 못했습니다.", true);
+      return;
+    }
+    if (response.status === 401) {
+      signOut("세션이 만료됐습니다. 다시 로그인해 주세요.");
+      return;
+    }
+    if (!response.ok) {
+      toast("파일을 내려받지 못했습니다.", true);
+      return;
+    }
+    let blob;
+    try {
+      blob = await response.blob();
+    } catch (error) {
+      toast("파일을 내려받지 못했습니다.", true);
+      return;
+    }
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = String(filename || "attachment");
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(function () {
+      URL.revokeObjectURL(url);
+    }, 4000);
+    toast("파일을 저장했습니다: " + String(filename || "attachment"));
+  }
+
+  function authHeaders(forBody) {
+    const headers = {};
+    if (forBody) headers["Content-Type"] = "application/json";
+    if (state.token) headers["Authorization"] = "Bearer " + state.token;
+    return headers;
+  }
+
   // ------------------------------------------------------------------- api
   async function api(path, options) {
     const opts = options || {};
-    const headers = {};
-    if (opts.body !== undefined) headers["Content-Type"] = "application/json";
-    if (state.token) headers["Authorization"] = "Bearer " + state.token;
+    const headers = authHeaders(opts.body !== undefined);
     let response;
     try {
       response = await fetch(RELAY + path, {
@@ -761,6 +952,9 @@
     meta.appendChild(el("span", null, formatTime(item.created_at)));
     bubble.appendChild(meta);
     col.appendChild(bubble);
+    if (item && item.attachments && item.attachments.length) {
+      col.appendChild(attachmentList(item.attachments));
+    }
     if (caption) col.appendChild(el("div", "msg__name", caption));
     node.appendChild(col);
     return node;
@@ -800,6 +994,9 @@
     meta.appendChild(el("span", null, formatTime(item.replied_at || item.created_at)));
     bubble.appendChild(meta);
     col.appendChild(bubble);
+    if (item.attachments && item.attachments.length) {
+      col.appendChild(attachmentList(item.attachments));
+    }
     node.appendChild(col);
     return node;
   }
@@ -2787,6 +2984,33 @@
 
     $("order-form").addEventListener("submit", submitOrder);
     $("room-form").addEventListener("submit", submitRoom);
+
+    // 첨부 칩: 누르면 미리보기, 안쪽 '저장'은 원본 내려받기.
+    $("chat").addEventListener("click", function (event) {
+      const save = event.target.closest("[data-attach-save]");
+      if (save) {
+        event.preventDefault();
+        event.stopPropagation();
+        downloadAttachment(save.dataset.attachSave, save.dataset.attachName || "");
+        return;
+      }
+      const chip = event.target.closest("[data-attach-id]");
+      if (chip) {
+        event.preventDefault();
+        openAttachment(chip.dataset.attachId);
+      }
+    });
+    document.addEventListener("click", function (event) {
+      if (event.target.closest("[data-file-close]")) {
+        closeFileSheet();
+        return;
+      }
+      const save = event.target.closest("[data-file-download]");
+      if (save) downloadAttachment(save.dataset.fileDownload, save.dataset.fileDownloadName || "");
+    });
+    document.addEventListener("keydown", function (event) {
+      if (event.key === "Escape") closeFileSheet();
+    });
 
     [
       ["order-input", "order-form"],

@@ -2785,6 +2785,124 @@ button {
   line-height: 1.5;
 }
 
+/* ---------- 첨부 파일 칩 (파일명 · 종류/크기 · 저장) ---------- */
+.attach {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin-top: 4px;
+  max-width: 100%;
+}
+
+.msg--me .attach {
+  align-items: flex-end;
+}
+
+.attach__chip {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 6px 8px;
+  border: 1px solid var(--hair);
+  border-radius: 11px;
+  background: #fff;
+  text-align: left;
+  box-shadow: 0 1px 1px rgba(20, 20, 30, 0.03);
+}
+
+.attach__chip:hover {
+  border-color: #cfd6e6;
+  background: #fbfcff;
+}
+
+.attach__chip:active {
+  transform: translateY(1px);
+}
+
+.attach__icon {
+  flex: none;
+  font-size: 13px;
+  line-height: 1;
+}
+
+.attach__text {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.attach__name {
+  display: block;
+  max-width: min(190px, 50vw);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1c1c1e;
+}
+
+.attach__meta {
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+.attach__save {
+  flex: none;
+  margin-left: 3px;
+  padding: 2px 7px;
+  border: 1px solid #d9e3f5;
+  border-radius: 999px;
+  background: #f2f7ff;
+  color: #1f6fd0;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.attach__save:hover {
+  background: #e6f0ff;
+}
+
+/* ---------- 파일 미리보기 시트 ---------- */
+.file-sheet__body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.file__name {
+  margin: 0;
+  font-size: 13px;
+  word-break: break-all;
+}
+
+.file__meta {
+  margin: 0;
+}
+
+.file__preview {
+  margin: 4px 0 0;
+  max-height: 46vh;
+  overflow: auto;
+  padding: 10px 12px;
+  border: 1px solid var(--hair);
+  border-radius: 12px;
+  background: #fbfbfd;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
 /* ---------- 비서 초대 · 연동 안내 ---------- */
 .guide__lead {
   margin: 0 0 11px;
