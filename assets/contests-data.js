@@ -2,16 +2,16 @@
    tools/build_contests.py 가 둘을 함께 만듭니다. 직접 고치지 마세요. */
 window.CONTESTS_DATA = {
  "schema": 1,
- "built_at": "2026-12-16T21:26:38+09:00",
+ "built_at": "2026-12-17T18:11:02+09:00",
  "source_note": "출처: ssalmeok/data.json · contest-board/contest_data.json · contests/prep_*.md · contests/open-2026-12-16.json(원문 확인분)",
  "notice": "실수령은 현금 상금에 기타소득 22%(5만 원 이하 비과세)를 적용한 추정치입니다. 상품권·기프티콘은 액면가, 확인되지 않은 값은 '미확인'으로 표시합니다.",
  "counts": {
   "total": 140,
-  "submitted": 25,
-  "pending": 115,
-  "self": 23,
-  "master": 117,
-  "lost": 4
+  "submitted": 27,
+  "pending": 113,
+  "self": 25,
+  "master": 115,
+  "lost": 6
  },
  "items": [
   {
@@ -147,15 +147,15 @@ window.CONTESTS_DATA = {
    "title": "우체국물류지원단 공식 캐릭터 네이밍",
    "org": "우체국물류지원단",
    "category": "네이밍",
-   "status": "delayed",
-   "status_label": "발표 지연",
+   "status": "lost",
+   "status_label": "미선정",
    "mode": "master",
    "mode_label": "교주님 필요",
    "mode_reason": "응모자 정보 입력이 필요",
    "method": "홈페이지 폼 (1인 1건)",
    "submitted_at": "2026-11-15",
    "deadline": "2026-11-16",
-   "announce": "2026-11 말 예정(지연)",
+   "announce": "발표완료",
    "prize_text": "수상 시 상금",
    "prize_max": 0,
    "prize_kind": "unknown",
@@ -169,7 +169,7 @@ window.CONTESTS_DATA = {
    ],
    "count": 1,
    "url": "",
-   "note": "2026-12-14 14:05 재확인: 기관 홈페이지 공지사항(최신 글 299번, 2026-11-16)에 여전히 결과 공지·메일 없음 — 게시 지연. 12-17 재확인 예정.",
+   "note": "2026-12-17 민경(@gyoju7) 사전 점검: 소통24 결과 페이지(modu.go.kr/front/epilogue/epilogueRsltViewPage.do)에서 수상작 '포담이'(시상금 20만 원) 발표 확인 — '배불곰' 미선정.",
    "sources": [
     "ssalmeok/data.json"
    ]
@@ -371,8 +371,8 @@ window.CONTESTS_DATA = {
    "title": "신월곡1구역 상업시설&공동주택 네이밍",
    "org": "신월곡1구역",
    "category": "네이밍",
-   "status": "submitted",
-   "status_label": "발표 대기",
+   "status": "lost",
+   "status_label": "미선정",
    "mode": "master",
    "mode_label": "교주님 필요",
    "mode_reason": "응모자 정보 입력이 필요",
@@ -393,7 +393,7 @@ window.CONTESTS_DATA = {
    ],
    "count": 1,
    "url": "",
-   "note": "2026-12-14 14:05 재확인: 공식 홈페이지(신월곡1.com)는 여전히 '응모 기한이 마감되었습니다'만 표시하고 결과 공지·메일 없음. 12-17 재확인 예정.",
+   "note": "2026-12-17 15:30 민경 확인(winner_test.html): 골드바 2돈(5명)·롯데백화점 상품권(20명) 미해당. 스타벅스 커피쿠폰(500명)은 '배*건(4181) 님 외 499명'으로 명단 비공개이며 12월 30일 이후 문자메시지 발송 예정.",
    "sources": [
     "ssalmeok/data.json"
    ]
@@ -589,39 +589,6 @@ window.CONTESTS_DATA = {
    "note": "2026-12-09 22:02 네이버 SMTP 접수(250), 보낸메일함 확인. To kkr93@korea.kr, Message-ID <179681714270.803.12834760305525532882@pickle.com>. 제안서+현황사진(거리뷰 캡처 2장)+위치도·항공사진+동의서 4쪽 PDF. 1인 1건 제한.",
    "sources": [
     "ssalmeok/data.json"
-   ]
-  },
-  {
-   "id": "ct-3956f574",
-   "title": "제1회 AI 영상 공모전 「AI가 상상하는 중국」",
-   "org": "서울공자아카데미",
-   "category": "영상",
-   "status": "pending",
-   "status_label": "미응모·접수중",
-   "mode": "master",
-   "mode_label": "교주님 필요",
-   "mode_reason": "이메일·우편·로그인 접수 등 교주님 손이 필요한 경로",
-   "method": "이메일 접수",
-   "submitted_at": null,
-   "deadline": "2026-12-16",
-   "announce": "",
-   "prize_text": "총상금 110만원 / 1위 50만원 / 상장 및 서울랜드 자유이용권",
-   "prize_max": 500000,
-   "prize_kind": "cash",
-   "prize_receipt": "1인 최대 50만 원 · 실수령 약 39만 원",
-   "winners": null,
-   "winners_evidence": "",
-   "odds": "unknown",
-   "entry": "",
-   "entries": [],
-   "count": 1,
-   "url": "https://www.contestkorea.com/sub/view.php?int_gbn=1&Txt_bcode=031210001&str_no=202611240003",
-   "source_url": "https://www.contestkorea.com/sub/view.php?int_gbn=1&Txt_bcode=031210001&str_no=202611240003",
-   "eligibility": "누구나 , 유치원 , 초등학생 , 중학생 , 고등학생 , 대학생 , 대학원생 , 일반인 , 외국인",
-   "verified_at": "2026-12-16",
-   "note": "누구나 , 유치원 , 초등학생 , 중학생 , 고등학생 , 대학생 , 대학원생 , 일반인 , 외국인 · 서울공자아카데미 AI 영상 공모. 총상금 110만 원, 1위 50만 원 + 상장·서울랜드 이용권. 중국 홍보 성격의 공모.",
-   "sources": [
-    "contests/open-2026-12-16.json"
    ]
   },
   {
@@ -1248,6 +1215,36 @@ window.CONTESTS_DATA = {
    ]
   },
   {
+   "id": "ct-2dbf1f67",
+   "title": "광주 양동시장 브랜드슬로건 공모전 (교주님 직접 제출 대기)",
+   "org": "",
+   "category": "기타",
+   "status": "pending",
+   "status_label": "미응모·접수중",
+   "mode": "master",
+   "mode_label": "교주님 필요",
+   "mode_reason": "접수 경로 확인 필요",
+   "method": "",
+   "submitted_at": null,
+   "deadline": "2026-12-21",
+   "announce": "",
+   "prize_text": "",
+   "prize_max": 0,
+   "prize_kind": "unknown",
+   "prize_receipt": "상금 규모 미공개",
+   "winners": null,
+   "winners_evidence": "",
+   "odds": "unknown",
+   "entry": "",
+   "entries": [],
+   "count": 1,
+   "url": "",
+   "note": "",
+   "sources": [
+    "contests/prep_2026-12-17.md"
+   ]
+  },
+  {
    "id": "ct-5d28ec7c",
    "title": "광주 양동시장 브랜드슬로건 공모전 (최우선 · 오늘 접수 시작)",
    "org": "",
@@ -1311,36 +1308,33 @@ window.CONTESTS_DATA = {
    ]
   },
   {
-   "id": "ct-59cfea43",
-   "title": "생명과 돌봄 이야기 공모전",
-   "org": "교육부, 충청북도, 충북지역대학혁신지원센터",
+   "id": "ct-7e33f3e5",
+   "title": "우리 삶 속의 「생명과 돌봄」 이야기 공모전 (신규 · 참가상 기프티콘)",
+   "org": "가톨릭꽃동네대학교 앵커사업단",
    "category": "문학",
    "status": "pending",
    "status_label": "미응모·접수중",
    "mode": "master",
    "mode_label": "교주님 필요",
-   "mode_reason": "이메일·우편·로그인 접수 등 교주님 손이 필요한 경로",
-   "method": "이메일 접수",
+   "mode_reason": "메일 발송 승인 카드가 필요 · 초안·서명 완료",
+   "method": "이메일 접수 (신청서 HWP + 작품 → 303n94@kkot.ac.kr)",
    "submitted_at": null,
    "deadline": "2026-12-22",
    "announce": "",
-   "prize_text": "상품(스마트워치, 에어팟 등)",
-   "prize_max": 0,
-   "prize_kind": "unknown",
-   "prize_receipt": "상품(스마트워치, 에어팟 등)",
-   "winners": null,
-   "winners_evidence": "",
-   "odds": "unknown",
+   "prize_text": "총 350만 원 상당 — 대상(스마트워치), 우수상 5명(무선이어폰), 참가상(5천 원 이하 기프티콘)",
+   "prize_max": 5000,
+   "prize_kind": "gift",
+   "prize_receipt": "1인 최대 5,000원 · 상품권(비과세)",
+   "winners": 5,
+   "winners_evidence": "수상·추첨 5명",
+   "odds": "low",
    "entry": "",
    "entries": [],
    "count": 1,
-   "url": "https://www.contestkorea.com/sub/view.php?int_gbn=1&Txt_bcode=030110001&str_no=202611270013",
-   "source_url": "https://www.contestkorea.com/sub/view.php?int_gbn=1&Txt_bcode=030110001&str_no=202611270013",
-   "eligibility": "누구나 , 유치원 , 초등학생 , 중학생 , 고등학생 , 대학생 , 대학원생 , 일반인 , 외국인",
-   "verified_at": "2026-12-16",
-   "note": "누구나 , 유치원 , 초등학생 , 중학생 , 고등학생 , 대학생 , 대학원생 , 일반인 , 외국인 · 교육부·충청북도 생명과 돌봄 이야기 공모. 스마트워치·에어팟 등 상품.",
+   "url": "https://www.kkot.ac.kr/base/board/read?boardManagementNo=1261&boardNo=26640&searchCategory=&page=1&searchType=&searchWord=&menuLevel=3&menuNo=60",
+   "note": "2026-12-17 초안·서명 완료 — 신청서 HWP work/contests/2026-12-17/생명과돌봄_참가신청서_김건우.hwp, 작품 수필 「다섯 시 반, 나를 챙기는 연습」 PDF·DOCX work/contests/2026-12-17/ 동봉. 메일 발송만 교주님 확인 후",
    "sources": [
-    "contests/open-2026-12-16.json"
+    "contests/prep_2026-12-17.md"
    ]
   },
   {
@@ -1510,31 +1504,33 @@ window.CONTESTS_DATA = {
   {
    "id": "ct-00e061b9",
    "title": "서울시립영등포장애인복지관 제4회 힐링포스팅 「안녕, 나의 2026년」",
-   "org": "",
-   "category": "기타",
-   "status": "pending",
-   "status_label": "미응모·접수중",
-   "mode": "master",
-   "mode_label": "교주님 필요",
-   "mode_reason": "로그인·메일 발송 등 교주님 확인이 필요한 접수",
-   "method": "https://form.naver.com/response/5l6URTTl9Jc (네이버폼)",
-   "submitted_at": null,
+   "org": "서울시립영등포장애인복지관",
+   "category": "문학",
+   "status": "submitted",
+   "status_label": "발표 대기",
+   "mode": "self",
+   "mode_label": "4인 단독 가능",
+   "mode_reason": "비로그인 네이버폼에서 바로 제출",
+   "method": "네이버폼(비로그인) https://form.naver.com/response/5l6URTTl9Jc",
+   "submitted_at": "2026-12-17",
    "deadline": "2026-12-26",
-   "announce": "",
-   "prize_text": "참여형 공모 (추첨 소정 상품)",
+   "announce": "추첨 결과 해당자 개별 안내",
+   "prize_text": "참여형 공모 — 순위 없이 추첨 소정 상품",
    "prize_max": 0,
    "prize_kind": "unknown",
-   "prize_receipt": "참여형 공모 (추첨 소정 상품)",
+   "prize_receipt": "참여형 공모 — 순위 없이 추첨 소정 상품",
    "winners": null,
    "winners_evidence": "",
    "odds": "unknown",
-   "entry": "",
-   "entries": [],
+   "entry": "넘어져도 다시 일어난 발걸음마다, 곁에서 버텨 준 고마운 마음들이 있었습니다. 서툴렀던 어제도 묵묵히 걸어온 나도, 참 애썼다 나의 2026년.",
+   "entries": [
+    "넘어져도 다시 일어난 발걸음마다, 곁에서 버텨 준 고마운 마음들이 있었습니다. 서툴렀던 어제도 묵묵히 걸어온 나도, 참 애썼다 나의 2026년."
+   ],
    "count": 1,
-   "url": "",
-   "note": "",
+   "url": "https://form.naver.com/response/5l6URTTl9Jc",
+   "note": "네이버폼 https://form.naver.com/response/5l6URTTl9Jc 비로그인 접수 완료. 김건우·01099909654·연령대 20대·참여경로 '복지관 홈페이지'. 참여기간 2026.12.14 14:24~제한없음, 참여대상 '지역주민'(주소 문항 없음). 증빙 work/contests/2026-12-17/2026-12-17-healing-submitted-2026-12-17-180423.png",
    "sources": [
-    "contests/prep_2026-12-16.md"
+    "ssalmeok/data.json"
    ]
   },
   {
@@ -2230,15 +2226,15 @@ window.CONTESTS_DATA = {
   {
    "id": "ct-462a5481",
    "title": "남해군 레인보우전망대 새 이름 공모전",
-   "org": "",
-   "category": "기타",
-   "status": "pending",
-   "status_label": "미응모·접수중",
-   "mode": "master",
-   "mode_label": "교주님 필요",
-   "mode_reason": "로그인·메일 발송 등 교주님 확인이 필요한 접수",
-   "method": "https://naver.me/GT4jeZjn (네이버폼)",
-   "submitted_at": null,
+   "org": "남해군",
+   "category": "네이밍",
+   "status": "submitted",
+   "status_label": "발표 대기",
+   "mode": "self",
+   "mode_label": "4인 단독 가능",
+   "mode_reason": "비로그인 네이버폼에서 바로 제출",
+   "method": "네이버폼(비로그인) https://form.naver.com/response/GvI8lpEMbDA",
+   "submitted_at": "2026-12-17",
    "deadline": "2026-12-31",
    "announce": "",
    "prize_text": "남해사랑상품권 '화전' 총 10명·95만 원 (최우수 1명 50만 원, 최종심사대상 9명 각 5만 원)",
@@ -2248,13 +2244,15 @@ window.CONTESTS_DATA = {
    "winners": 10,
    "winners_evidence": "수상·추첨 10명",
    "odds": "mid",
-   "entry": "",
-   "entries": [],
+   "entry": "노량물빛전망대 (7자) — 노량해협의 물빛과 전통 한옥 누각, 남해대교 야간 경관조명이 한데 어우러지는 남해의 대표 전망 공간",
+   "entries": [
+    "노량물빛전망대 (7자) — 노량해협의 물빛과 전통 한옥 누각, 남해대교 야간 경관조명이 한데 어우러지는 남해의 대표 전망 공간"
+   ],
    "count": 1,
-   "url": "",
-   "note": "",
+   "url": "https://form.naver.com/response/GvI8lpEMbDA",
+   "note": "네이버폼 https://form.naver.com/response/GvI8lpEMbDA (naver.me/GT4jeZjn) 비로그인 접수 완료. 제출값 성명 김건우·1998-11-11·010-9990-9654·서울특별시 관악구 행운1마길 30 투나인오피스텔 302호, 명칭설명 입력. 폼 표기 접수기간 2026.12.09~12.31 17:00(계획서 18:00와 1시간 차). 제출 확인 화면 '답변이 제출되었습니다'. 증빙 work/contests/2026-12-17/2026-12-17-namhae-submitted-2026-12-17-180324.png",
    "sources": [
-    "contests/prep_2026-12-16.md"
+    "ssalmeok/data.json"
    ]
   },
   {

@@ -50,6 +50,32 @@ KST = timezone(timedelta(hours=9))
 #   winners  : 공개된 수상·추첨 인원(근거가 있는 것만)
 #   url      : 공식 접수·공고 주소(문서에 남은 것만)
 META = {
+    "레인보우전망대": {
+        "category": "네이밍",
+        "deadline": "2026-12-31",
+        "method": "네이버폼(비로그인) https://form.naver.com/response/GvI8lpEMbDA",
+        "mode": "self",
+        "mode_reason": "비로그인 네이버폼에서 바로 제출",
+        "winners": 10,
+        "url": "https://form.naver.com/response/GvI8lpEMbDA",
+    },
+    "힐링포스팅": {
+        "category": "문학",
+        "deadline": "2026-12-26",
+        "method": "네이버폼(비로그인) https://form.naver.com/response/5l6URTTl9Jc",
+        "mode": "self",
+        "mode_reason": "비로그인 네이버폼에서 바로 제출",
+        "winners": None,
+        "url": "https://form.naver.com/response/5l6URTTl9Jc",
+    },
+    "생명과 돌봄": {
+        "category": "문학",
+        "deadline": "2026-12-22",
+        "method": "이메일 접수 (신청서 HWP + 작품 → 303n94@kkot.ac.kr)",
+        "mode": "master",
+        "mode_reason": "메일 발송 승인 카드가 필요 · 초안·서명 완료",
+        "url": "https://www.kkot.ac.kr/base/board/read?boardManagementNo=1261&boardNo=26640&searchCategory=&page=1&searchType=&searchWord=&menuLevel=3&menuNo=60",
+    },
     "한전KPS": {
         "category": "아이디어",
         "deadline": "2026-12-09",
