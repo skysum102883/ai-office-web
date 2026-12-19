@@ -388,6 +388,8 @@ def run(page, name: str, viewport: dict, base: str, live: bool, shots: dict):
     guide_text = page.inner_text("#guide-body")
     check("source=karina" in guide_text and "source=minkyung" in guide_text, "연동 URL에 source=karina·source=minkyung")
     check("아르카" in guide_text and "대표님" in guide_text, "연동 안내에 아르카·대표님 문구")
+    check("3대 업무 축" in guide_text and "결재 서류" in guide_text, "연동 안내에 아르카 확정 규율(3대 업무 축·결재 서류)")
+    check("유모(서연)는 그 선의 예외" in guide_text and "전화 발신 업무를 제외한" in guide_text, "연동 안내에 유모 예외 경계 문구")
     check("cheonmagak" not in guide_text.lower(), "연동 안내 MCP 예시에 옛 이름 없음")
     assert_clean(page, "연동 안내")
     shot("guide")
