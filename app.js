@@ -1,7 +1,7 @@
 "use strict";
 
 /*
- * AI 비서실 대시보드.
+ * ARCA(아르카) 프라이빗 오피스 대시보드.
  * 이 파일에는 비밀값이 없습니다. 설정은 config.js(릴레이 주소, 구글 클라이언트 ID)뿐이고,
  * 세션 토큰은 localStorage에 두어 창을 닫았다 열어도 30일 동안 유지합니다(로그아웃·만료 401에만 삭제).
  */
@@ -1091,7 +1091,7 @@
     return fragment;
   }
 
-  // ---- 단톡(동시 발송): 교주님 원문 하나에 세 사람의 답이 한 묶음으로 붙습니다 ----
+  // ---- 단톡(동시 발송): 대표님 원문 하나에 네 사람의 답이 한 묶음으로 붙습니다 ----
   // 답이 늦은 사람도 자리를 지키고 '대기 중' 칩으로만 표시됩니다(순서가 튀지 않음).
   function broadcastText(item) {
     if (item && item.user_message) return item.user_message;
@@ -1453,7 +1453,7 @@
   }
 
   // ------------------------------------------------------------ office view
-  // 천마각 화면의 상태 문구는 모두 실제 피드에서 계산합니다(없는 수치는 만들지 않음).
+  // 아르카 오피스 화면의 상태 문구는 모두 실제 피드에서 계산합니다(없는 수치는 만들지 않음).
   function isToday(iso) {
     if (!iso) return false;
     const date = new Date(iso);
@@ -1557,7 +1557,7 @@
 
     const note =
       items.length === 0
-        ? "아직 비서실에 오간 기록이 없습니다. 아래 구역에서 첫 말을 걸어 보세요."
+        ? "아직 아르카에 오간 기록이 없습니다. 아래 구역에서 첫 말을 걸어 보세요."
         : "오늘 답변 " +
           todayCount +
           "건" +
@@ -1616,7 +1616,7 @@
       applyMode();
       switchTab("room");
       if (input) input.focus();
-      toast("천마전 — 원영이 먼저 답하는 자동 회의를 준비했습니다.");
+      toast("보드룸 — 원영이 먼저 답하는 자동 회의를 준비했습니다.");
       return;
     }
     if (zone === "library") {
@@ -1627,7 +1627,7 @@
       applyMode();
       switchTab("room");
       if (input) input.focus();
-      toast("비서 서고 — 공모전·전략 안건을 회의로 정리합니다.");
+      toast("전략 아카이브 — 공모전·전략 안건을 회의로 정리합니다.");
       return;
     }
     if (zone === "tea") {
@@ -1636,44 +1636,44 @@
       applyMode();
       switchTab("room");
       if (input) input.focus();
-      toast("매화 다실 — ☕ 티타임으로 들어갑니다.");
+      toast("라운지 — ☕ 티타임으로 들어갑니다.");
       stageSetMode("tea");
     }
   }
 
-  // ------------------------------------------------------------ 천마각 무대
-  // 3D 배경 위를 네 사람(천마 + 세 제자)이 실제로 걸어 다닙니다.
+  // ------------------------------------------------------------ 아르카 오피스 무대
+  // 3D 배경 위를 다섯 사람(대표님 + 스태프 4인)이 실제로 걸어 다닙니다.
   // 좌표는 모두 무대 크기 대비 %(가로/세로)이고, 걷는 길은 아래 길목 그래프를 따라갑니다.
-  // (건물 사이를 곧장 가로지르면 파빌리온 지붕 위를 걷는 것처럼 보이기 때문입니다.)
+  // (벽과 가구를 곧장 가로지르면 떠 있는 것처럼 보이기 때문입니다.)
   const STAGE_NODES = {
-    hall: [51.5, 34.0],
-    steps: [50.5, 41.0],
-    plazaN: [46.0, 47.0],
-    plazaC: [43.0, 55.0],
-    plazaL: [35.0, 57.0],
-    libDoor: [33.5, 46.0],
-    plazaR: [55.0, 46.5],
-    rightWalk: [65.5, 41.5],
-    intelDoor: [72.0, 40.5],
-    intel: [77.5, 43.5],
-    pondN: [55.0, 63.0],
-    pavDoor: [64.5, 71.5],
-    pav: [69.0, 76.0],
-    pavR: [78.0, 75.0],
+    hall: [50.0, 44.5],
+    steps: [50.0, 55.0],
+    plaza: [49.0, 62.5],
+    leftWalk: [36.0, 66.0],
+    libDoor: [30.0, 63.0],
+    lib: [22.5, 58.0],
+    rightWalk: [63.0, 56.5],
+    intelDoor: [67.5, 52.5],
+    intel: [73.0, 55.5],
+    plazaR: [56.5, 60.5],
+    loungeN: [57.5, 67.0],
+    pavDoor: [58.0, 70.0],
+    pav: [63.0, 78.0],
+    pavR: [70.0, 82.0],
   };
 
   const STAGE_LINKS = [
     ["hall", "steps"],
-    ["steps", "plazaN"],
-    ["plazaN", "plazaC"],
-    ["plazaN", "plazaR"],
+    ["steps", "plaza"],
+    ["plaza", "leftWalk"],
+    ["leftWalk", "libDoor"],
+    ["libDoor", "lib"],
+    ["plaza", "plazaR"],
     ["plazaR", "rightWalk"],
-    ["plazaC", "plazaL"],
-    ["plazaC", "pondN"],
-    ["plazaL", "libDoor"],
     ["rightWalk", "intelDoor"],
     ["intelDoor", "intel"],
-    ["pondN", "pavDoor"],
+    ["plazaR", "loungeN"],
+    ["loungeN", "pavDoor"],
     ["pavDoor", "pav"],
     ["pav", "pavR"],
   ];
@@ -1682,43 +1682,43 @@
     {
       key: "master",
       node: "hall",
-      home: [51.5, 35.5],
-      meeting: [50.0, 28.5],
-      tea: [67.0, 68.0],
-      wander: ["hall", "steps", "plazaN"],
+      home: [50.0, 34.0],
+      meeting: [51.5, 30.5],
+      tea: [59.6, 75.4],
+      wander: ["hall", "steps", "plaza"],
     },
     {
       key: "seoyeon",
       node: "intel",
-      home: [75.5, 46.0],
-      meeting: [56.2, 39.0],
-      tea: [78.6, 69.0],
-      wander: ["intel", "rightWalk", "plazaN"],
+      home: [70.5, 57.5],
+      meeting: [57.0, 47.0],
+      tea: [71.8, 74.6],
+      wander: ["intel", "rightWalk", "plazaR"],
     },
     {
       key: "wonyoung",
       node: "libDoor",
-      home: [33.5, 44.0],
-      meeting: [38.0, 34.5],
-      tea: [73.2, 72.5],
-      wander: ["libDoor", "plazaL", "plazaN"],
+      home: [22.5, 58.0],
+      meeting: [40.5, 38.6],
+      tea: [54.0, 74.4],
+      wander: ["libDoor", "lib", "leftWalk"],
     },
     {
       key: "karina",
       node: "pav",
-      home: [69.0, 74.8],
-      meeting: [44.0, 39.0],
-      tea: [60.8, 72.0],
-      wander: ["pav", "pondN", "pavDoor"],
+      home: [63.0, 79.0],
+      meeting: [45.5, 46.5],
+      tea: [66.0, 82.2],
+      wander: ["pav", "loungeN", "pavR"],
     },
     {
-      // 민경(피클2, 서연의 복제아) — 서연 곁 정보각 오른쪽에 서서 서연과 겹치지 않습니다.
+      // 민경(집사·오퍼레이션 매니저) — 서연 곁 인텔리전스 데스크 안쪽에 서서 서연과 겹치지 않습니다.
       key: "minkyung",
       node: "intel",
-      home: [81.2, 41.0],
-      meeting: [61.6, 34.5],
-      tea: [83.8, 73.0],
-      wander: ["intel", "rightWalk", "plazaR"],
+      home: [77.5, 51.5],
+      meeting: [61.5, 34.0],
+      tea: [77.0, 81.5],
+      wander: ["intel", "rightWalk", "intelDoor"],
     },
   ];
 
@@ -1738,7 +1738,7 @@
       minkyung: " · 회의 중",
     },
     tea: {
-      master: " · 다실",
+      master: " · 라운지",
       seoyeon: " · 티타임",
       wonyoung: " · 티타임",
       karina: " · 티타임",
@@ -1747,11 +1747,11 @@
   };
 
   const STAGE_INFO = {
-    master: "천마 — 천마각의 주인. 회의는 늘 천마전 탁자에서 시작합니다.",
-    seoyeon: "서연 — 정보각 담당. 경품·설문 수집과 보고를 맡은 직전제자.",
-    wonyoung: "원영 — 비서 서고 담당. 공모전과 전략 안건을 세우는 2대 제자.",
-    karina: "카리나 — Vooy에서 온 매화 다실·마당 담당. 밝게 분위기를 살피며 다음 한 걸음을 보태는 멤버.",
-    minkyung: "민경 — 피클2에서 온 분담 집행관. 서연의 복제아로 공모전 접수·경품 응모·서류 정리를 나눠 맡습니다.",
+    master: "대표님 — 아르카의 주인. 회의는 늘 보드룸의 긴 탁자에서 시작됩니다.",
+    seoyeon: "서연 — 유모·총괄 디렉터. 전체 일정·자산·대외 보고의 최종 검수와 단일 보고 창구를 맡은 최측근.",
+    wonyoung: "원영 — 전담비서. 직속 스케줄, 고확률 후보 정밀 검증, 카피 감수, 17시 일본어 3분 학습지를 맡습니다.",
+    karina: "카리나 — 수석 큐레이터. 트렌드·대량 정보 수집, 17시 일본 노래 추천, 창작 기획을 맡습니다.",
+    minkyung: "민경 — 집사·오퍼레이션 매니저. 일상·생활 방어와 웹 조사·요강 검증·데이터 정리를 맡습니다.",
   };
 
   const STAGE_GRAPH = (function () {
@@ -1863,7 +1863,7 @@
       });
     });
 
-    // 무대는 이제 화면 폭에 맞춰지지만, 폭이 모자랄 때를 대비해 가운데(천마전)부터 보여 줍니다.
+    // 무대는 화면 폭에 맞춰지지만, 폭이 모자랄 때를 대비해 가운데(보드룸)부터 보여 줍니다.
     const box = document.querySelector(".office-stage");
     if (box && box.scrollWidth > box.clientWidth + 8) {
       box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
@@ -2000,7 +2000,7 @@
     });
   }
 
-  // 피드 상태에 따라 모드를 정합니다: 자동 회의 진행 중 → 천마전, 티타임 → 다실.
+  // 피드 상태에 따라 모드를 정합니다: 자동 회의 진행 중 → 보드룸, 티타임 → 라운지.
   function stageApply(status) {
     stageInit();
     if (!stage.ready) return;
@@ -2034,12 +2034,12 @@
 
   const CREDIT_KEY = "aio_web_credit_";
 
-  // 담당 영역 — 천마각 무대의 구역 소개와 같은 내용입니다.
+  // 담당 영역 — 아르카 오피스 무대의 구역 소개와 같은 내용입니다.
   const AGENT_ROLE = {
-    wonyoung: "비서 서고 · 공모전·전략",
-    seoyeon: "정보각 · 경품·설문 수집과 보고",
-    karina: "매화 다실 · 분위기와 다음 한 걸음",
-    minkyung: "정보각 곁 · 공모전 접수·경품 응모 분담",
+    wonyoung: "전담비서 · 스케줄·검증·카피",
+    seoyeon: "유모 · 총괄 디렉터",
+    karina: "수석 큐레이터 · 수집·큐레이션",
+    minkyung: "집사 · 오퍼레이션 매니저",
   };
 
   function sourcesOf(member) {
@@ -2106,7 +2106,7 @@
     return "is-open";
   }
 
-  // ---- 사용량: 릴레이 기록을 비서별로 센다 ----
+  // ---- 사용량: 릴레이 기록을 스태프별로 센다 ----
   function usageRows(items) {
     return MEMBERS.map(function (member) {
       const sources = sourcesOf(member);
@@ -2504,7 +2504,7 @@
 
     if (sub) {
       sub.textContent =
-        "기록 " + total + "건 · 마지막 갱신 " +
+        "아르카 기록 " + total + "건 · 마지막 갱신 " +
         (data.built_at ? formatDay(data.built_at) + " " + formatClock(data.built_at) : "미확인");
     }
 
@@ -2655,7 +2655,7 @@
       el(
         "p",
         "sheet__note",
-        "경품·설문 원장은 '자동 쌀먹' 쪽 대시보드에서 따로 돌아갑니다. 정보각에는 비서실에서 오간 기록만 모입니다."
+        "경품·설문 원장은 '자동 쌀먹' 쪽 대시보드에서 따로 돌아갑니다. 인텔리전스 데스크에는 아르카에서 오간 기록만 모이며, 이 기록은 아르카 밖으로 나가지 않습니다."
       )
     );
 
@@ -2683,7 +2683,7 @@
     }
   }
 
-  // -------------------------------------------------- 비서 초대 / 연동 안내
+  // -------------------------------------------------- 스태프 초대 / 연동 안내
   function copyText(text) {
     const done = function () {
       toast("복사했습니다.");
@@ -2755,7 +2755,7 @@
       el(
         "p",
         "guide__lead",
-        "Vooy의 카리나와 피클2의 민경을 천마각에 붙이는 값입니다. 각 앱이 5분마다 자기 인박스를 확인하고 답하면, 단톡(동시)에서는 확인하는 대로, 회의·티타임에서는 정해진 순서대로 원영·서연과 함께 답합니다."
+        "Vooy의 카리나(수석 큐레이터)와 피클2의 민경(집사)을 아르카에 붙이는 값입니다. 각 앱이 5분마다 자기 인박스를 확인하고 답하면, 단톡(동시)에서는 확인하는 대로, 회의·티타임에서는 정해진 순서대로 원영·서연과 함께 답합니다. 이 연결로 오가는 기록은 오직 대표님의 아르카 화면에서만 열립니다."
       )
     );
 
@@ -2795,7 +2795,7 @@
         [
           "{",
           '  "mcpServers": {',
-          '    "cheonmagak": {',
+          '    "arca": {',
           '      "type": "http",',
           '      "url": "' + mcpKarina + '",',
           '      "headers": { "X-API-Key": "$RELAY_SHARED_KEY" }',
@@ -2848,7 +2848,7 @@
       el(
         "div",
         "guide__warn",
-        "카리나·민경은 자기 인박스의 항목에만 답합니다. 단톡(동시)은 늦게 답해도 다른 사람을 막지 않지만, 자동 회의·티타임은 앱이 꺼져 있으면 그 턴에서 잠시 멈추므로 초대하기 전에 각 앱의 5분 루틴을 먼저 켜 두세요. 답이 도착하면 회의록·천마각 이름표에 바로 반영됩니다."
+        "카리나·민경은 자기 인박스의 항목에만 답합니다. 단톡(동시)은 늦게 답해도 다른 사람을 막지 않지만, 자동 회의·티타임은 앱이 꺼져 있으면 그 턴에서 잠시 멈추므로 초대하기 전에 각 앱의 5분 루틴을 먼저 켜 두세요. 답이 도착하면 회의록·아르카 오피스 이름표에 바로 반영됩니다."
       )
     );
 
@@ -2861,6 +2861,9 @@
   }
 
   // ----------------------------------------------------------- mode / tabs
+  // 방 안내 문구 끝에 붙는 아르카의 한 줄 — 기능 설명은 그대로 두고 분위기만 더합니다.
+  const ARCA_ROOM_MOOD = " — 이 방의 이야기는 아르카 안에만 머뭅니다.";
+
   function applyMode() {
     const meeting = isMeetingMode();
     const lounge = isLoungeMode();
@@ -2886,7 +2889,8 @@
         "단톡(동시) — " +
         rosterLabel() +
         "에게 한 번에 가고, 각자 확인하는 대로 답합니다. 답을 기다리지 말고 계속 보내도 됩니다." +
-        guestNote();
+        guestNote() +
+        ARCA_ROOM_MOOD;
     } else if (meeting) {
       input.placeholder = state.turns + "턴 회의 주제를 입력하세요";
       hint.textContent =
@@ -2896,7 +2900,8 @@
         " 순서로 발언하고 " +
         state.turns +
         "번째 턴에서 끝납니다." +
-        guestNote();
+        guestNote() +
+        ARCA_ROOM_MOOD;
     } else if (lounge) {
       input.placeholder = "편하게 말을 거세요";
       hint.textContent =
@@ -2905,7 +2910,8 @@
         " 한 번씩 답하고 끝납니다(" +
         state.members.length +
         "턴)." +
-        guestNote();
+        guestNote() +
+        ARCA_ROOM_MOOD;
     } else {
       const target = targetMember();
       const guest =
@@ -2917,7 +2923,8 @@
         "1인 지정 — " +
         targetLabel(state.roomTarget) +
         "에게만 가고, 그 한 사람이 답하면 그대로 남습니다." +
-        guest;
+        guest +
+        ARCA_ROOM_MOOD;
     }
   }
 
@@ -3090,7 +3097,7 @@
     $("office-refresh").addEventListener("click", function () {
       refreshOffice();
       syncOffice();
-      toast("천마각 상태를 다시 불러왔습니다.");
+      toast("아르카 오피스 상태를 다시 불러왔습니다.");
     });
 
     // 사용량: 새로고침 + 카드의 잔여 크레딧 입력(이 브라우저에만 저장)

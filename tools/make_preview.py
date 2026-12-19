@@ -40,7 +40,7 @@ def main() -> None:
         )
         if not replaced:
             raise SystemExit("index.html에서 config.js 스크립트 태그를 찾지 못했습니다.")
-    html = html.replace("<title>AI 비서실</title>", "<title>AI 비서실 · 미리보기</title>")
+    html = html.replace("<title>ARCA · 아르카 프라이빗 오피스</title>", "<title>ARCA · 아르카 프라이빗 오피스 · 미리보기</title>")
     html = html.replace("<body>", "<body>\n    " + BANNER, 1)
     (ROOT / "preview.html").write_text(html, encoding="utf-8")
     print("preview.html 생성 완료")

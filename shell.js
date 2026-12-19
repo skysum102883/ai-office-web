@@ -3,7 +3,7 @@
  * 화면 전환·데이터는 app.js 그대로이고, 여기서는
  *   1) 왼쪽 사이드바 드로어(좁은 화면)
  *   2) 툴바 제목·‹ › 이동 기록
- *   3) 사이드바의 '비서 초대' 바로가기
+ *   3) 사이드바의 '스태프 초대' 바로가기
  * 만 다룹니다. app.js보다 뒤에 불러옵니다.
  */
 (function () {
@@ -15,7 +15,7 @@
   const TITLES = {
     order: "지시",
     room: "채팅방",
-    office: "천마각",
+    office: "아르카 오피스",
     usage: "사용량",
     contests: "공모전",
   };
@@ -138,7 +138,7 @@
     button.addEventListener("click", closeNav);
   });
 
-  /* ------------------------------------------------- 3) 비서 초대 바로가기 */
+  /* ------------------------------------------------- 3) 스태프 초대 바로가기 */
   if (guideShortcut) {
     guideShortcut.addEventListener("click", function () {
       const opener = document.getElementById("guide-open");
