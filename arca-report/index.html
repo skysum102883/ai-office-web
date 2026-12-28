@@ -641,6 +641,13 @@ function getScore(id) {
 function getMemo(id) {
   return localStorage.getItem("arca_memo_" + id) || "";
 }
+function getDeletedDeliveries() {
+  try { return JSON.parse(localStorage.getItem("arca_deliveries_deleted") || "[]"); } catch { return []; }
+}
+function saveDeletedDeliveries(arr) {
+  localStorage.setItem("arca_deliveries_deleted", JSON.stringify(arr));
+}
+let SHOW_DELETED_DELIVERIES = false;
 
 function renderDeliveryCard(item, showScore) {
   const wrap = document.createElement("article");
@@ -669,7 +676,10 @@ function renderDeliveryCard(item, showScore) {
         <h2 class="title">${esc(item.title)}</h2>
         <p class="subtitle">${esc(item.subtitle || "")}</p>
       </div>
-      <span class="badge">${esc(item.status || "완료")}</span>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+        <span class="badge">${esc(item.status || "완료")}</span>
+        <button class="copy-btn secondary" data-act="del" style="color:var(--accent);border-color:#fecaca;padding:3px 8px;font-size:10.5px">${getDeletedDeliveries().includes(item.id) ? "복원" : "삭제"}</button>
+      </div>
     </div>
     ${item.qa_summary ? `<div class="qa-line"><strong>검수 결과:</strong> ${esc(item.qa_summary)}</div>` : ""}
     <div class="dl-row">
@@ -721,6 +731,20 @@ function renderDeliveryCard(item, showScore) {
   if (dlAllBtn) dlAllBtn.onclick = () => downloadAllPhotos(item, dlAllBtn);
   const dlZipBtn = wrap.querySelector('[data-act="dl-zip"]');
   if (dlZipBtn) dlZipBtn.onclick = () => downloadAllZip(item, dlZipBtn);
+  const delBtn = wrap.querySelector('[data-act="del"]');
+  if (delBtn) delBtn.onclick = () => {
+    const del = getDeletedDeliveries();
+    const isDel = del.includes(item.id);
+    if (isDel) {
+      saveDeletedDeliveries(del.filter(x => x !== item.id));
+      toast("납품함에 복원했습니다");
+    } else {
+      if (!del.includes(item.id)) del.push(item.id);
+      saveDeletedDeliveries(del);
+      toast("납품함에서 삭제했습니다 (상단 보기/복원 가능)");
+    }
+    render();
+  };
   wrap.querySelector('[data-act="cap"]').onclick = () => copyText(item.caption || "", "캡션");
   const pinBtn = wrap.querySelector('[data-act="pin"]');
   if (pinBtn) pinBtn.onclick = () => copyText(item.pinned_comment, "고정 댓글");
@@ -980,11 +1004,30 @@ function render() {
     return;
   }
   if (ACTIVE_TAB === "deliveries") {
-    if (!DATA.deliveries.length) {
-      root.innerHTML = '<div class="empty">아직 납품된 세트가 없습니다.</div>';
+    const del = getDeletedDeliveries();
+    const visible = DATA.deliveries.filter(d => !del.includes(d.id));
+    const hidden = DATA.deliveries.filter(d => del.includes(d.id));
+    if (hidden.length) {
+      const bar = document.createElement("div");
+      bar.className = "meta-bar";
+      bar.style.cssText = "background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 11px;align-items:center;margin-bottom:10px";
+      bar.innerHTML = `
+        <span>삭제한 납품 <strong>${hidden.length}건</strong></span>
+        <span style="display:flex;gap:6px">
+          <button class="copy-btn secondary" id="toggleDelBtn" style="font-size:10.5px;padding:3px 8px">${SHOW_DELETED_DELIVERIES ? "숨기기" : "보기/복원"}</button>
+          <button class="copy-btn secondary" id="restoreAllBtn" style="font-size:10.5px;padding:3px 8px;color:var(--ok);border-color:#a7f3d0">전체 복원</button>
+        </span>
+      `;
+      root.appendChild(bar);
+      bar.querySelector("#toggleDelBtn").onclick = () => { SHOW_DELETED_DELIVERIES = !SHOW_DELETED_DELIVERIES; render(); };
+      bar.querySelector("#restoreAllBtn").onclick = () => { saveDeletedDeliveries([]); SHOW_DELETED_DELIVERIES = false; toast("모두 복원했습니다"); render(); };
+    }
+    const list = SHOW_DELETED_DELIVERIES ? hidden : visible;
+    if (!list.length) {
+      root.innerHTML += '<div class="empty">표시할 납품 세트가 없습니다.</div>';
       return;
     }
-    DATA.deliveries.forEach(item => root.appendChild(renderDeliveryCard(item, false)));
+    list.forEach(item => root.appendChild(renderDeliveryCard(item, false)));
   } else if (ACTIVE_TAB === "dawn") {
     const head = document.createElement("div");
     head.className = "card";
