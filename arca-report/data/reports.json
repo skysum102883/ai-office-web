@@ -1,6 +1,34 @@
 {
-  "updated_at": "2026-12-29 04:26 KST",
+  "updated_at": "2026-12-29 04:28 KST",
   "deliveries": [
+    {
+      "id": "20261229_07_haruhi_suzumiya_fnex",
+      "date": "2026-12-29",
+      "time": "04:27",
+      "kind": "cardnews",
+      "version": "v1.0 (미쿠 v2 마스터 템플릿 · 8장 풀 세트 · gate_check PASS)",
+      "title": "『스즈미야 하루히의 우울』 스즈미야 하루히 1/7 (후류 F:NEX)",
+      "subtitle": "캐릭터송 Vol.1 자켓 모티프 · 2027년 7월 발송 예정 · 미쿠 v2 단일 템플릿",
+      "status": "검수 통과",
+      "qa_summary": "미쿠 v2 마스터 템플릿 100% 일치 · 8/8장 1080×1350 RGB · md5 12/12 · 오타·금지어 0건 · 해시태그 5/5 (하루 우라라 사진 부족으로 교체)",
+      "slides": [
+        "assets/20261229_07_haruhi_suzumiya_fnex/slide_01.jpg",
+        "assets/20261229_07_haruhi_suzumiya_fnex/slide_02.jpg",
+        "assets/20261229_07_haruhi_suzumiya_fnex/slide_03.jpg",
+        "assets/20261229_07_haruhi_suzumiya_fnex/slide_04.jpg",
+        "assets/20261229_07_haruhi_suzumiya_fnex/slide_05.jpg",
+        "assets/20261229_07_haruhi_suzumiya_fnex/slide_06.jpg",
+        "assets/20261229_07_haruhi_suzumiya_fnex/slide_07.jpg",
+        "assets/20261229_07_haruhi_suzumiya_fnex/slide_08.jpg"
+      ],
+      "caption": "스즈미야 하루히가 그 시절 그 교복 차림으로 1/7 스케일이 됐습니다 ✨\n\n후류의 F:NEX에서 『스즈미야 하루히의 우울』 하루히를 1/7 스케일로 입체화했습니다.\n모티프는 「캐릭터송 Vol.1」 CD 자켓 일러스트. 뒤돌아 손가락을 가리키는 그 포즈와 교복의 주름까지 그대로 담았습니다.\n대좌는 CD 케이스와 자켓을 재현한 양면 인쇄 아크릴입니다.\n\n하루히, 교실 컷 vs 스튜디오 컷 어느 쪽이 좋나요? (댓글로 1) 교실 컷 2) 스튜디오 컷)\n\n── ✦ ──\n\n📦 상품 정보\n• 상품명 : 스즈미야 하루히 1/7 스케일 피규어\n• 브랜드 : F:NEX (후류)\n• 스케일 : 1/7 ㆍ 전고 약 230mm (대좌 포함)\n• 재질 : 플라스틱 ㆍ 대좌 : 아크릴\n• 원형 : 야이로 케이 (로이스 엔터테인먼트) ㆍ 채색 : 토모후미 ㆍ 촬영 : Vaistar studio\n• 예약 기간 : 2026년 11월 20일 10시 ~ 2027년 1월 6일 23시 59분 (JST)\n• 발송 예정 : 2027년 7월\n• 포인트 : 「캐릭터송 Vol.1」 CD 자켓 일러스트를 모티프로 한 포즈 ㆍ 교복의 자연스러운 주름과 천의 흐름을 세밀하게 조형 ㆍ 머리카락 하이라이트 도색과 볼터치로 살아 있는 표정 ㆍ CD 케이스와 자켓을 재현한 양면 인쇄 아크릴 대좌\n\n🎯 작품 정보\n• 작품 : 스즈미야 하루히의 우울\n• 제조 ㆍ 판매 : 후류(FuRyu) ㆍ F:NEX\n• 최초 공개 : 2026년 11월 20일 10시 (JST)\n• 국내 정보 : 국내 판매처 예약 진행 중 (히어로타임 ㆍ 래빗츠컴퍼니 등) ㆍ 입고 일정은 판매처별 안내 상이\n• 예약처 : FURYU HOBBY MALL 외 파트너 숍\n\n📸 출처 : 후류 F:NEX 공식 상품 페이지 (furyu-hm.com/products/fnx-y6dbte5m) ㆍ 전격 하비웹\n©2007,2008,2009 谷川 流・いとうのいぢ／ＳＯＳ団\n\n매일 가장 빠른 피규어ㆍ쿠지 소식, @figure_live_ 팔로우하고 놓치지 마세요 ✨\n\n#스즈미야하루히의우울 #스즈미야하루히 #FNEX #후류 #figure_live",
+      "pinned_comment": "📌 하루히, 교실 컷 vs 스튜디오 컷 어느 쪽이 좋나요? 댓글로 1) 교실 컷 2) 스튜디오 컷",
+      "songs": [
+        "Bouken Desho Desho? — Aya Hirano",
+        "Hare Hare Yukai — Aya Hirano, Minori Chihara, Yuko Goto",
+        "God knows... — Aya Hirano"
+      ]
+    },
     {
       "id": "20261229_06_genshin_tighnari_birthday",
       "date": "2026-12-29",
@@ -289,8 +317,13 @@
         "status": "검수 통과 · 반영 완료"
       },
       {
-        "slot": "07~10/10",
-        "title": "우마무스메 하루 우라라 · 유리!!! on ICE 10주년 외 2건",
+        "slot": "07/10",
+        "title": "『스즈미야 하루히의 우울』 스즈미야 하루히 1/7 (후류 F:NEX)",
+        "status": "검수 통과 · 반영 완료"
+      },
+      {
+        "slot": "08~10/10",
+        "title": "유리!!! on ICE 10주년 G.E.M. 외 2건",
         "status": "병렬 제작 중"
       }
     ]
