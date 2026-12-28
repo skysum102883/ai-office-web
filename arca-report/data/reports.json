@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 06:51 KST",
+  "updated_at": "2026-12-29 07:24 KST",
   "deliveries": [
     {
       "id": "20261229_09_satone_swacchao",
@@ -291,11 +291,11 @@
       "date": "2026-12-28",
       "time": "06:08",
       "kind": "cardnews",
-      "version": "v3.1",
+      "version": "v3.2",
       "title": "『하츠네 미쿠』 피규어 도록 — 다섯 개의 미쿠",
-      "subtitle": "블랙 클로버·초전자포 F 기준 재제작 · 무헤더 풀블리드 · 하단 블랙 그라데이션 · 가운데 정렬",
-      "status": "검수 통과 · 최종 마스터 템플릿",
-      "qa_summary": "블랙 클로버·초전자포 F 형식 100% 일치 · 8/8장 1080×1350 RGB · md5 11/11 · 오타·금지어 0건",
+      "subtitle": "단일 정본 v2026-12-29 적용 · 표지 순백색(#FFFFFF) · 5종 통일 · 가운뎃점 공백 제거",
+      "status": "검수 통과 · 단일 정본 v2026-12-29",
+      "qa_summary": "표지 2줄 순백색(#FFFFFF) · 5체→5종 · 가운뎃점 공백 제거 · 줄간격 여유 확보 · 8/8장 1080×1350 RGB · md5 11/11 · 오타·금지어 0건",
       "slides": [
         "assets/20261228_01_hatsune_miku_guide/slide_01.jpg",
         "assets/20261228_01_hatsune_miku_guide/slide_02.jpg",
