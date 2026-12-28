@@ -1,6 +1,34 @@
 {
-  "updated_at": "2026-12-29 04:05 KST",
+  "updated_at": "2026-12-29 04:06 KST",
   "deliveries": [
+    {
+      "id": "20261229_04_kirby_pop_up_parade_sp",
+      "date": "2026-12-29",
+      "time": "04:05",
+      "kind": "cardnews",
+      "version": "v1.0 (미쿠 v2 마스터 템플릿 · 8장 풀 세트 · gate_check PASS)",
+      "title": "『커비의 에어라이더』 POP UP PARADE SP 커비 & 드라군",
+      "subtitle": "굿스마일컴퍼니 공식 실물 · 2027년 8월 발매 예정 · 미쿠 v2 단일 템플릿",
+      "status": "검수 통과",
+      "qa_summary": "미쿠 v2 마스터 템플릿 100% 일치 · gate_check.py exit 0 (6/6 PASS · META 22/22 · md5 12/12) · 8/8장 1080×1350 RGB · 오타·금지어 0건 · 해시태그 5/5",
+      "slides": [
+        "assets/20261229_04_kirby_pop_up_parade_sp/slide_01.jpg",
+        "assets/20261229_04_kirby_pop_up_parade_sp/slide_02.jpg",
+        "assets/20261229_04_kirby_pop_up_parade_sp/slide_03.jpg",
+        "assets/20261229_04_kirby_pop_up_parade_sp/slide_04.jpg",
+        "assets/20261229_04_kirby_pop_up_parade_sp/slide_05.jpg",
+        "assets/20261229_04_kirby_pop_up_parade_sp/slide_06.jpg",
+        "assets/20261229_04_kirby_pop_up_parade_sp/slide_07.jpg",
+        "assets/20261229_04_kirby_pop_up_parade_sp/slide_08.jpg"
+      ],
+      "caption": "『커비의 에어라이더』의 전설적인 에어라이드 머신 드라군에 탄 커비가 POP UP PARADE SP로 나옵니다 ⭐\n\n굿스마일컴퍼니가 2027년 8월 발매 예정으로 예고한 신작입니다.\n부스터의 클리어 소재와 그라데이션 도색, 비행하는 듯한 포징을 그대로 입체화했습니다.\n\n드라군에서 먼저 눈에 들어오는 쪽은 어느 쪽인가요?\n(댓글로 1) 클리어 부스터  2) 커비 표정)\n\n── ✦ ──\n\n📦 상품 정보\n\n• 상품명 : POP UP PARADE SP 커비 & 드라군\n• 작품 : 커비의 에어라이더\n• 메이커 : 굿스마일컴퍼니\n• 원형 제작 : NEQ\n• 사양 : 플라스틱 도색 완성품 ㆍ 논스케일 ㆍ 전용 받침대 포함\n• 크기 : 전고 약 190mm\n\n🎯 발매 ㆍ 예약 정보\n\n• 발매 : 2027년 8월 예정\n• 최초 공개 : 2026년 12월 25일\n• 굿스마일컴퍼니 공식숍 예약 : 2026년 12월 25일 ~ 2027년 3월 3일 23:59\n• 국내 : 굿스마일코리아 공식 스토어 판매 목록 등록 ㆍ 국내 입고는 판매처별 2027년 8~10월 안내\n• 공식 페이지 : info.goodsmile.com/sp/popupparade_sp_kirby_dragoon\n\n📸 출처 : 굿스마일컴퍼니 공식 페이지 ㆍ HOBBY Watch 보도 (2026.12.25)\n© Nintendo / SORA ㆍ © Nintendo / HAL Laboratory, Inc.\n\n매일 가장 빠른 피규어ㆍ쿠지 소식, @figure_live_ 팔로우하고 놓치지 마세요 ⭐\n\n#커비 #커비의에어라이더 #팝업퍼레이드SP #굿스마일컴퍼니 #figure_live",
+      "pinned_comment": "📌 드라군에서 먼저 눈에 들어오는 쪽은? 댓글로 1) 클리어 부스터  2) 커비 표정",
+      "songs": [
+        "Starlit Journey (JP Ver.) — Noriyuki Iwadare · YuReeNa",
+        "Starlit Journey: Free (JP Ver.) — Noriyuki Iwadare · Sayo",
+        "Skyah — Noriyuki Iwadare"
+      ]
+    },
     {
       "id": "20261229_01_psychopass_providence_fnex",
       "date": "2026-12-29",
@@ -154,17 +182,22 @@
       {
         "slot": "02/10",
         "title": "이치방쿠지 드래곤볼 Fantastic Adventure 3 한국 D-1",
-        "status": "크레딧 충전 대기 (재렌더)"
+        "status": "v2 재렌더 제작 중"
       },
       {
         "slot": "03/10",
         "title": "CAPCOM STORE SEOUL 용산 아이파크몰 팝업",
-        "status": "오타 2건 정정 대기 (통반자→동반자, 다이잇→다이컷)"
+        "status": "오타 2건 정정 중 (04:12~04:22 재제출 예정)"
       },
       {
-        "slot": "04~10/10",
-        "title": "커비 POP UP PARADE SP 외 6건",
-        "status": "크레딧 소진 안전 중단 (재개 대기)"
+        "slot": "04/10",
+        "title": "커비의 에어라이더 POP UP PARADE SP 커비 & 드라군",
+        "status": "검수 통과 · 반영 완료"
+      },
+      {
+        "slot": "05~10/10",
+        "title": "Nachoneko 천사 ver. · 원신 타이나리 생일 외 4건",
+        "status": "크레딧 리셋 · 병렬 제작 재개"
       }
     ]
   },
