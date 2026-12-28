@@ -1,34 +1,6 @@
 {
-  "updated_at": "2026-12-28 20:49 KST",
+  "updated_at": "2026-12-28 20:53 KST",
   "deliveries": [
-    {
-      "id": "20261228_03_jujutsu_domain_expansion",
-      "date": "2026-12-28",
-      "time": "20:48",
-      "kind": "cardnews",
-      "version": "v1.0 (8장 풀 세트 · gate_check 7/7 PASS)",
-      "title": "『주술회전』 핵심 영역 전개 정리",
-      "subtitle": "무량공처 · 복마어주자 · 감합암예정 · 자폐원돈과 · 개관철위산 5종",
-      "status": "검수 통과",
-      "qa_summary": "gate_check.py 7/7 PASS · 8/8장 1080×1350 RGB · 작은 고딕 정자체 · 다크 인디고/크림슨 대비 · 금지어/한자/일본어/#4ADE80 0건 · 해시태그 5/5",
-      "slides": [
-        "assets/20261228_03_jujutsu_domain_expansion/slide_01.jpg",
-        "assets/20261228_03_jujutsu_domain_expansion/slide_02.jpg",
-        "assets/20261228_03_jujutsu_domain_expansion/slide_03.jpg",
-        "assets/20261228_03_jujutsu_domain_expansion/slide_04.jpg",
-        "assets/20261228_03_jujutsu_domain_expansion/slide_05.jpg",
-        "assets/20261228_03_jujutsu_domain_expansion/slide_06.jpg",
-        "assets/20261228_03_jujutsu_domain_expansion/slide_07.jpg",
-        "assets/20261228_03_jujutsu_domain_expansion/slide_08.jpg"
-      ],
-      "caption": "주술회전 팬들이 꼽는 핵심 영역 전개 5종을 정리했습니다 ⚔️\n\n무량공처부터 복마어주자, 감합암예정, 자폐원돈과, 개관철위산까지.\n누가 펼치고, 결계는 어떤 형태이며, 무엇이 반드시 적중하는지 한눈에 보세요.\n\n무량공처 vs 복마어주자, 어느 쪽? (댓글로 1) 무량공처 2) 복마어주자)\n\n── ✦ ──\n\n🎯 영역 전개란?\n• 생득영역에 술식을 부여해 주력으로 현실에 구축하는 술식의 최종 단계\n• 영역 안에서 발동한 술식은 반드시 적중 ㆍ 시전자 본인의 능력도 상승\n• 막대한 주력을 소모하고, 사용 직후 술식이 타 버려 한동안 쓰기 어렵습니다\n\n⚔️ 핵심 영역 전개 5종\n• 무량공처 : 고죠 사토루 ㆍ 닫힌 결계 ㆍ 무한한 정보가 쏟아져 사고와 행동이 멈춥니다 ㆍ 손인 제석천인\n• 복마어주자 : 료멘 스쿠나 ㆍ 결계를 닫지 않는 개방형 ㆍ 최대 반경 약 200m ㆍ 무생물에는 해, 주력이 있는 대상에는 발 ㆍ 손인 염마천인\n• 감합암예정 : 후시구로 메구미 ㆍ 미완성 영역 ㆍ 필중 효과 없음 ㆍ 그림자에서 식신을 무한히 불러냅니다 ㆍ 손인 약사여래인\n• 자폐원돈과 : 마히토 ㆍ 닫힌 결계 ㆍ 무수한 손과 팔 ㆍ 무위전변이 필중 ㆍ 영역 안의 영혼을 직접 간섭합니다 ㆍ 손인 미륵보살인 ㆍ 공작명왕인\n• 개관철위산 : 죠고 ㆍ 닫힌 결계 ㆍ 용암 지대의 화염 영역 ㆍ 들어오는 것만으로 타 버립니다 ㆍ 손인 대흑천인\n\n📺 작품 정보\n• 원작 : 아쿠타미 게게 『주술회전』 (주간 소년 점프 연재)\n• TV 애니메이션 : 1기 2020~2021 ㆍ 2기 「회옥ㆍ옥절」 「시부야 사변」 2023 ㆍ 3기 「사멸회유」 전편 2026 ㆍ 4기 2027년 10월 방송 예정\n\n📸 출처 : TV 애니메이션 『주술회전』 공식 사이트(jujutsukaisen.jp) ㆍ 애니메이트 타임즈\n©芥見下々／集英社・呪術廻戦製作委員会\n\n매일 가장 빠른 피규어ㆍ쿠지 소식, @figure_live_ 팔로우하고 놓치지 마세요 ⚔️\n\n#주술회전 #영역전개 #무량공처 #복마어주자 #figure_live",
-      "pinned_comment": "📌 무량공처 vs 복마어주자, 어느 쪽? 댓글로 1) 무량공처 2) 복마어주자 ⚔️",
-      "songs": [
-        "Kaikai Kitan — Eve",
-        "SPECIALZ — King Gnu",
-        "Ao no Sumika — Tatsuya Kitani"
-      ]
-    },
     {
       "id": "20261228_01_hatsune_miku_guide",
       "date": "2026-12-28",
@@ -55,6 +27,62 @@
         "World is Mine — supercell (ryo) feat. Hatsune Miku",
         "Tell Your World — livetune (kz) feat. Hatsune Miku",
         "Senbonzakura — Kurousa-P (WhiteFlame) feat. Hatsune Miku"
+      ]
+    },
+    {
+      "id": "20261228_02_frieren_lineup_compare",
+      "date": "2026-12-28",
+      "time": "20:52",
+      "kind": "cardnews",
+      "version": "v1.0 (8장 풀 세트 · gate_check 7/7 PASS)",
+      "title": "『장송의 프리렌』 라인업별 피규어 차이 한눈에 비교",
+      "subtitle": "스케일 · POP UP PARADE · 넨도로이드 · 프라이즈 비교",
+      "status": "검수 통과",
+      "qa_summary": "gate_check.py 7/7 PASS · 8/8장 1080×1350 RGB · 작은 고딕 정자체 · 황혼색 포인트 · 넨도로이드 3컷 전부 상이 · 금지어/한자/일본어/#4ADE80 0건 · 해시태그 5/5",
+      "slides": [
+        "assets/20261228_02_frieren_lineup_compare/slide_01.jpg",
+        "assets/20261228_02_frieren_lineup_compare/slide_02.jpg",
+        "assets/20261228_02_frieren_lineup_compare/slide_03.jpg",
+        "assets/20261228_02_frieren_lineup_compare/slide_04.jpg",
+        "assets/20261228_02_frieren_lineup_compare/slide_05.jpg",
+        "assets/20261228_02_frieren_lineup_compare/slide_06.jpg",
+        "assets/20261228_02_frieren_lineup_compare/slide_07.jpg",
+        "assets/20261228_02_frieren_lineup_compare/slide_08.jpg"
+      ],
+      "caption": "장송의 프리렌 피규어, 같은 캐릭터라도 라인업마다 결이 다릅니다 🌿\n\n스케일은 전시용 ㆍ POP UP PARADE는 첫 한 점 ㆍ 넨도로이드는 표정 놀이 ㆍ 프라이즈는 이펙트 연출.\n네 갈래를 공식 실물 사진으로 정리해 드렸어요.\n\n첫 프리렌 피규어, 어느 라인업으로 고르시겠어요?\n(댓글로 1) 스케일  2) POP UP PARADE)\n\n── ✦ ──\n\n📦 라인업 4종 한눈에\n• 스케일 피규어 : 1/7 스케일 ㆍ 약 215~273mm ㆍ 투명 소재 머리카락 ㆍ 전용 디오라마 베이스 ㆍ 일부 판매처 한정 교체 얼굴\n• POP UP PARADE : 논스케일 ㆍ 약 160~165mm ㆍ 고정 포즈 완성품 ㆍ 전용 투명 받침대\n• 넨도로이드 : 논스케일 ㆍ 약 100mm ㆍ 관절 가동 ㆍ 표정 3종 교체 ㆍ 지팡이 ㆍ 마도서 ㆍ 창월초 ㆍ 트렁크\n• 프라이즈 피규어 : 논스케일 ㆍ 약 19~21cm ㆍ 게임센터 경품 전용 ㆍ 이펙트와 장면 연출\n\n🎯 라인업별 대표 제품\n• 스케일 : 클레이넬 1/7 프리렌 (약 225mm ㆍ 2024.12 ㆍ 재판 2026.09) ㆍ 굿스마일컴퍼니 1/7 프리렌 ~황혼색의 마법~ (약 215mm ㆍ 2025.08 ㆍ 재판 2026.10) ㆍ 코토부키야 ARTFX J 1/7 (약 235mm ㆍ 2024.10)\n• POP UP PARADE : 프리렌 (약 160mm ㆍ 2024.09) ㆍ 블로우 키스 ver. (약 165mm ㆍ 2025.09) ㆍ 브레이드 ver. (약 165mm ㆍ 2026.10)\n• 넨도로이드 : 프리렌 No.2367 (약 100mm ㆍ 2024.07 ㆍ 재판 2025.05 ㆍ 2026.08) ㆍ 도도한 얼굴 ㆍ 치비 얼굴 ㆍ 창월초 ㆍ 겨울옷 ver. 별도\n• 프라이즈 : 세가 Luminasta 전투 연출 (약 8×19cm ㆍ 2024.05.24 ㆍ 2026.06.12 재등장) ㆍ 세가 Luminasta 영원의 사랑 (약 20×20cm ㆍ 2026.11.20) ㆍ 타이토 AMP+ (약 21cm ㆍ 2025.09) ㆍ 반프레스토 ㆍ 후류\n\n🧭 이렇게 고르면 쉬워요\n• 전시와 조형 디테일이 중요하다면 : 스케일 피규어\n• 첫 프리렌 피규어 ㆍ 여러 캐릭터를 나란히 : POP UP PARADE\n• 표정과 소품을 바꿔가며 노는 재미 : 넨도로이드\n• 큰 이펙트와 한 장면 연출 : 프라이즈 피규어\n\n📸 출처 : 굿스마일컴퍼니(Good Smile Company) ㆍ 세가플라자(Sega Plaza) ㆍ 타이토 ㆍ 반프레스토 ㆍ 후류 공식 페이지\n© 山田鐘人・アベツカサ／小学館／「葬送のフリーレン」製作委員会\n\n매일 가장 빠른 피규어ㆍ애니 소식, @figure_live_ 팔로우하고 놓치지 마세요 🤍\n\n#장송의프리렌 #프리렌 #프리렌피규어 #넨도로이드 #figure_live",
+      "pinned_comment": "첫 프리렌 피규어, 어느 라인업으로 고르시겠어요? 댓글로 1) 스케일  2) POP UP PARADE 남겨 주세요 🤍",
+      "songs": [
+        "Yuusha — YOASOBI",
+        "Anytime Anywhere — milet",
+        "lulu. — Mrs. GREEN APPLE"
+      ]
+    },
+    {
+      "id": "20261228_03_jujutsu_domain_expansion",
+      "date": "2026-12-28",
+      "time": "20:48",
+      "kind": "cardnews",
+      "version": "v1.0 (8장 풀 세트 · gate_check 7/7 PASS)",
+      "title": "『주술회전』 핵심 영역 전개 정리",
+      "subtitle": "무량공처 · 복마어주자 · 감합암예정 · 자폐원돈과 · 개관철위산 5종",
+      "status": "검수 통과",
+      "qa_summary": "gate_check.py 7/7 PASS · 8/8장 1080×1350 RGB · 작은 고딕 정자체 · 다크 인디고/크림슨 대비 · 금지어/한자/일본어/#4ADE80 0건 · 해시태그 5/5",
+      "slides": [
+        "assets/20261228_03_jujutsu_domain_expansion/slide_01.jpg",
+        "assets/20261228_03_jujutsu_domain_expansion/slide_02.jpg",
+        "assets/20261228_03_jujutsu_domain_expansion/slide_03.jpg",
+        "assets/20261228_03_jujutsu_domain_expansion/slide_04.jpg",
+        "assets/20261228_03_jujutsu_domain_expansion/slide_05.jpg",
+        "assets/20261228_03_jujutsu_domain_expansion/slide_06.jpg",
+        "assets/20261228_03_jujutsu_domain_expansion/slide_07.jpg",
+        "assets/20261228_03_jujutsu_domain_expansion/slide_08.jpg"
+      ],
+      "caption": "주술회전 팬들이 꼽는 핵심 영역 전개 5종을 정리했습니다 ⚔️\n\n무량공처부터 복마어주자, 감합암예정, 자폐원돈과, 개관철위산까지.\n누가 펼치고, 결계는 어떤 형태이며, 무엇이 반드시 적중하는지 한눈에 보세요.\n\n무량공처 vs 복마어주자, 어느 쪽? (댓글로 1) 무량공처 2) 복마어주자)\n\n── ✦ ──\n\n🎯 영역 전개란?\n• 생득영역에 술식을 부여해 주력으로 현실에 구축하는 술식의 최종 단계\n• 영역 안에서 발동한 술식은 반드시 적중 ㆍ 시전자 본인의 능력도 상승\n• 막대한 주력을 소모하고, 사용 직후 술식이 타 버려 한동안 쓰기 어렵습니다\n\n⚔️ 핵심 영역 전개 5종\n• 무량공처 : 고죠 사토루 ㆍ 닫힌 결계 ㆍ 무한한 정보가 쏟아져 사고와 행동이 멈춥니다 ㆍ 손인 제석천인\n• 복마어주자 : 료멘 스쿠나 ㆍ 결계를 닫지 않는 개방형 ㆍ 최대 반경 약 200m ㆍ 무생물에는 해, 주력이 있는 대상에는 발 ㆍ 손인 염마천인\n• 감합암예정 : 후시구로 메구미 ㆍ 미완성 영역 ㆍ 필중 효과 없음 ㆍ 그림자에서 식신을 무한히 불러냅니다 ㆍ 손인 약사여래인\n• 자폐원돈과 : 마히토 ㆍ 닫힌 결계 ㆍ 무수한 손과 팔 ㆍ 무위전변이 필중 ㆍ 영역 안의 영혼을 직접 간섭합니다 ㆍ 손인 미륵보살인 ㆍ 공작명왕인\n• 개관철위산 : 죠고 ㆍ 닫힌 결계 ㆍ 용암 지대의 화염 영역 ㆍ 들어오는 것만으로 타 버립니다 ㆍ 손인 대흑천인\n\n📺 작품 정보\n• 원작 : 아쿠타미 게게 『주술회전』 (주간 소년 점프 연재)\n• TV 애니메이션 : 1기 2020~2021 ㆍ 2기 「회옥ㆍ옥절」 「시부야 사변」 2023 ㆍ 3기 「사멸회유」 전편 2026 ㆍ 4기 2027년 10월 방송 예정\n\n📸 출처 : TV 애니메이션 『주술회전』 공식 사이트(jujutsukaisen.jp) ㆍ 애니메이트 타임즈\n©芥見下々／集英社・呪術廻戦製作委員会\n\n매일 가장 빠른 피규어ㆍ쿠지 소식, @figure_live_ 팔로우하고 놓치지 마세요 ⚔️\n\n#주술회전 #영역전개 #무량공처 #복마어주자 #figure_live",
+      "pinned_comment": "📌 무량공처 vs 복마어주자, 어느 쪽? 댓글로 1) 무량공처 2) 복마어주자 ⚔️",
+      "songs": [
+        "Kaikai Kitan — Eve",
+        "SPECIALZ — King Gnu",
+        "Ao no Sumika — Tatsuya Kitani"
       ]
     },
     {
