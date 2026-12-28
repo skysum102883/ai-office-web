@@ -1,6 +1,34 @@
 {
-  "updated_at": "2026-12-29 04:30 KST",
+  "updated_at": "2026-12-29 04:36 KST",
   "deliveries": [
+    {
+      "id": "20261229_10_elaina_bloom_fnex",
+      "date": "2026-12-29",
+      "time": "04:35",
+      "kind": "cardnews",
+      "version": "v1.0 (미쿠 v2 마스터 템플릿 · 8장 풀 세트 · gate_check PASS)",
+      "title": "『마녀의 여행』 이레이나 블룸 ver. 1/7 (후류 F:NEX)",
+      "subtitle": "소설 23권 표지 일러스트 모티프 · 2027년 7월 발송 예정 · 미쿠 v2 템플릿",
+      "status": "검수 통과",
+      "qa_summary": "미쿠 v2 마스터 템플릿 100% 일치 · 8/8장 1080×1350 RGB · md5 12/12 · 오타·금지어 0건 · 해시태그 5/5",
+      "slides": [
+        "assets/20261229_10_elaina_bloom_fnex/slide_01.jpg",
+        "assets/20261229_10_elaina_bloom_fnex/slide_02.jpg",
+        "assets/20261229_10_elaina_bloom_fnex/slide_03.jpg",
+        "assets/20261229_10_elaina_bloom_fnex/slide_04.jpg",
+        "assets/20261229_10_elaina_bloom_fnex/slide_05.jpg",
+        "assets/20261229_10_elaina_bloom_fnex/slide_06.jpg",
+        "assets/20261229_10_elaina_bloom_fnex/slide_07.jpg",
+        "assets/20261229_10_elaina_bloom_fnex/slide_08.jpg"
+      ],
+      "caption": "이레이나가 빗자루를 들고 하늘을 가로지릅니다 ✨\n\n후류의 F:NEX에서 『마녀의 여행』 이레이나를 1/7 스케일로 입체화했습니다.\n모티프는 라이트 노벨 23권 표지 일러스트. 양손을 활짝 펼친 포즈와 바람에 날리는 망토, 빗자루가 그대로 담겼습니다.\n망토 안쪽의 선명한 파랑과 머리카락의 흐름까지 일러스트의 인상을 그대로 살렸습니다.\n\n하늘 컷 vs 스튜디오 컷, 어느 쪽이 좋나요? (댓글로 1) 하늘 컷 2) 스튜디오 컷)\n\n── ✦ ──\n\n📦 상품 정보\n• 상품명 : 이레이나 블룸 ver. 1/7 스케일 피규어\n• 브랜드 : F:NEX (후류)\n• 스케일 : 1/7 ㆍ 전고 약 265mm (대좌 포함)\n• 재질 : 플라스틱\n• 원형 : 모와노 ㆍ 채색 : 그라함 가면 ㆍ 촬영 : Vaistar studio\n• 판매 형태 : FURYU HOBBY MALL 한정 ㆍ 수주 생산 ㆍ 구매 특전 포함\n• 예약 기간 : 2026년 11월 20일 10시 ~ 2027년 1월 13일 23시 59분 (JST)\n• 발송 예정 : 2027년 7월\n• 포인트 : 라이트 노벨 23권 표지 일러스트를 재현 ㆍ 활짝 펼친 손과 빗자루 포즈 ㆍ 바람을 타고 흐르는 망토와 머리카락 ㆍ 안쪽까지 선명한 파랑과 옷 주름 조형\n\n🎯 작품 정보\n• 작품 : 마녀의 여행\n• 제조 ㆍ 판매 : 후류(FuRyu) ㆍ F:NEX\n• 최초 공개 : 2026년 11월 20일 10시 (JST)\n• 국내 정보 : 국내 예약 진행 중 (히어로타임 ㆍ 마감 2027년 1월 6일 ㆍ 발매 2027년 7월 예정)\n• 예약처 : FURYU HOBBY MALL ㆍ 아미아미 등\n\n📸 출처 : 후류 F:NEX 공식 상품 페이지 (furyu-hm.com/products/fnx-ft5l8m7o) ㆍ HOBBY Watch\n© 白石定規・SBクリエイティブ／魔女の旅々製作委員会\n\n매일 가장 빠른 피규어ㆍ쿠지 소식, @figure_live_ 팔로우하고 놓치지 마세요 ✨\n\n#마녀의여행 #이레이나 #FNEX #후류 #figure_live",
+      "pinned_comment": "📌 하늘 컷 vs 스튜디오 컷, 어느 쪽이 좋나요? 댓글로 1) 하늘 컷 2) 스튜디오 컷",
+      "songs": [
+        "Literature — Reina Ueda",
+        "Grey saga — ChouCho",
+        "Hana no Ame — Reina Ueda"
+      ]
+    },
     {
       "id": "20261229_08_yuri_on_ice_10th_gem",
       "date": "2026-12-29",
@@ -383,9 +411,14 @@
         "status": "검수 통과 · 반영 완료"
       },
       {
-        "slot": "09~10/10",
-        "title": "마지막 2슬롯 병렬 제작",
-        "status": "병렬 제작 중"
+        "slot": "09/10",
+        "title": "마지막 1건 마무리 제작 중",
+        "status": "제작 중"
+      },
+      {
+        "slot": "10/10",
+        "title": "『마녀의 여행』 이레이나 블룸 ver. 1/7 (후류 F:NEX)",
+        "status": "검수 통과 · 반영 완료"
       }
     ]
   },
