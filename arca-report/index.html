@@ -766,6 +766,13 @@ function renderBoard(root) {
   if (BOARD_SEG === "waiting") {
     renderBoardList(listWrap, waitingAll, decisions, deleted);
   } else if (BOARD_SEG === "producing") {
+    if (deleted.size) {
+      const rb = document.createElement("div");
+      rb.className = "b-copybar";
+      rb.innerHTML = `<span>삭제한 항목 <strong>${deleted.size}건</strong></span><button class="b-btn" id="bRestoreProd">삭제 복원</button>`;
+      rb.querySelector("#bRestoreProd").onclick = () => { setBoardDeleted([]); render(); };
+      root.insertBefore(rb, listWrap);
+    }
     if (!producingAll.length) {
       listWrap.innerHTML = '<div class="empty">제작 중인 항목이 없습니다.</div>';
       return;
@@ -775,10 +782,24 @@ function renderBoard(root) {
       c.className = "card";
       c.innerHTML = `<div class="b-tags"><span class="b-tag">${esc(it.cat || "")}</span><span class="b-tag pri">제작 중</span></div>
         <div class="b-title">${esc(it.title)}</div>
-        <div class="b-meta"><span>${esc(it.status || "")}</span><span>요청 ${esc(it.requestedAt || "")}</span></div>`;
+        <div class="b-meta"><span>${esc(it.status || "")}</span><span>요청 ${esc(it.requestedAt || "")}</span></div>
+        <div class="b-actions"><button class="b-btn del" data-del="1">삭제</button></div>`;
+      c.querySelector("[data-del]").onclick = () => {
+        const next = Array.from(deleted);
+        next.push(it.id);
+        setBoardDeleted(next);
+        render();
+      };
       listWrap.appendChild(c);
     });
   } else {
+    if (deleted.size) {
+      const rb = document.createElement("div");
+      rb.className = "b-copybar";
+      rb.innerHTML = `<span>삭제한 항목 <strong>${deleted.size}건</strong></span><button class="b-btn" id="bRestoreDel">삭제 복원</button>`;
+      rb.querySelector("#bRestoreDel").onclick = () => { setBoardDeleted([]); render(); };
+      root.insertBefore(rb, listWrap);
+    }
     if (!deliveredAll.length) {
       listWrap.innerHTML = '<div class="empty">전달 완료 항목이 없습니다.</div>';
       return;
@@ -793,13 +814,22 @@ function renderBoard(root) {
           <div class="b-tags"><span class="b-tag">${esc(it.slides || "")}</span><span class="b-tag">전달 ${esc(it.deliveredAt || "")}</span></div>
           <div class="b-title">${esc(it.title)}</div>
           <div class="b-desc">${esc(it.sub || "")}</div>
-          ${it.caption ? `<div class="b-actions"><button class="b-btn" data-cap="1">캡션 복사</button></div>` : ""}
+          <div class="b-actions">
+            ${it.caption ? `<button class="b-btn" data-cap="1">캡션 복사</button>` : ""}
+            <button class="b-btn del" data-del="1">삭제</button>
+          </div>
         </div>
       </div>`;
       const th = c.querySelector(".b-thumb");
       if (th) th.onclick = () => openModal([th.dataset.img], 0);
       const cb = c.querySelector("[data-cap]");
       if (cb) cb.onclick = () => copyText(it.caption, "캡션");
+      c.querySelector("[data-del]").onclick = () => {
+        const next = Array.from(deleted);
+        next.push(it.id);
+        setBoardDeleted(next);
+        render();
+      };
       listWrap.appendChild(c);
     });
   }
