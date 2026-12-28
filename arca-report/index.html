@@ -187,6 +187,19 @@
     cursor: pointer;
   }
   .copy-btn.secondary { background: #fff; color: var(--ink); border-color: var(--line); }
+  .dl-row { display: flex; gap: 6px; margin: 8px 0 6px; flex-wrap: wrap; align-items: center; }
+  .dl-btn {
+    border: 1px solid var(--accent);
+    background: var(--accent);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .dl-btn.secondary { background: #fff; color: var(--ink); border-color: var(--line); }
+  .dl-btn:disabled { opacity: 0.55; cursor: default; }
   .caption-pre {
     white-space: pre-wrap;
     font-size: 11.5px;
@@ -346,6 +359,7 @@
     <button id="prevBtn">이전</button>
     <span id="modalCount">1 / 1</span>
     <button id="nextBtn">다음</button>
+    <button id="modalDlBtn">저장</button>
     <button id="closeBtn">닫기</button>
   </div>
 </div>
@@ -411,6 +425,153 @@ document.getElementById("nextBtn").onclick = () => {
   MODAL_IDX = (MODAL_IDX + 1) % MODAL_SLIDES.length;
   updateModal();
 };
+function triggerDownload(blobOrUrl, filename) {
+  const a = document.createElement("a");
+  if (typeof blobOrUrl === "string") {
+    a.href = blobOrUrl;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  } else {
+    const url = URL.createObjectURL(blobOrUrl);
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+  }
+}
+
+// Minimal dependency-free ZIP builder (store method 0, CRC32) for reliable one-tap downloads
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let i = 0; i < 256; i++) {
+    let c = i;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[i] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function buildZip(entries) {
+  const enc = new TextEncoder();
+  const locals = [];
+  const centrals = [];
+  let offset = 0;
+  for (const { name, data } of entries) {
+    const nb = enc.encode(name);
+    const crc = crc32(data);
+    const len = data.length;
+    const lh = new Uint8Array(30 + nb.length);
+    const lv = new DataView(lh.buffer);
+    lv.setUint32(0, 0x04034b50, true);
+    lv.setUint16(4, 20, true);
+    lv.setUint16(8, 0, true);
+    lv.setUint32(14, crc, true);
+    lv.setUint32(18, len, true);
+    lv.setUint32(22, len, true);
+    lv.setUint16(26, nb.length, true);
+    lh.set(nb, 30);
+    locals.push(lh, data);
+
+    const ch = new Uint8Array(46 + nb.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true);
+    cv.setUint16(4, 20, true);
+    cv.setUint16(6, 20, true);
+    cv.setUint16(10, 0, true);
+    cv.setUint32(16, crc, true);
+    cv.setUint32(20, len, true);
+    cv.setUint32(24, len, true);
+    cv.setUint16(28, nb.length, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nb, 46);
+    centrals.push(ch);
+
+    offset += lh.length + data.length;
+  }
+  let centralSize = 0;
+  for (const c of centrals) centralSize += c.length;
+  const end = new Uint8Array(22);
+  const ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true);
+  ev.setUint16(8, entries.length, true);
+  ev.setUint16(10, entries.length, true);
+  ev.setUint32(12, centralSize, true);
+  ev.setUint32(16, offset, true);
+  return new Blob([...locals, ...centrals, end], { type: "application/zip" });
+}
+
+function safeSlug(s) {
+  return String(s || "arca_slides").replace(/[^a-zA-Z0-9가-힣_-]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "arca_slides";
+}
+
+async function downloadAllZip(item, btn) {
+  const orig = btn.textContent;
+  btn.disabled = true;
+  try {
+    const entries = [];
+    for (let i = 0; i < item.slides.length; i++) {
+      btn.textContent = `묶는 중 (${i+1}/${item.slides.length})`;
+      const res = await fetch(item.slides[i]);
+      if (!res.ok) throw new Error("fetch failed");
+      const buf = new Uint8Array(await res.arrayBuffer());
+      const ext = (item.slides[i].split(".").pop() || "jpg").split("?")[0];
+      entries.push({ name: `${String(i+1).padStart(2,"0")}_slide.${ext}`, data: buf });
+    }
+    if (item.caption) entries.push({ name: "caption.txt", data: new TextEncoder().encode(item.caption) });
+    if (item.pinned_comment) entries.push({ name: "comment_pin.txt", data: new TextEncoder().encode(item.pinned_comment) });
+    if (item.songs && item.songs.length) entries.push({ name: "bgm.txt", data: new TextEncoder().encode(item.songs.join("\n")) });
+    const zipBlob = buildZip(entries);
+    triggerDownload(zipBlob, `${safeSlug(item.id || item.title)}.zip`);
+    toast(`전체 ${item.slides.length}장 + 텍스트 ZIP 저장`);
+  } catch (err) {
+    toast("묶어 저장 실패 — 개별 저장을 이용해 주세요");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = orig;
+  }
+}
+
+async function shareSlides(item, btn) {
+  const orig = btn.textContent;
+  btn.disabled = true;
+  try {
+    const files = [];
+    for (let i = 0; i < item.slides.length; i++) {
+      btn.textContent = `준비 중 (${i+1}/${item.slides.length})`;
+      const res = await fetch(item.slides[i]);
+      const blob = await res.blob();
+      const ext = (item.slides[i].split(".").pop() || "jpg").split("?")[0];
+      files.push(new File([blob], `${String(i+1).padStart(2,"0")}_slide.${ext}`, { type: blob.type || "image/jpeg" }));
+    }
+    if (navigator.canShare && navigator.canShare({ files })) {
+      await navigator.share({ files, title: item.title || "ARCA REPORT" });
+      toast("공유 창이 열렸습니다");
+    } else {
+      await downloadAllZip(item, btn);
+    }
+  } catch (e) {
+    if (e && e.name !== "AbortError") toast("공유 실패 — ZIP 저장을 이용해 주세요");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = orig;
+  }
+}
+
+document.getElementById("modalDlBtn").onclick = () => {
+  const url = MODAL_SLIDES[MODAL_IDX];
+  if (!url) return;
+  const name = url.split("/").pop().split("?")[0] || `slide_${MODAL_IDX+1}.jpg`;
+  triggerDownload(url, name);
+  toast("이미지 저장 요청");
+};
 document.getElementById("closeBtn").onclick = () => document.getElementById("modal").classList.remove("open");
 document.getElementById("modal").onclick = (e) => {
   if (e.target.id === "modal") document.getElementById("modal").classList.remove("open");
@@ -451,6 +612,10 @@ function renderDeliveryCard(item, showScore) {
       <span class="badge">${esc(item.status || "완료")}</span>
     </div>
     ${item.qa_summary ? `<div class="qa-line"><strong>검수 결과:</strong> ${esc(item.qa_summary)}</div>` : ""}
+    <div class="dl-row">
+      <button class="dl-btn" data-act="dl-zip">전체 ${item.slides.length}장 + 텍스트 ZIP 저장</button>
+      <button class="dl-btn secondary" data-act="share-all">갤러리 공유/저장</button>
+    </div>
     <div class="slide-strip">${slidesHtml}</div>
     <div class="section-box">
       <div class="section-head">
@@ -482,6 +647,10 @@ function renderDeliveryCard(item, showScore) {
   wrap.querySelectorAll(".slide-btn").forEach(btn => {
     btn.onclick = () => openModal(item.slides, Number(btn.dataset.idx));
   });
+  const dlZipBtn = wrap.querySelector('[data-act="dl-zip"]');
+  if (dlZipBtn) dlZipBtn.onclick = () => downloadAllZip(item, dlZipBtn);
+  const shareAllBtn = wrap.querySelector('[data-act="share-all"]');
+  if (shareAllBtn) shareAllBtn.onclick = () => shareSlides(item, shareAllBtn);
   wrap.querySelector('[data-act="cap"]').onclick = () => copyText(item.caption || "", "캡션");
   const pinBtn = wrap.querySelector('[data-act="pin"]');
   if (pinBtn) pinBtn.onclick = () => copyText(item.pinned_comment, "고정 댓글");
