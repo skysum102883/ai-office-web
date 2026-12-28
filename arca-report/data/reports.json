@@ -1,6 +1,34 @@
 {
-  "updated_at": "2026-12-29 04:14 KST",
+  "updated_at": "2026-12-29 04:26 KST",
   "deliveries": [
+    {
+      "id": "20261229_06_genshin_tighnari_birthday",
+      "date": "2026-12-29",
+      "time": "04:25",
+      "kind": "cardnews",
+      "version": "v1.0 (미쿠 v2 마스터 템플릿 · 8장 풀 세트 · gate_check PASS)",
+      "title": "『원신』 타이나리 생일 축전 (12월 29일)",
+      "subtitle": "2022~2025 공식 생일 일러스트·생일 굿즈 · 미쿠 v2 단일 템플릿",
+      "status": "검수 통과",
+      "qa_summary": "미쿠 v2 마스터 템플릿 100% 일치 · 8/8장 1080×1350 RGB · md5 12/12 · 오타·금지어 0건 · 해시태그 5/5",
+      "slides": [
+        "assets/20261229_06_genshin_tighnari_birthday/slide_01.jpg",
+        "assets/20261229_06_genshin_tighnari_birthday/slide_02.jpg",
+        "assets/20261229_06_genshin_tighnari_birthday/slide_03.jpg",
+        "assets/20261229_06_genshin_tighnari_birthday/slide_04.jpg",
+        "assets/20261229_06_genshin_tighnari_birthday/slide_05.jpg",
+        "assets/20261229_06_genshin_tighnari_birthday/slide_06.jpg",
+        "assets/20261229_06_genshin_tighnari_birthday/slide_07.jpg",
+        "assets/20261229_06_genshin_tighnari_birthday/slide_08.jpg"
+      ],
+      "caption": "오늘은 원신 타이나리의 생일입니다 🌿🎂\n\n12월 29일, 아비디야 숲의 순찰관 타이나리가 태어난 날입니다.\n원신 공식 엑스(@Genshin_7)는 2022년 첫 생일부터 2025년까지 매년 새로운 생일 일러스트를 공개했습니다.\n\n네 해의 생일 일러스트 중 가장 좋아하는 해는 언제인가요?\n(댓글로 1) 생일 일러스트  2) 생일 굿즈)\n\n── ✦ ──\n\n🎨 타이나리 생일 일러스트 (원신 공식)\n• 2022.12.29 — 첫 생일, 버섯 도감을 정리하던 날\n• 2023.12.29 — 숲속 나무 그늘 아래에서 식물 도감을 펼친 날\n• 2024.12.29 — 표본 책갈피를 만들며 사이노와 함께 쉬어 간 밤\n• 2025.12.29 — 사우마라타 연꽃이 핀 배 위에서\n• 2025.12.29 — 작업실의 밤, 사이노가 엿보는 미니 일러스트\n\n🎁 타이나리 생일 굿즈\n• 상품명 : 운명의 날 시리즈 생일 굿즈 세트\n• 브랜드 : miHoYo\n• 구성 : 캔 배지 1개 (지름 약 58mm) ㆍ 색지 1장 (약 150×150mm) ㆍ 생일 편지 세트\n• 가공 : 캔 배지 감촉 필름 + 금박 ㆍ 색지 무광 금색 테두리 + 뒷면 거치대\n\n🎂 캐릭터 정보\n• 이름 : 타이나리 (Tighnari)\n• 생일 : 12월 29일\n• 소속 : 수메르 ㆍ 간다르바 성곽 (아비디야 숲 순찰관)\n• 호칭 : 신록의 발걸음\n• 원소 : 풀 ㆍ 무기 : 활 ㆍ 성우 : 정의택\n• 등장 : 2022년 8월 24일 (버전 3.0)\n\n📸 출처 : 원신 공식 엑스(@Genshin_7) ㆍ hoyo.global 공식 상품 이미지\n©miHoYo\n\n매일 가장 빠른 피규어ㆍ쿠지 소식, @figure_live_ 팔로우하고 놓치지 마세요 🎂\n\n#원신 #타이나리 #생일축전 #원신캐릭생일축제 #figure_live",
+      "pinned_comment": "📌 오늘은 타이나리 생일 🎂 네 해의 생일 일러스트 중 가장 좋아하는 해는? 댓글로 1) 생일 일러스트  2) 생일 굿즈",
+      "songs": [
+        "Vagrant Wandering — HOYO-MiX",
+        "A Drowsy Sensation — HOYO-MiX",
+        "Rustling of Tender Foliage — HOYO-MiX"
+      ]
+    },
     {
       "id": "20261229_05_nachoneko_angel_petit",
       "date": "2026-12-29",
@@ -243,7 +271,7 @@
       {
         "slot": "03/10",
         "title": "CAPCOM STORE SEOUL 용산 아이파크몰 팝업",
-        "status": "오타 2건 정정 중"
+        "status": "v2.1 사실 확인 정정 중"
       },
       {
         "slot": "04/10",
@@ -256,8 +284,13 @@
         "status": "검수 통과 · 반영 완료"
       },
       {
-        "slot": "06~10/10",
-        "title": "원신 타이나리 생일 · 하루 우라라 넨도로이드 외 3건",
+        "slot": "06/10",
+        "title": "『원신』 타이나리 생일 축전 (12월 29일)",
+        "status": "검수 통과 · 반영 완료"
+      },
+      {
+        "slot": "07~10/10",
+        "title": "우마무스메 하루 우라라 · 유리!!! on ICE 10주년 외 2건",
         "status": "병렬 제작 중"
       }
     ]
