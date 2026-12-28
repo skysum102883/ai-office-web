@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 04:45 KST",
+  "updated_at": "2026-12-29 06:08 KST",
   "deliveries": [
     {
       "id": "20261229_09_satone_swacchao",
@@ -284,13 +284,13 @@
     {
       "id": "20261228_01_hatsune_miku_guide",
       "date": "2026-12-28",
-      "time": "21:14",
+      "time": "06:08",
       "kind": "cardnews",
-      "version": "v2.0 (Photo First 풀블리드 · 8장 풀 세트 · gate_check PASS)",
+      "version": "v3.0 (블랙 클로버·초전자포 F 단일 형식 · 8장 풀 세트 · gate_check PASS)",
       "title": "『하츠네 미쿠』 피규어 도록 — 다섯 개의 미쿠",
-      "subtitle": "Photo First 100% 풀블리드 · 1장=1피규어 · 텍스트 2줄 · 미니멀 Index",
+      "subtitle": "블랙 클로버·초전자포 F 기준 재제작 · 무헤더 풀블리드 · 하단 블랙 그라데이션 · 가운데 정렬",
       "status": "검수 통과",
-      "qa_summary": "Photo First 적용 · gate_check.py exit 0 (6/6 PASS · META 22/22 · md5 11/11) · 8/8장 1080×1350 RGB · 중복 컷 0건 · AI 수식어 제거 · 해시태그 5/5",
+      "qa_summary": "블랙 클로버·초전자포 F 형식 100% 일치 · 8/8장 1080×1350 RGB · md5 11/11 · 오타·금지어 0건",
       "slides": [
         "assets/20261228_01_hatsune_miku_guide/slide_01.jpg",
         "assets/20261228_01_hatsune_miku_guide/slide_02.jpg",
