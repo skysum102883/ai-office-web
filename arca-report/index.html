@@ -512,6 +512,29 @@ function safeSlug(s) {
   return String(s || "arca_slides").replace(/[^a-zA-Z0-9가-힣_-]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "arca_slides";
 }
 
+async function downloadAllPhotos(item, btn) {
+  const orig = btn.textContent;
+  btn.disabled = true;
+  try {
+    const slug = safeSlug(item.id || item.title);
+    for (let i = 0; i < item.slides.length; i++) {
+      btn.textContent = `저장 중 (${i+1}/${item.slides.length})`;
+      const res = await fetch(item.slides[i]);
+      if (!res.ok) throw new Error("fetch failed");
+      const blob = await res.blob();
+      const ext = (item.slides[i].split(".").pop() || "jpg").split("?")[0];
+      triggerDownload(blob, `${slug}_${String(i+1).padStart(2,"0")}.${ext}`);
+      if (i < item.slides.length - 1) await new Promise(r => setTimeout(r, 380));
+    }
+    toast(`사진 ${item.slides.length}장 저장 요청 완료 (갤러리/다운로드 확인)`);
+  } catch (err) {
+    toast("일부 저장 실패 — 사진을 눌러 낱장으로 저장해 주세요");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = orig;
+  }
+}
+
 async function downloadAllZip(item, btn) {
   const orig = btn.textContent;
   btn.disabled = true;
@@ -555,10 +578,10 @@ async function shareSlides(item, btn) {
       await navigator.share({ files, title: item.title || "ARCA REPORT" });
       toast("공유 창이 열렸습니다");
     } else {
-      await downloadAllZip(item, btn);
+      await downloadAllPhotos(item, btn);
     }
   } catch (e) {
-    if (e && e.name !== "AbortError") toast("공유 실패 — ZIP 저장을 이용해 주세요");
+    if (e && e.name !== "AbortError") toast("공유 미지원 — '전체 사진 저장'을 눌러 주세요");
   } finally {
     btn.disabled = false;
     btn.textContent = orig;
@@ -613,8 +636,9 @@ function renderDeliveryCard(item, showScore) {
     </div>
     ${item.qa_summary ? `<div class="qa-line"><strong>검수 결과:</strong> ${esc(item.qa_summary)}</div>` : ""}
     <div class="dl-row">
-      <button class="dl-btn" data-act="dl-zip">전체 ${item.slides.length}장 + 텍스트 ZIP 저장</button>
-      <button class="dl-btn secondary" data-act="share-all">갤러리 공유/저장</button>
+      <button class="dl-btn" data-act="dl-all">전체 ${item.slides.length}장 사진 저장</button>
+      <button class="dl-btn secondary" data-act="share-all">공유 시트</button>
+      <button class="dl-btn secondary" data-act="dl-zip" style="color:#6b7280">ZIP</button>
     </div>
     <div class="slide-strip">${slidesHtml}</div>
     <div class="section-box">
@@ -647,6 +671,8 @@ function renderDeliveryCard(item, showScore) {
   wrap.querySelectorAll(".slide-btn").forEach(btn => {
     btn.onclick = () => openModal(item.slides, Number(btn.dataset.idx));
   });
+  const dlAllBtn = wrap.querySelector('[data-act="dl-all"]');
+  if (dlAllBtn) dlAllBtn.onclick = () => downloadAllPhotos(item, dlAllBtn);
   const dlZipBtn = wrap.querySelector('[data-act="dl-zip"]');
   if (dlZipBtn) dlZipBtn.onclick = () => downloadAllZip(item, dlZipBtn);
   const shareAllBtn = wrap.querySelector('[data-act="share-all"]');
