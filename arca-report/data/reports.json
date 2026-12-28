@@ -1,6 +1,34 @@
 {
-  "updated_at": "2026-12-29 04:36 KST",
+  "updated_at": "2026-12-29 04:45 KST",
   "deliveries": [
+    {
+      "id": "20261229_09_satone_swacchao",
+      "date": "2026-12-29",
+      "time": "04:44",
+      "kind": "cardnews",
+      "version": "v1.0 (미쿠 v2 마스터 템플릿 · 8장 풀 세트 · gate_check PASS)",
+      "title": "『Chill with You : Lo-Fi Story』 POP UP PARADE Swacchao! 사토네 L size",
+      "subtitle": "굿스마일컴퍼니 · 2027년 7월 발매 예정 · 국내 예약 진행 중 · 미쿠 v2 템플릿",
+      "status": "검수 통과",
+      "qa_summary": "미쿠 v2 마스터 템플릿 100% 일치 · 8/8장 1080×1350 RGB · md5 12/12 · 오타·금지어 0건 · 해시태그 5/5",
+      "slides": [
+        "assets/20261229_09_satone_swacchao/slide_01.jpg",
+        "assets/20261229_09_satone_swacchao/slide_02.jpg",
+        "assets/20261229_09_satone_swacchao/slide_03.jpg",
+        "assets/20261229_09_satone_swacchao/slide_04.jpg",
+        "assets/20261229_09_satone_swacchao/slide_05.jpg",
+        "assets/20261229_09_satone_swacchao/slide_06.jpg",
+        "assets/20261229_09_satone_swacchao/slide_07.jpg",
+        "assets/20261229_09_satone_swacchao/slide_08.jpg"
+      ],
+      "caption": "『Chill with You : Lo-Fi Story』의 사토네가 POP UP PARADE Swacchao! L size로 나옵니다 ⭐\n\n굿스마일컴퍼니가 2026년 12월 25일 예약을 시작한 신작으로, 2027년 7월 발매 예정입니다.\n어디에든 앉혀서 장식할 수 있는 Swacchao! 시리즈에서 전고 약 210mm의 L size로 출시됩니다.\n붉은 테 안경과 루즈핏 집업, 책 위에 앉은 컷과 스튜디오 컷까지 공식 실물 사진으로 담았습니다.\n\n책 위 사토네와 스튜디오 사토네, 어느 쪽이 더 마음에 드시나요?\n(댓글로 1) 책 위  2) 스튜디오)\n\n── ✦ ──\n\n📦 상품 정보\n\n• 상품명 : POP UP PARADE Swacchao! 사토네 L size\n• 작품 : Chill with You : Lo-Fi Story\n• 메이커 : 굿스마일컴퍼니\n• 원형 제작 : 모치도키(Pawretta)\n• 사양 : 플라스틱 도색 완성품 ㆍ 논스케일\n• 크기 : 전고 약 210mm\n• 구성 : 피규어 본체 ㆍ 사진의 아크릴 큐브는 미포함\n\n🎯 발매 ㆍ 예약 정보\n\n• 발매 : 2027년 7월 예정\n• 공개 : 2026년 9월 9일 원형 첫 공개 ㆍ 2026년 12월 25일 예약 시작\n• 예약 접수 : 2026년 12월 25일 ~ 2027년 1월 19일 23:59 (공식 스토어 기준 ㆍ 판매처별 상이)\n• 국내 : 굿스마일코리아 공식 스토어 판매 목록 등록 ㆍ 국내 예약 마감은 2027년 1월 17일~19일 판매처별 상이 ㆍ 국내 입고는 2027년 7~9월 안내\n• 공식 페이지 : goodsmile.com/ja/product/1144963\n\n📸 출처 : 굿스마일컴퍼니 공식 상품 페이지 ㆍ 전격 하비웹 (2026.12.25)\n©Nestopi Inc.\n\n매일 가장 빠른 피규어ㆍ쿠지 소식, @figure_live_ 팔로우하고 놓치지 마세요 ⭐\n\n#사토네 #ChillwithYou #팝업퍼레이드 #굿스마일컴퍼니 #figure_live",
+      "pinned_comment": "📌 책 위 사토네와 스튜디오 사토네, 어느 쪽이 더 마음에 드시나요? 댓글로 1) 책 위  2) 스튜디오",
+      "songs": [
+        "ReverieOfSatone — Nestopi Inc.",
+        "Still Air — Nestopi Inc.",
+        "Between The Pages — Nestopi Inc."
+      ]
+    },
     {
       "id": "20261229_10_elaina_bloom_fnex",
       "date": "2026-12-29",
@@ -412,15 +440,16 @@
       },
       {
         "slot": "09/10",
-        "title": "마지막 1건 마무리 제작 중",
-        "status": "제작 중"
+        "title": "『Chill with You : Lo-Fi Story』 사토네 Swacchao! L size",
+        "status": "검수 통과 · 반영 완료"
       },
       {
         "slot": "10/10",
         "title": "『마녀의 여행』 이레이나 블룸 ver. 1/7 (후류 F:NEX)",
         "status": "검수 통과 · 반영 완료"
       }
-    ]
+    ],
+    "status": "전량 완주 (11/11 세트 통과 · 28분 조기 완료)"
   },
   "reports": [
     {
