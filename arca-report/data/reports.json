@@ -1,6 +1,34 @@
 {
-  "updated_at": "2026-12-29 01:52 KST",
+  "updated_at": "2026-12-29 04:05 KST",
   "deliveries": [
+    {
+      "id": "20261229_01_psychopass_providence_fnex",
+      "date": "2026-12-29",
+      "time": "02:18",
+      "kind": "cardnews",
+      "version": "v1.0 (미쿠 v2 마스터 템플릿 · 8장 풀 세트 · gate_check PASS)",
+      "title": "『극장판 PSYCHO-PASS PROVIDENCE』 아카네 & 코가미 1/7",
+      "subtitle": "후류 F:NEX 공식 실물 · 1장=1컷 풀블리드 · 미쿠 v2 단일 템플릿",
+      "status": "검수 통과",
+      "qa_summary": "미쿠 v2 마스터 템플릿 100% 일치 · 후류 F:NEX 고화질 풀블리드 · gate_check.py exit 0 · 8/8장 1080×1350 RGB · 중복·오타·금지어 0건 · 해시태그 5/5",
+      "slides": [
+        "assets/20261229_01_psychopass_providence_fnex/slide_01.jpg",
+        "assets/20261229_01_psychopass_providence_fnex/slide_02.jpg",
+        "assets/20261229_01_psychopass_providence_fnex/slide_03.jpg",
+        "assets/20261229_01_psychopass_providence_fnex/slide_04.jpg",
+        "assets/20261229_01_psychopass_providence_fnex/slide_05.jpg",
+        "assets/20261229_01_psychopass_providence_fnex/slide_06.jpg",
+        "assets/20261229_01_psychopass_providence_fnex/slide_07.jpg",
+        "assets/20261229_01_psychopass_providence_fnex/slide_08.jpg"
+      ],
+      "caption": "츠네모리 아카네와 코가미 신야가 한 소파에 나란히 앉았습니다 ❄️\n\n후류의 하이퀄리티 호비 브랜드 F:NEX에서 『극장판 PSYCHO-PASS PROVIDENCE』의 두 사람을 1/7 스케일로 입체화했습니다.\n턱을 괴고 앉은 아카네, 다리를 꼬고 담배를 든 코가미. 후류 오리지널 포즈로 완성한 한 쌍입니다.\n\n아카네와 코가미, 먼저 담고 싶은 쪽은? (댓글로 1) 아카네 2) 코가미)\n\n── ✦ ──\n\n📦 상품 정보\n• 상품명 : 츠네모리 아카네 ㆍ 코가미 신야 1/7 스케일 피규어\n• 브랜드 : F:NEX (후류)\n• 스케일 : 1/7 ㆍ 전고 약 180mm (대좌 포함)\n• 재질 : 플라스틱\n• 원형 : 모와노 ㆍ 채색 : 히노키야 ㆍ 촬영 : Vaistar studio\n• 예약 기간 : 2026년 12월 25일 10시 ~ 2027년 2월 19일 23시 59분 (JST)\n• 발송 예정 : 2027년 9월\n• 포인트 : 소파에 나란히 앉은 후류 오리지널 포즈 ㆍ 머리카락 흐름과 의상 주름을 정밀하게 조형 ㆍ 두 사람 왼손의 디바이스, 코가미의 총과 담배 디자인까지 재현\n\n🎯 작품 정보\n• 작품 : 극장판 PSYCHO-PASS PROVIDENCE\n• 제조 ㆍ 판매 : 후류(FuRyu) ㆍ F:NEX\n• 최초 공개 : 2026년 12월 25일 10시 (JST)\n• 국내 정보 : 미발표\n• 예약처 : FURYU HOBBY MALL 외 주요 호비 숍\n\n📸 출처 : 후류 F:NEX 공식 상품 페이지 (furyu-hm.com/products/fnx-t2yqzufv) ㆍ 전격 하비웹\n©サイコパス製作委員会\n\n매일 가장 빠른 피규어ㆍ쿠지 소식, @figure_live_ 팔로우하고 놓치지 마세요 🎬\n\n#사이코패스 #PSYCHOPASS #프로비던스 #FNEX #figure_live",
+      "pinned_comment": "📌 아카네와 코가미, 먼저 담고 싶은 쪽은? 댓글로 1) 아카네 2) 코가미",
+      "songs": [
+        "Alexithymia Spare — Ling Tosite Sigure",
+        "Toujisha — EGOIST",
+        "abnormalize — Ling Tosite Sigure"
+      ]
+    },
     {
       "id": "20261228_01_hatsune_miku_guide",
       "date": "2026-12-28",
@@ -31,14 +59,14 @@
     },
     {
       "id": "20261228_02_frieren_lineup_compare",
-      "date": "2026-12-28",
-      "time": "21:26",
+      "date": "2026-12-29",
+      "time": "02:21",
       "kind": "cardnews",
-      "version": "v2.0 (Photo First TOP 5 · 8장 풀 세트 · gate_check PASS)",
+      "version": "v2.1 (미쿠 v2 마스터 템플릿 통일 · 8장 풀 세트 · gate_check PASS)",
       "title": "『장송의 프리렌』 인기·화제 피규어 TOP 5",
-      "subtitle": "재판·재등장 이력 기준 TOP 5 · 1장=1피규어 풀블리드 · 미니멀 Index",
+      "subtitle": "미쿠 v2 마스터 템플릿 통일 · 재판·재등장 기준 TOP 5 · 1장=1피규어 풀블리드",
       "status": "검수 통과",
-      "qa_summary": "Photo First 적용 · 2×2/회색 3박스 전면 제거 · gate_check.py exit 0 (6/6 PASS · META 22/22 · md5 11/11) · 8/8장 1080×1350 RGB · 해시태그 5/5",
+      "qa_summary": "미쿠 v2 마스터 템플릿 100% 통일(작은 번호·좌상단 단독 헤더·배경 톤별 스크림) · gate_check.py exit 0 · 8/8장 1080×1350 RGB · 해시태그 5/5",
       "slides": [
         "assets/20261228_02_frieren_lineup_compare/slide_01.jpg",
         "assets/20261228_02_frieren_lineup_compare/slide_02.jpg",
@@ -117,7 +145,28 @@
   "dawn_batch": {
     "schedule": "매일 02:00 착수 → 06:00 KST 전 10건 납품 (건당 10점 · 총 100점 평가)",
     "next_run": "2026-12-29 02:00 KST",
-    "items": []
+    "items": [
+      {
+        "slot": "01/10",
+        "title": "PSYCHO-PASS PROVIDENCE 아카네 & 코가미 1/7 (후류 F:NEX)",
+        "status": "검수 통과 · 반영 완료"
+      },
+      {
+        "slot": "02/10",
+        "title": "이치방쿠지 드래곤볼 Fantastic Adventure 3 한국 D-1",
+        "status": "크레딧 충전 대기 (재렌더)"
+      },
+      {
+        "slot": "03/10",
+        "title": "CAPCOM STORE SEOUL 용산 아이파크몰 팝업",
+        "status": "오타 2건 정정 대기 (통반자→동반자, 다이잇→다이컷)"
+      },
+      {
+        "slot": "04~10/10",
+        "title": "커비 POP UP PARADE SP 외 6건",
+        "status": "크레딧 소진 안전 중단 (재개 대기)"
+      }
+    ]
   },
   "reports": [
     {
