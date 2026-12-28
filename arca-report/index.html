@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>ARCA REPORT — 납품 · 보고함</title>
+<style>
+  :root {
+    --bg: #f6f7f9;
+    --card: #ffffff;
+    --ink: #111827;
+    --muted: #6b7280;
+    --line: #e5e7eb;
+    --accent: #b91c1c;
+    --accent-soft: #fef2f2;
+    --ok: #047857;
+    --ok-soft: #ecfdf5;
+    --radius: 16px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+    line-height: 1.5;
+    padding-bottom: 48px;
+  }
+  header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgba(255,255,255,0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+    padding: 14px 16px 10px;
+  }
+  .brand-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 960px;
+    margin: 0 auto 10px;
+  }
+  .brand {
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .brand-dot {
+    width: 10px; height: 10px; border-radius: 99px; background: var(--accent);
+  }
+  .top-links { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+  .pill-link {
+    text-decoration: none;
+    color: var(--ink);
+    background: var(--bg);
+    border: 1px solid var(--line);
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-weight: 600;
+  }
+  nav.tabs {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    max-width: 960px;
+    margin: 0 auto;
+    scrollbar-width: none;
+  }
+  nav.tabs::-webkit-scrollbar { display: none; }
+  nav.tabs button {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  nav.tabs button.active {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  main { max-width: 960px; margin: 16px auto; padding: 0 14px; }
+  .meta-bar {
+    font-size: 12px;
+    color: var(--muted);
+    margin: 0 2px 12px;
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+  .card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: var(--ok-soft);
+    color: var(--ok);
+    white-space: nowrap;
+  }
+  .badge.accent { background: var(--accent-soft); color: var(--accent); }
+  .title { font-size: 17px; font-weight: 800; letter-spacing: -0.02em; margin: 2px 0 4px; }
+  .subtitle { font-size: 13px; color: var(--muted); margin: 0; }
+  .qa-line {
+    font-size: 12px;
+    color: #374151;
+    background: #f9fafb;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 10px;
+    margin: 10px 0 12px;
+  }
+  .slide-strip {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 8px;
+    margin: 10px 0 14px;
+  }
+  .slide-btn {
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+    background: #f3f4f6;
+    cursor: pointer;
+    position: relative;
+    aspect-ratio: 4 / 5;
+  }
+  .slide-btn img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .slide-num {
+    position: absolute;
+    left: 6px; top: 6px;
+    background: rgba(17,24,39,0.78);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .section-box {
+    border-top: 1px solid var(--line);
+    padding-top: 12px;
+    margin-top: 12px;
+  }
+  .section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .copy-btn {
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 11px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .copy-btn.secondary { background: #fff; color: var(--ink); border-color: var(--line); }
+  .caption-pre {
+    white-space: pre-wrap;
+    font-size: 13px;
+    background: #f9fafb;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    margin: 0;
+    max-height: 280px;
+    overflow-y: auto;
+    color: #1f2937;
+  }
+  .song-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+  .song-item {
+    display: flex; justify-content: space-between; align-items: center;
+    background: #f9fafb; border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 10px; font-size: 13px;
+  }
+  .score-box {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: var(--accent-soft);
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    padding: 10px 12px;
+    margin-top: 12px;
+  }
+  .score-box input[type="range"] { flex: 1; min-width: 140px; accent-color: var(--accent); }
+  .score-val { font-weight: 800; color: var(--accent); min-width: 58px; text-align: right; }
+  .memo-input {
+    width: 100%; border: 1px solid var(--line); border-radius: 8px;
+    padding: 8px 10px; font-size: 13px; margin-top: 6px;
+  }
+  .report-list { margin: 8px 0 0; padding-left: 18px; font-size: 13px; color: #374151; }
+  .report-list li { margin-bottom: 4px; }
+  .rule-item { display: flex; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--line); }
+  .rule-item:last-child { border-bottom: none; padding-bottom: 2px; }
+  .rule-no {
+    width: 26px; height: 26px; border-radius: 8px; flex-shrink: 0;
+    background: var(--ink); color: #fff; font-weight: 800; font-size: 13px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .empty {
+    text-align: center; padding: 36px 16px; color: var(--muted); font-size: 14px;
+    background: #fff; border: 1px dashed var(--line); border-radius: var(--radius);
+  }
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    background: var(--ink); color: #fff; font-size: 13px; font-weight: 700;
+    padding: 9px 16px; border-radius: 999px; opacity: 0; pointer-events: none;
+    transition: opacity 0.18s; z-index: 60;
+  }
+  .toast.show { opacity: 1; }
+  /* Lightbox */
+  .modal {
+    position: fixed; inset: 0; background: rgba(0,0,0,0.92); z-index: 50;
+    display: none; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal.open { display: flex; }
+  .modal img { max-width: 100%; max-height: 78vh; border-radius: 8px; }
+  .modal-bar {
+    display: flex; gap: 12px; margin-top: 14px; align-items: center; color: #fff; font-size: 13px;
+  }
+  .modal-bar button {
+    background: rgba(255,255,255,0.16); color: #fff; border: 1px solid rgba(255,255,255,0.28);
+    border-radius: 999px; padding: 8px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  a.inline-link { color: var(--accent); word-break: break-all; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand-row">
+    <div class="brand"><span class="brand-dot"></span>ARCA REPORT</div>
+    <div class="top-links">
+      <a class="pill-link" href="../figure-portal/">ARCA FIGURE</a>
+    </div>
+  </div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="deliveries" class="active">납품함</button>
+    <button data-tab="dawn">새벽 10건 평가</button>
+    <button data-tab="reports">정기 보고</button>
+    <button data-tab="rules">검수 기준</button>
+  </nav>
+</header>
+
+<main>
+  <div class="meta-bar">
+    <span id="updatedAt">불러오는 중...</span>
+    <span>채팅방은 긴급건 전용 · 납품·보고 통합 창구</span>
+  </div>
+  <div id="content"></div>
+</main>
+
+<div class="modal" id="modal">
+  <img id="modalImg" src="" alt="" />
+  <div class="modal-bar">
+    <button id="prevBtn">이전</button>
+    <span id="modalCount">1 / 1</span>
+    <button id="nextBtn">다음</button>
+    <button id="closeBtn">닫기</button>
+  </div>
+</div>
+<div class="toast" id="toast">복사되었습니다</div>
+
+<script>
+let DATA = null;
+let ACTIVE_TAB = "deliveries";
+let MODAL_SLIDES = [];
+let MODAL_IDX = 0;
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 1600);
+}
+
+async function copyText(text, label) {
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(label + " 복사 완료");
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+    toast(label + " 복사 완료");
+  }
+}
+
+function linkify(s) {
+  return s.replace(/(https?:\/\/[^\s)]+)/g, '<a class="inline-link" href="$1" target="_blank" rel="noopener">$1</a>');
+}
+
+function esc(s) {
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function openModal(slides, idx) {
+  MODAL_SLIDES = slides;
+  MODAL_IDX = idx;
+  updateModal();
+  document.getElementById("modal").classList.add("open");
+}
+
+function updateModal() {
+  document.getElementById("modalImg").src = MODAL_SLIDES[MODAL_IDX];
+  document.getElementById("modalCount").textContent = (MODAL_IDX + 1) + " / " + MODAL_SLIDES.length;
+}
+
+document.getElementById("prevBtn").onclick = () => {
+  MODAL_IDX = (MODAL_IDX - 1 + MODAL_SLIDES.length) % MODAL_SLIDES.length;
+  updateModal();
+};
+document.getElementById("nextBtn").onclick = () => {
+  MODAL_IDX = (MODAL_IDX + 1) % MODAL_SLIDES.length;
+  updateModal();
+};
+document.getElementById("closeBtn").onclick = () => document.getElementById("modal").classList.remove("open");
+document.getElementById("modal").onclick = (e) => {
+  if (e.target.id === "modal") document.getElementById("modal").classList.remove("open");
+};
+
+function getScore(id) {
+  const v = localStorage.getItem("arca_score_" + id);
+  return v === null ? 8 : Number(v);
+}
+function getMemo(id) {
+  return localStorage.getItem("arca_memo_" + id) || "";
+}
+
+function renderDeliveryCard(item, showScore) {
+  const wrap = document.createElement("article");
+  wrap.className = "card";
+  const slidesHtml = item.slides.map((s, i) => `
+    <button class="slide-btn" data-idx="${i}">
+      <img src="${s}" loading="lazy" alt="슬라이드 ${i+1}" />
+      <span class="slide-num">${i+1}/${item.slides.length}</span>
+    </button>
+  `).join("");
+  const songsHtml = (item.songs || []).map(song => `
+    <li class="song-item">
+      <span>${esc(song)}</span>
+      <button class="copy-btn secondary" data-song="${esc(song)}">복사</button>
+    </li>
+  `).join("");
+  const scoreVal = getScore(item.id);
+  const memoVal = getMemo(item.id);
+  wrap.innerHTML = `
+    <div class="card-head">
+      <div>
+        <div class="subtitle">${esc(item.date)} ${esc(item.time)} · ${esc(item.version || "")}</div>
+        <h2 class="title">${esc(item.title)}</h2>
+        <p class="subtitle">${esc(item.subtitle || "")}</p>
+      </div>
+      <span class="badge">${esc(item.status || "완료")}</span>
+    </div>
+    ${item.qa_summary ? `<div class="qa-line"><strong>검수 결과:</strong> ${esc(item.qa_summary)}</div>` : ""}
+    <div class="slide-strip">${slidesHtml}</div>
+    <div class="section-box">
+      <div class="section-head">
+        <span>캡션 (순수 복붙용)</span>
+        <button class="copy-btn" data-act="cap">캡션 복사</button>
+      </div>
+      <pre class="caption-pre">${esc(item.caption || "")}</pre>
+    </div>
+    ${item.pinned_comment ? `
+    <div class="section-box">
+      <div class="section-head">
+        <span>고정 댓글</span>
+        <button class="copy-btn secondary" data-act="pin">고정 댓글 복사</button>
+      </div>
+      <div class="qa-line" style="margin:0">${esc(item.pinned_comment)}</div>
+    </div>` : ""}
+    <div class="section-box">
+      <div class="section-head"><span>추천 음원</span></div>
+      <ul class="song-list">${songsHtml}</ul>
+    </div>
+    ${showScore ? `
+    <div class="score-box">
+      <strong>평가 (10점 만점)</strong>
+      <input type="range" min="0" max="10" step="1" value="${scoreVal}" data-score="${item.id}" />
+      <span class="score-val" id="sv_${item.id}">${scoreVal} / 10</span>
+      <input class="memo-input" type="text" placeholder="수정 포인트 / 총평 메모 (자동 저장)" value="${esc(memoVal)}" data-memo="${item.id}" />
+    </div>` : ""}
+  `;
+  wrap.querySelectorAll(".slide-btn").forEach(btn => {
+    btn.onclick = () => openModal(item.slides, Number(btn.dataset.idx));
+  });
+  wrap.querySelector('[data-act="cap"]').onclick = () => copyText(item.caption || "", "캡션");
+  const pinBtn = wrap.querySelector('[data-act="pin"]');
+  if (pinBtn) pinBtn.onclick = () => copyText(item.pinned_comment, "고정 댓글");
+  wrap.querySelectorAll("[data-song]").forEach(btn => {
+    btn.onclick = () => copyText(btn.dataset.song, "곡명");
+  });
+  const slider = wrap.querySelector("[data-score]");
+  if (slider) {
+    slider.oninput = () => {
+      localStorage.setItem("arca_score_" + item.id, slider.value);
+      document.getElementById("sv_" + item.id).textContent = slider.value + " / 10";
+      updateTotalScore();
+    };
+  }
+  const memo = wrap.querySelector("[data-memo]");
+  if (memo) {
+    memo.oninput = () => localStorage.setItem("arca_memo_" + item.id, memo.value);
+  }
+  return wrap;
+}
+
+function updateTotalScore() {
+  const el = document.getElementById("dawnTotal");
+  if (!el || !DATA?.dawn_batch?.items?.length) return;
+  const sum = DATA.dawn_batch.items.reduce((a, it) => a + getScore(it.id), 0);
+  el.textContent = sum + " / " + (DATA.dawn_batch.items.length * 10);
+}
+
+function render() {
+  const root = document.getElementById("content");
+  root.innerHTML = "";
+  if (ACTIVE_TAB === "deliveries") {
+    if (!DATA.deliveries.length) {
+      root.innerHTML = '<div class="empty">아직 납품된 세트가 없습니다.</div>';
+      return;
+    }
+    DATA.deliveries.forEach(item => root.appendChild(renderDeliveryCard(item, false)));
+  } else if (ACTIVE_TAB === "dawn") {
+    const head = document.createElement("div");
+    head.className = "card";
+    head.innerHTML = `
+      <div class="card-head">
+        <div>
+          <span class="badge accent">매일 자동 루틴</span>
+          <h2 class="title" style="margin-top:6px">새벽 카드뉴스 10건 · 100점 평가</h2>
+          <p class="subtitle">${esc(DATA.dawn_batch.schedule)}<br/>다음 제작: ${esc(DATA.dawn_batch.next_run)}</p>
+        </div>
+        <div style="text-align:right">
+          <div class="subtitle">합계</div>
+          <div style="font-size:20px;font-weight:800;color:var(--accent)" id="dawnTotal">-</div>
+        </div>
+      </div>`;
+    root.appendChild(head);
+    if (!DATA.dawn_batch.items.length) {
+      const em = document.createElement("div");
+      em.className = "empty";
+      em.textContent = "첫 회차(2026-12-29 02:00 착수 → 06:00 전 납품) 대기 중입니다. 올라오면 건당 10점 슬라이더와 메모가 여기에 표시됩니다.";
+      root.appendChild(em);
+    } else {
+      DATA.dawn_batch.items.forEach(item => root.appendChild(renderDeliveryCard(item, true)));
+      updateTotalScore();
+    }
+  } else if (ACTIVE_TAB === "reports") {
+    DATA.reports.forEach(r => {
+      const c = document.createElement("article");
+      c.className = "card";
+      c.innerHTML = `
+        <div class="card-head">
+          <div>
+            <span class="badge">${esc(r.category)}</span>
+            <h2 class="title" style="margin-top:6px">${esc(r.title)}</h2>
+            <p class="subtitle">${esc(r.date)} ${esc(r.time)} · ${esc(r.summary)}</p>
+          </div>
+        </div>
+        <ul class="report-list">${(r.details || []).map(d => `<li>${linkify(esc(d))}</li>`).join("")}</ul>`;
+      root.appendChild(c);
+    });
+  } else if (ACTIVE_TAB === "rules") {
+    const c = document.createElement("article");
+    c.className = "card";
+    c.innerHTML = `<h2 class="title" style="margin-bottom:8px">재발 방지 7대 검수 기준</h2>` +
+      DATA.qa_rules.map(r => `
+        <div class="rule-item">
+          <div class="rule-no">${r.no}</div>
+          <div><strong>${esc(r.title)}</strong><div class="subtitle" style="margin-top:2px">${esc(r.desc)}</div></div>
+        </div>`).join("");
+    root.appendChild(c);
+  }
+}
+
+document.querySelectorAll("#tabs button").forEach(btn => {
+  btn.onclick = () => {
+    document.querySelectorAll("#tabs button").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    ACTIVE_TAB = btn.dataset.tab;
+    render();
+  };
+});
+
+fetch("data/reports.json?t=" + Date.now())
+  .then(r => r.json())
+  .then(d => {
+    DATA = d;
+    document.getElementById("updatedAt").textContent = "최근 갱신 " + d.updated_at;
+    render();
+  })
+  .catch(() => {
+    document.getElementById("content").innerHTML = '<div class="empty">데이터를 불러오지 못했습니다.</div>';
+  });
+</script>
+</body>
+</html>
