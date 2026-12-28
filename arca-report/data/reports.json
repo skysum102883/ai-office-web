@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-28 20:53 KST",
+  "updated_at": "2026-12-28 20:57 KST",
   "deliveries": [
     {
       "id": "20261228_01_hatsune_miku_guide",
@@ -55,34 +55,6 @@
         "Yuusha — YOASOBI",
         "Anytime Anywhere — milet",
         "lulu. — Mrs. GREEN APPLE"
-      ]
-    },
-    {
-      "id": "20261228_03_jujutsu_domain_expansion",
-      "date": "2026-12-28",
-      "time": "20:48",
-      "kind": "cardnews",
-      "version": "v1.0 (8장 풀 세트 · gate_check 7/7 PASS)",
-      "title": "『주술회전』 핵심 영역 전개 정리",
-      "subtitle": "무량공처 · 복마어주자 · 감합암예정 · 자폐원돈과 · 개관철위산 5종",
-      "status": "검수 통과",
-      "qa_summary": "gate_check.py 7/7 PASS · 8/8장 1080×1350 RGB · 작은 고딕 정자체 · 다크 인디고/크림슨 대비 · 금지어/한자/일본어/#4ADE80 0건 · 해시태그 5/5",
-      "slides": [
-        "assets/20261228_03_jujutsu_domain_expansion/slide_01.jpg",
-        "assets/20261228_03_jujutsu_domain_expansion/slide_02.jpg",
-        "assets/20261228_03_jujutsu_domain_expansion/slide_03.jpg",
-        "assets/20261228_03_jujutsu_domain_expansion/slide_04.jpg",
-        "assets/20261228_03_jujutsu_domain_expansion/slide_05.jpg",
-        "assets/20261228_03_jujutsu_domain_expansion/slide_06.jpg",
-        "assets/20261228_03_jujutsu_domain_expansion/slide_07.jpg",
-        "assets/20261228_03_jujutsu_domain_expansion/slide_08.jpg"
-      ],
-      "caption": "주술회전 팬들이 꼽는 핵심 영역 전개 5종을 정리했습니다 ⚔️\n\n무량공처부터 복마어주자, 감합암예정, 자폐원돈과, 개관철위산까지.\n누가 펼치고, 결계는 어떤 형태이며, 무엇이 반드시 적중하는지 한눈에 보세요.\n\n무량공처 vs 복마어주자, 어느 쪽? (댓글로 1) 무량공처 2) 복마어주자)\n\n── ✦ ──\n\n🎯 영역 전개란?\n• 생득영역에 술식을 부여해 주력으로 현실에 구축하는 술식의 최종 단계\n• 영역 안에서 발동한 술식은 반드시 적중 ㆍ 시전자 본인의 능력도 상승\n• 막대한 주력을 소모하고, 사용 직후 술식이 타 버려 한동안 쓰기 어렵습니다\n\n⚔️ 핵심 영역 전개 5종\n• 무량공처 : 고죠 사토루 ㆍ 닫힌 결계 ㆍ 무한한 정보가 쏟아져 사고와 행동이 멈춥니다 ㆍ 손인 제석천인\n• 복마어주자 : 료멘 스쿠나 ㆍ 결계를 닫지 않는 개방형 ㆍ 최대 반경 약 200m ㆍ 무생물에는 해, 주력이 있는 대상에는 발 ㆍ 손인 염마천인\n• 감합암예정 : 후시구로 메구미 ㆍ 미완성 영역 ㆍ 필중 효과 없음 ㆍ 그림자에서 식신을 무한히 불러냅니다 ㆍ 손인 약사여래인\n• 자폐원돈과 : 마히토 ㆍ 닫힌 결계 ㆍ 무수한 손과 팔 ㆍ 무위전변이 필중 ㆍ 영역 안의 영혼을 직접 간섭합니다 ㆍ 손인 미륵보살인 ㆍ 공작명왕인\n• 개관철위산 : 죠고 ㆍ 닫힌 결계 ㆍ 용암 지대의 화염 영역 ㆍ 들어오는 것만으로 타 버립니다 ㆍ 손인 대흑천인\n\n📺 작품 정보\n• 원작 : 아쿠타미 게게 『주술회전』 (주간 소년 점프 연재)\n• TV 애니메이션 : 1기 2020~2021 ㆍ 2기 「회옥ㆍ옥절」 「시부야 사변」 2023 ㆍ 3기 「사멸회유」 전편 2026 ㆍ 4기 2027년 10월 방송 예정\n\n📸 출처 : TV 애니메이션 『주술회전』 공식 사이트(jujutsukaisen.jp) ㆍ 애니메이트 타임즈\n©芥見下々／集英社・呪術廻戦製作委員会\n\n매일 가장 빠른 피규어ㆍ쿠지 소식, @figure_live_ 팔로우하고 놓치지 마세요 ⚔️\n\n#주술회전 #영역전개 #무량공처 #복마어주자 #figure_live",
-      "pinned_comment": "📌 무량공처 vs 복마어주자, 어느 쪽? 댓글로 1) 무량공처 2) 복마어주자 ⚔️",
-      "songs": [
-        "Kaikai Kitan — Eve",
-        "SPECIALZ — King Gnu",
-        "Ao no Sumika — Tatsuya Kitani"
       ]
     },
     {
