@@ -256,6 +256,63 @@
     border-radius: 999px; padding: 8px 16px; font-size: 13px; font-weight: 700; cursor: pointer;
   }
   a.inline-link { color: var(--accent); word-break: break-all; }
+  /* Insta Board */
+  .b-stats { display: flex; gap: 6px; margin-bottom: 10px; flex-wrap: wrap; }
+  .b-seg {
+    flex: 1; min-width: 80px; text-align: center;
+    border: 1px solid var(--line); background: #fff; color: var(--muted);
+    border-radius: 9px; padding: 7px 6px; font-size: 11.5px; font-weight: 700; cursor: pointer;
+  }
+  .b-seg.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .b-seg b { margin-left: 3px; font-weight: 800; }
+  .b-toolbar { display: flex; gap: 6px; margin-bottom: 8px; align-items: center; }
+  .b-search {
+    flex: 1; min-width: 0; border: 1px solid var(--line); background: #fff;
+    border-radius: 8px; padding: 7px 10px; font-size: 12px; outline: none;
+  }
+  .b-cats { display: flex; gap: 4px; overflow-x: auto; margin-bottom: 8px; scrollbar-width: none; }
+  .b-cats::-webkit-scrollbar { display: none; }
+  .b-cat {
+    border: 1px solid var(--line); background: #fff; color: var(--muted);
+    border-radius: 999px; padding: 4px 10px; font-size: 11px; font-weight: 700;
+    cursor: pointer; white-space: nowrap;
+  }
+  .b-cat.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .b-copybar {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    background: #fff; border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 10px; margin-bottom: 10px; font-size: 11.5px;
+  }
+  .b-item { display: flex; gap: 10px; align-items: flex-start; }
+  .b-thumb {
+    width: 78px; height: 78px; flex-shrink: 0; border-radius: 8px;
+    overflow: hidden; background: #f3f4f6; border: 1px solid var(--line); cursor: pointer;
+  }
+  .b-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .b-body { flex: 1; min-width: 0; }
+  .b-tags { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; margin-bottom: 3px; }
+  .b-tag {
+    font-size: 10px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+    background: #f3f4f6; color: #374151;
+  }
+  .b-tag.pri { background: var(--accent-soft); color: var(--accent); }
+  .b-title { font-size: 12.5px; font-weight: 800; line-height: 1.35; margin: 0 0 3px; }
+  .b-desc { font-size: 11px; color: var(--muted); line-height: 1.45; margin: 0 0 4px; }
+  .b-pop { font-size: 11px; color: #374151; background: #f9fafb; border-radius: 6px; padding: 4px 7px; margin: 4px 0; line-height: 1.4; }
+  .b-meta { font-size: 10.5px; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .b-actions { display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+  .b-btn {
+    border: 1px solid var(--line); background: #fff; color: var(--ink);
+    font-size: 10.5px; font-weight: 700; padding: 4px 9px; border-radius: 6px; cursor: pointer;
+  }
+  .b-btn.make-on { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .b-btn.pass-on { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .b-btn.del { color: #9ca3af; }
+  .b-detail {
+    margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--line);
+    font-size: 11px; color: #374151; line-height: 1.5;
+  }
+  .b-detail p { margin: 0 0 4px; }
 </style>
 </head>
 <body>
@@ -268,6 +325,7 @@
   </div>
   <nav class="tabs" id="tabs">
     <button data-tab="deliveries" class="active">납품함</button>
+    <button data-tab="board">인스타 보드</button>
     <button data-tab="dawn">새벽 10건 평가</button>
     <button data-tab="reports">정기 보고</button>
     <button data-tab="rules">검수 기준</button>
@@ -295,7 +353,11 @@
 
 <script>
 let DATA = null;
+let BOARD = null;
 let ACTIVE_TAB = "deliveries";
+let BOARD_SEG = "waiting";
+let BOARD_CAT = "all";
+let BOARD_Q = "";
 let MODAL_SLIDES = [];
 let MODAL_IDX = 0;
 
@@ -448,9 +510,206 @@ function updateTotalScore() {
   el.textContent = sum + " / " + (DATA.dawn_batch.items.length * 10);
 }
 
+function getBoardDecisions() {
+  try { return JSON.parse(localStorage.getItem("arca_board_decisions") || "{}"); } catch { return {}; }
+}
+function setBoardDecision(id, val) {
+  const d = getBoardDecisions();
+  if (d[id] === val) delete d[id];
+  else d[id] = val;
+  localStorage.setItem("arca_board_decisions", JSON.stringify(d));
+}
+function getBoardDeleted() {
+  try { return JSON.parse(localStorage.getItem("arca_board_deleted") || "[]"); } catch { return []; }
+}
+function setBoardDeleted(arr) {
+  localStorage.setItem("arca_board_deleted", JSON.stringify(arr));
+}
+function resolveBoardImg(p) {
+  if (!p) return "";
+  if (p.startsWith("http") || p.startsWith("../")) return p;
+  return "../figure-portal/" + p;
+}
+
+function renderBoard(root) {
+  if (!BOARD) {
+    root.innerHTML = '<div class="empty">인스타 보드 데이터를 불러오지 못했습니다.</div>';
+    return;
+  }
+  const decisions = getBoardDecisions();
+  const deleted = new Set(getBoardDeleted());
+  const waitingAll = (BOARD.waiting || []).filter(it => !deleted.has(it.id));
+  const producingAll = (BOARD.producing || []).filter(it => !deleted.has(it.id));
+  const deliveredAll = (BOARD.delivered || []).filter(it => !deleted.has(it.id));
+  const makeItems = waitingAll.filter(it => decisions[it.id] === "make");
+
+  const stats = document.createElement("div");
+  stats.className = "b-stats";
+  stats.innerHTML = `
+    <button class="b-seg ${BOARD_SEG === "waiting" ? "active" : ""}" data-seg="waiting">대기<b>${waitingAll.length}</b></button>
+    <button class="b-seg ${BOARD_SEG === "producing" ? "active" : ""}" data-seg="producing">제작 중<b>${producingAll.length}</b></button>
+    <button class="b-seg ${BOARD_SEG === "delivered" ? "active" : ""}" data-seg="delivered">전달 완료<b>${deliveredAll.length}</b></button>
+  `;
+  stats.querySelectorAll("[data-seg]").forEach(btn => {
+    btn.onclick = () => { BOARD_SEG = btn.dataset.seg; render(); };
+  });
+  root.appendChild(stats);
+
+  if (BOARD_SEG === "waiting") {
+    const copybar = document.createElement("div");
+    copybar.className = "b-copybar";
+    copybar.innerHTML = `
+      <span>제작 선택 <strong>${makeItems.length}건</strong> · 갱신 ${esc(BOARD.updatedAt || "")}</span>
+      <div style="display:flex;gap:5px">
+        ${deleted.size ? `<button class="b-btn" id="bRestoreBtn">삭제 복원(${deleted.size})</button>` : ""}
+        <button class="copy-btn" id="bCopyMake" ${makeItems.length ? "" : 'style="opacity:.45"'}>제작 지시 복사</button>
+      </div>`;
+    root.appendChild(copybar);
+    if (deleted.size) {
+      copybar.querySelector("#bRestoreBtn").onclick = () => { setBoardDeleted([]); render(); };
+    }
+    copybar.querySelector("#bCopyMake").onclick = () => {
+      if (!makeItems.length) { toast("제작할 항목을 먼저 선택하세요"); return; }
+      const txt = "아래 보드 항목 카드뉴스 제작해줘:\n" + makeItems.map((it, i) => `${i+1}. [${it.cat}] ${it.title} (${it.sourceUrl || ""})`).join("\n");
+      copyText(txt, "제작 지시");
+    };
+
+    const toolbar = document.createElement("div");
+    toolbar.className = "b-toolbar";
+    toolbar.innerHTML = `<input class="b-search" id="bSearch" type="search" placeholder="제목 · 작품 · 내용 검색" value="${esc(BOARD_Q)}" />`;
+    root.appendChild(toolbar);
+    toolbar.querySelector("#bSearch").oninput = (e) => { BOARD_Q = e.target.value; renderBoardList(listWrap, waitingAll, decisions, deleted); };
+
+    const cats = document.createElement("div");
+    cats.className = "b-cats";
+    [["all","전체"],["figure","피규어"],["anime","애니"],["kuji","쿠지"],["birthday","생일"]].forEach(([k, lbl]) => {
+      const b = document.createElement("button");
+      b.className = "b-cat" + (BOARD_CAT === k ? " active" : "");
+      b.textContent = lbl;
+      b.onclick = () => { BOARD_CAT = k; render(); };
+      cats.appendChild(b);
+    });
+    root.appendChild(cats);
+  }
+
+  const listWrap = document.createElement("div");
+  root.appendChild(listWrap);
+  if (BOARD_SEG === "waiting") {
+    renderBoardList(listWrap, waitingAll, decisions, deleted);
+  } else if (BOARD_SEG === "producing") {
+    if (!producingAll.length) {
+      listWrap.innerHTML = '<div class="empty">제작 중인 항목이 없습니다.</div>';
+      return;
+    }
+    producingAll.forEach(it => {
+      const c = document.createElement("article");
+      c.className = "card";
+      c.innerHTML = `<div class="b-tags"><span class="b-tag">${esc(it.cat || "")}</span><span class="b-tag pri">제작 중</span></div>
+        <div class="b-title">${esc(it.title)}</div>
+        <div class="b-meta"><span>${esc(it.status || "")}</span><span>요청 ${esc(it.requestedAt || "")}</span></div>`;
+      listWrap.appendChild(c);
+    });
+  } else {
+    if (!deliveredAll.length) {
+      listWrap.innerHTML = '<div class="empty">전달 완료 항목이 없습니다.</div>';
+      return;
+    }
+    deliveredAll.forEach(it => {
+      const c = document.createElement("article");
+      c.className = "card";
+      const img = resolveBoardImg(it.cover);
+      c.innerHTML = `<div class="b-item">
+        ${img ? `<div class="b-thumb" data-img="${esc(img)}"><img src="${esc(img)}" loading="lazy" alt="" /></div>` : ""}
+        <div class="b-body">
+          <div class="b-tags"><span class="b-tag">${esc(it.slides || "")}</span><span class="b-tag">전달 ${esc(it.deliveredAt || "")}</span></div>
+          <div class="b-title">${esc(it.title)}</div>
+          <div class="b-desc">${esc(it.sub || "")}</div>
+          ${it.caption ? `<div class="b-actions"><button class="b-btn" data-cap="1">캡션 복사</button></div>` : ""}
+        </div>
+      </div>`;
+      const th = c.querySelector(".b-thumb");
+      if (th) th.onclick = () => openModal([th.dataset.img], 0);
+      const cb = c.querySelector("[data-cap]");
+      if (cb) cb.onclick = () => copyText(it.caption, "캡션");
+      listWrap.appendChild(c);
+    });
+  }
+}
+
+function renderBoardList(wrap, items, decisions, deleted) {
+  wrap.innerHTML = "";
+  const q = BOARD_Q.trim().toLowerCase();
+  const filtered = items.filter(it => {
+    if (BOARD_CAT !== "all" && it.catKey !== BOARD_CAT) return false;
+    if (q) {
+      const hay = `${it.title || ""} ${it.summary || ""} ${it.popularity || ""} ${it.sourceName || ""}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+  if (!filtered.length) {
+    wrap.innerHTML = '<div class="empty">조건에 맞는 보드 항목이 없습니다.</div>';
+    return;
+  }
+  filtered.forEach(it => {
+    const c = document.createElement("article");
+    c.className = "card";
+    const img = resolveBoardImg(it.img);
+    const dec = decisions[it.id] || "";
+    const d = it.detail || {};
+    c.innerHTML = `
+      <div class="b-item">
+        ${img ? `<div class="b-thumb" data-img="${esc(img)}"><img src="${esc(img)}" loading="lazy" alt="${esc(it.alt || it.title)}" /></div>` : ""}
+        <div class="b-body">
+          <div class="b-tags">
+            <span class="b-tag">${esc(it.cat || "")}</span>
+            ${it.priority ? `<span class="b-tag pri">${esc(it.priority)}</span>` : ""}
+            ${it.imageType ? `<span class="b-tag">${esc(it.imageType)}</span>` : ""}
+          </div>
+          <h3 class="b-title">${esc(it.title)}</h3>
+          <p class="b-desc">${esc(it.summary || "")}</p>
+          ${it.popularity ? `<div class="b-pop">${esc(it.popularity)}</div>` : ""}
+          <div class="b-meta">
+            <span>최초 ${esc(it.firstAt || "")}</span>
+            ${it.sourceUrl ? `<a class="inline-link" href="${esc(it.sourceUrl)}" target="_blank" rel="noopener">${esc(it.sourceName || "원문")}</a>` : ""}
+          </div>
+          <div class="b-actions">
+            <button class="b-btn ${dec === "make" ? "make-on" : ""}" data-dec="make">제작</button>
+            <button class="b-btn ${dec === "pass" ? "pass-on" : ""}" data-dec="pass">보류</button>
+            <button class="b-btn" data-toggle="detail">상세</button>
+            <button class="b-btn del" data-del="1">삭제</button>
+          </div>
+        </div>
+      </div>
+      <div class="b-detail" hidden>
+        ${d.originalDetail ? `<p><strong>원문 정보:</strong> ${esc(d.originalDetail)}</p>` : ""}
+        ${d.awarenessDetail ? `<p><strong>인지도·반응:</strong> ${esc(d.awarenessDetail)}</p>` : ""}
+        ${d.yumoNote ? `<p><strong>유모 메모:</strong> ${esc(d.yumoNote)}</p>` : ""}
+      </div>`;
+    const th = c.querySelector(".b-thumb");
+    if (th) th.onclick = () => openModal([th.dataset.img], 0);
+    c.querySelectorAll("[data-dec]").forEach(btn => {
+      btn.onclick = () => { setBoardDecision(it.id, btn.dataset.dec); render(); };
+    });
+    const dt = c.querySelector(".b-detail");
+    c.querySelector('[data-toggle="detail"]').onclick = () => { dt.hidden = !dt.hidden; };
+    c.querySelector("[data-del]").onclick = () => {
+      const next = Array.from(deleted);
+      next.push(it.id);
+      setBoardDeleted(next);
+      render();
+    };
+    wrap.appendChild(c);
+  });
+}
+
 function render() {
   const root = document.getElementById("content");
   root.innerHTML = "";
+  if (ACTIVE_TAB === "board") {
+    renderBoard(root);
+    return;
+  }
   if (ACTIVE_TAB === "deliveries") {
     if (!DATA.deliveries.length) {
       root.innerHTML = '<div class="empty">아직 납품된 세트가 없습니다.</div>';
@@ -519,10 +778,19 @@ document.querySelectorAll("#tabs button").forEach(btn => {
   };
 });
 
-fetch("data/reports.json?t=" + Date.now())
-  .then(r => r.json())
-  .then(d => {
+const _initTab = new URLSearchParams(location.search).get("tab");
+if (_initTab && ["deliveries","board","dawn","reports","rules"].includes(_initTab)) {
+  ACTIVE_TAB = _initTab;
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("active", b.dataset.tab === ACTIVE_TAB));
+}
+
+Promise.all([
+  fetch("data/reports.json?t=" + Date.now()).then(r => r.json()),
+  fetch("data/board.json?t=" + Date.now()).then(r => r.json()).catch(() => null),
+])
+  .then(([d, b]) => {
     DATA = d;
+    BOARD = b;
     document.getElementById("updatedAt").textContent = "최근 갱신 " + d.updated_at;
     render();
   })
