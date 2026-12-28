@@ -142,6 +142,18 @@
     gap: 8px;
     margin: 10px 0 14px;
   }
+  .slide-item { display: flex; flex-direction: column; gap: 4px; }
+  .slide-dl-btn {
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 4px 0;
+    border-radius: 6px;
+    cursor: pointer;
+    text-align: center;
+  }
   .slide-btn {
     padding: 0;
     border: 1px solid var(--line);
@@ -512,23 +524,45 @@ function safeSlug(s) {
   return String(s || "arca_slides").replace(/[^a-zA-Z0-9가-힣_-]+/g, "_").replace(/^_+|_+$/g, "").slice(0, 40) || "arca_slides";
 }
 
+const SLIDE_FILE_CACHE = new Map();
+
+async function preloadSlideFiles(item) {
+  if (SLIDE_FILE_CACHE.has(item.id)) return SLIDE_FILE_CACHE.get(item.id);
+  const slug = safeSlug(item.id || item.title);
+  const files = [];
+  for (let i = 0; i < item.slides.length; i++) {
+    const res = await fetch(item.slides[i]);
+    if (!res.ok) throw new Error("fetch failed");
+    const blob = await res.blob();
+    const ext = (item.slides[i].split(".").pop() || "jpg").split("?")[0];
+    files.push(new File([blob], `${slug}_${String(i+1).padStart(2,"0")}.${ext}`, { type: blob.type || "image/jpeg" }));
+  }
+  SLIDE_FILE_CACHE.set(item.id, files);
+  return files;
+}
+
 async function downloadAllPhotos(item, btn) {
   const orig = btn.textContent;
   btn.disabled = true;
   try {
-    const slug = safeSlug(item.id || item.title);
-    for (let i = 0; i < item.slides.length; i++) {
-      btn.textContent = `저장 중 (${i+1}/${item.slides.length})`;
-      const res = await fetch(item.slides[i]);
-      if (!res.ok) throw new Error("fetch failed");
-      const blob = await res.blob();
-      const ext = (item.slides[i].split(".").pop() || "jpg").split("?")[0];
-      triggerDownload(blob, `${slug}_${String(i+1).padStart(2,"0")}.${ext}`);
-      if (i < item.slides.length - 1) await new Promise(r => setTimeout(r, 380));
+    // 1) Preloaded File[] + Web Share API is the only way mobile browsers save ALL slides in one tap without blocking #2..#N
+    const files = SLIDE_FILE_CACHE.get(item.id) || await preloadSlideFiles(item);
+    if (navigator.canShare && navigator.canShare({ files })) {
+      await navigator.share({ files, title: item.title || "ARCA REPORT" });
+      toast(`공유 시트 열림 — '이미지/갤러리 저장'을 눌러 주세요`);
+      return;
     }
-    toast(`사진 ${item.slides.length}장 저장 요청 완료 (갤러리/다운로드 확인)`);
+    // 2) Fallback for desktop browsers that allow multi-download
+    for (let i = 0; i < files.length; i++) {
+      btn.textContent = `저장 중 (${i+1}/${files.length})`;
+      triggerDownload(files[i], files[i].name);
+      if (i < files.length - 1) await new Promise(r => setTimeout(r, 420));
+    }
+    toast(`사진 ${files.length}장 저장 요청 — 한 장만 받아지면 각 사진 아래 '저장'을 눌러 주세요`);
   } catch (err) {
-    toast("일부 저장 실패 — 사진을 눌러 낱장으로 저장해 주세요");
+    if (err && err.name !== "AbortError") {
+      toast("브라우저 차단 — 한 번 더 누르시거나 각 사진 아래 '저장'을 눌러 주세요");
+    }
   } finally {
     btn.disabled = false;
     btn.textContent = orig;
@@ -612,10 +646,13 @@ function renderDeliveryCard(item, showScore) {
   const wrap = document.createElement("article");
   wrap.className = "card";
   const slidesHtml = item.slides.map((s, i) => `
-    <button class="slide-btn" data-idx="${i}">
-      <img src="${s}" loading="lazy" alt="슬라이드 ${i+1}" />
-      <span class="slide-num">${i+1}/${item.slides.length}</span>
-    </button>
+    <div class="slide-item">
+      <button class="slide-btn" data-idx="${i}">
+        <img src="${s}" loading="lazy" alt="슬라이드 ${i+1}" />
+        <span class="slide-num">${i+1}/${item.slides.length}</span>
+      </button>
+      <button class="slide-dl-btn" data-sdl="${i}">${i+1}번 저장</button>
+    </div>
   `).join("");
   const songsHtml = (item.songs || []).map(song => `
     <li class="song-item">
@@ -636,8 +673,7 @@ function renderDeliveryCard(item, showScore) {
     </div>
     ${item.qa_summary ? `<div class="qa-line"><strong>검수 결과:</strong> ${esc(item.qa_summary)}</div>` : ""}
     <div class="dl-row">
-      <button class="dl-btn" data-act="dl-all">전체 ${item.slides.length}장 사진 저장</button>
-      <button class="dl-btn secondary" data-act="share-all">공유 시트</button>
+      <button class="dl-btn" data-act="dl-all">전체 ${item.slides.length}장 한 번에 저장</button>
       <button class="dl-btn secondary" data-act="dl-zip" style="color:#6b7280">ZIP</button>
     </div>
     <div class="slide-strip">${slidesHtml}</div>
@@ -671,12 +707,20 @@ function renderDeliveryCard(item, showScore) {
   wrap.querySelectorAll(".slide-btn").forEach(btn => {
     btn.onclick = () => openModal(item.slides, Number(btn.dataset.idx));
   });
+  wrap.querySelectorAll("[data-sdl]").forEach(btn => {
+    btn.onclick = () => {
+      const i = Number(btn.dataset.sdl);
+      const url = item.slides[i];
+      const ext = (url.split(".").pop() || "jpg").split("?")[0];
+      triggerDownload(url, `${safeSlug(item.id || item.title)}_${String(i+1).padStart(2,"0")}.${ext}`);
+      toast(`${i+1}번 사진 저장 요청`);
+    };
+  });
+  preloadSlideFiles(item).catch(() => {});
   const dlAllBtn = wrap.querySelector('[data-act="dl-all"]');
   if (dlAllBtn) dlAllBtn.onclick = () => downloadAllPhotos(item, dlAllBtn);
   const dlZipBtn = wrap.querySelector('[data-act="dl-zip"]');
   if (dlZipBtn) dlZipBtn.onclick = () => downloadAllZip(item, dlZipBtn);
-  const shareAllBtn = wrap.querySelector('[data-act="share-all"]');
-  if (shareAllBtn) shareAllBtn.onclick = () => shareSlides(item, shareAllBtn);
   wrap.querySelector('[data-act="cap"]').onclick = () => copyText(item.caption || "", "캡션");
   const pinBtn = wrap.querySelector('[data-act="pin"]');
   if (pinBtn) pinBtn.onclick = () => copyText(item.pinned_comment, "고정 댓글");
