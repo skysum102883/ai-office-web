@@ -1101,6 +1101,18 @@ Promise.all([
   fetch("data/board.json?t=" + Date.now()).then(r => r.json()).catch(() => null),
 ])
   .then(([d, b]) => {
+    const cacheTag = encodeURIComponent(String(d.updated_at || Date.now()).replace(/\s+/g, "_"));
+    if (d && Array.isArray(d.deliveries)) {
+      d.deliveries.forEach(item => {
+        if (Array.isArray(item.slides)) {
+          const itemTag = encodeURIComponent(String(item.version || "") + "_" + cacheTag);
+          item.slides = item.slides.map(u => {
+            if (typeof u !== "string" || !u || u.includes("?")) return u;
+            return `${u}?v=${itemTag}`;
+          });
+        }
+      });
+    }
     DATA = d;
     BOARD = b;
     document.getElementById("updatedAt").textContent = "최근 갱신 " + d.updated_at;
