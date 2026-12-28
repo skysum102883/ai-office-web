@@ -1,6 +1,34 @@
 {
-  "updated_at": "2026-12-29 04:11 KST",
+  "updated_at": "2026-12-29 04:14 KST",
   "deliveries": [
+    {
+      "id": "20261229_05_nachoneko_angel_petit",
+      "date": "2026-12-29",
+      "time": "04:13",
+      "kind": "cardnews",
+      "version": "v1.0 (미쿠 v2 마스터 템플릿 · 8장 풀 세트 · gate_check PASS)",
+      "title": "TENITOL Nachoneko 천사 ver. [petit]",
+      "subtitle": "후류 공식 실물 · 2027년 6월 발송 예정 · 미쿠 v2 단일 템플릿",
+      "status": "검수 통과",
+      "qa_summary": "미쿠 v2 마스터 템플릿 100% 일치 · 8/8장 1080×1350 RGB · md5 12/12 · 오타·금지어 0건 · 해시태그 5/5",
+      "slides": [
+        "assets/20261229_05_nachoneko_angel_petit/slide_01.jpg",
+        "assets/20261229_05_nachoneko_angel_petit/slide_02.jpg",
+        "assets/20261229_05_nachoneko_angel_petit/slide_03.jpg",
+        "assets/20261229_05_nachoneko_angel_petit/slide_04.jpg",
+        "assets/20261229_05_nachoneko_angel_petit/slide_05.jpg",
+        "assets/20261229_05_nachoneko_angel_petit/slide_06.jpg",
+        "assets/20261229_05_nachoneko_angel_petit/slide_07.jpg",
+        "assets/20261229_05_nachoneko_angel_petit/slide_08.jpg"
+      ],
+      "caption": "『Nachoneko』가 TENITOL petit 시리즈로 천사 모습이 되어 찾아왔습니다 🤍\n\n후류의 TENITOL petit 라인에서 아마시로 나츠키의 Nachoneko가 입체화됐습니다.\n천사의 고리와 작은 날개는 클리어 파츠로 재현했고, 머리끝까지 섬세하게 다듬은 은발과 굵은 트윈테일이 인상적입니다.\n휴대폰과 고양이 가방, 꼬리 리본, 고양이 슬리퍼까지 작은 소품에도 디테일이 가득합니다.\n\n천사의 고리와 꼬리 리본, 어느 쪽이 먼저 눈에 들어오시나요?\n(댓글로 1) 천사의 고리  2) 꼬리 리본)\n\n── ✦ ──\n\n📦 상품 정보\n\n• 상품명 : TENITOL Nachoneko 천사 ver. [petit]\n• 작품 : Nachoneko\n• 메이커 : 후류 (FuRyu)\n• 브랜드 : TENITOL petit\n• 원안 : 아마시로 나츠키\n• 원형 : 역전자반장 / 엠아이씨\n• 채색 : 엠아이씨\n• 사양 : 플라스틱 도색 완성품 ㆍ 논스케일 ㆍ 전고 약 210mm (대좌 포함)\n\n🎯 발매 ㆍ 예약 정보\n\n• 발매 : 2027년 6월 발송 예정\n• 예약 : 2026년 12월 28일 10:00 ~ 2027년 1월 31일 23:59 (후류 공식몰 FURYU HOBBY MALL)\n• 판매 형태 : 수주 생산 ㆍ 공식몰 한정 특전\n• 국내 : 국내 정식 발매 정보 미확인 (2026년 12월 29일 기준)\n• 공식 페이지 : furyu-hm.com/products/tnl-ur3qei4j\n\n📸 출처 : 후류 공식몰 FURYU HOBBY MALL ㆍ HOBBY Watch ㆍ 전격 하비 (2026.12.28)\n©Nachoneko\n\n매일 가장 빠른 피규어ㆍ쿠지 소식, @figure_live_ 팔로우하고 놓치지 마세요 🤍\n\n#Nachoneko #나초네코 #테니톨 #TENITOL #figure_live",
+      "pinned_comment": "📌 천사의 고리와 꼬리 리본, 어느 쪽이 먼저 눈에 들어오시나요? 댓글로 1) 천사의 고리  2) 꼬리 리본",
+      "songs": [
+        "Cat Loving (Kashi MoiMoi cover) — Nachoneko",
+        "Tenetene (Utsubo cover) — Nachoneko",
+        "Kanojo wa Tabi ni Deru (K's Remix) — Nachoneko"
+      ]
+    },
     {
       "id": "20261229_02_dragonball_fa3_korea",
       "date": "2026-12-29",
@@ -215,7 +243,7 @@
       {
         "slot": "03/10",
         "title": "CAPCOM STORE SEOUL 용산 아이파크몰 팝업",
-        "status": "오타 2건 정정 중 (04:12~04:22 재제출 예정)"
+        "status": "오타 2건 정정 중"
       },
       {
         "slot": "04/10",
@@ -223,9 +251,14 @@
         "status": "검수 통과 · 반영 완료"
       },
       {
-        "slot": "05~10/10",
-        "title": "Nachoneko 천사 ver. · 원신 타이나리 생일 외 4건",
-        "status": "크레딧 리셋 · 병렬 제작 재개"
+        "slot": "05/10",
+        "title": "TENITOL Nachoneko 천사 ver. [petit]",
+        "status": "검수 통과 · 반영 완료"
+      },
+      {
+        "slot": "06~10/10",
+        "title": "원신 타이나리 생일 · 하루 우라라 넨도로이드 외 3건",
+        "status": "병렬 제작 중"
       }
     ]
   },
