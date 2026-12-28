@@ -687,6 +687,17 @@ function renderDeliveryCard(item, showScore) {
       <button class="dl-btn secondary" data-act="dl-zip" style="color:#6b7280">ZIP</button>
     </div>
     <div class="slide-strip">${slidesHtml}</div>
+    ${item.video || item.video_url ? `
+    <div class="section-box">
+      <div class="section-head">
+        <span>${esc(item.video_title || "함께 첨부된 공식 영상")}</span>
+        <div style="display:flex;gap:6px">
+          ${item.video ? `<a class="copy-btn" href="${item.video}" download>영상 저장</a>` : ""}
+          ${item.video_url ? `<a class="copy-btn secondary" href="${esc(item.video_url)}" target="_blank" rel="noopener">유튜브 원본</a>` : ""}
+        </div>
+      </div>
+      ${item.video ? `<video controls playsinline preload="metadata" style="width:100%;max-height:420px;border-radius:8px;background:#000;display:block;margin-top:6px" src="${item.video}"></video>` : ""}
+    </div>` : ""}
     <div class="section-box">
       <div class="section-head">
         <span>캡션 (순수 복붙용)</span>
