@@ -1,6 +1,34 @@
 {
-  "updated_at": "2026-12-28 19:04 KST",
+  "updated_at": "2026-12-28 20:45 KST",
   "deliveries": [
+    {
+      "id": "20261228_01_hatsune_miku_guide",
+      "date": "2026-12-28",
+      "time": "20:44",
+      "kind": "cardnews",
+      "version": "v1.0 (8장 풀 세트 · gate_check 7/7 PASS)",
+      "title": "『하츠네 미쿠』 피규어·굿즈 입문 핵심 가이드",
+      "subtitle": "스케일 · 넨도로이드 · 프라이즈 · 유키미쿠/사쿠라미쿠 한눈에 비교",
+      "status": "검수 통과",
+      "qa_summary": "gate_check.py 7/7 PASS · 8/8장 1080×1350 RGB · 작은 고딕 정자체 · 청록 #09747C 포인트 1색 · 금지어/한자/일본어/#4ADE80 0건 · 해시태그 5/5 (경미 참고: 4번 장 좌·우 하단 컷 동일 정면 사진)",
+      "slides": [
+        "assets/20261228_01_hatsune_miku_guide/slide_01.jpg",
+        "assets/20261228_01_hatsune_miku_guide/slide_02.jpg",
+        "assets/20261228_01_hatsune_miku_guide/slide_03.jpg",
+        "assets/20261228_01_hatsune_miku_guide/slide_04.jpg",
+        "assets/20261228_01_hatsune_miku_guide/slide_05.jpg",
+        "assets/20261228_01_hatsune_miku_guide/slide_06.jpg",
+        "assets/20261228_01_hatsune_miku_guide/slide_07.jpg",
+        "assets/20261228_01_hatsune_miku_guide/slide_08.jpg"
+      ],
+      "caption": "처음 하츠네 미쿠 피규어를 찾고 있다면, 라인업 차이부터 정리해 보세요 🎧\n\n스케일 피규어 · 넨도로이드 · 프라이즈 · 유키미쿠/사쿠라미쿠, 같은 미쿠라도 크기와 구성이 전혀 다릅니다.\n초보 수집가가 가장 먼저 구분하면 좋은 네 가지를 공식 실물 사진으로 모았습니다.\n\n스케일 vs 넨도로이드, 먼저 담고 싶은 쪽은? (댓글로 1) 스케일 2) 넨도로이드)\n\n── ✦ ──\n\n📦 라인업 한눈에\n• 스케일 피규어 : 1/7 스케일 ㆍ 약 230~340mm ㆍ 도색 완료 완성품 ㆍ 전용 받침대 포함 ㆍ 조형과 투명 파츠 중심\n• 넨도로이드 : 약 100mm ㆍ 관절 가동 ㆍ 얼굴 파츠 3종 ㆍ 파와 무대 소매 등 교체 파츠 ㆍ 전용 받침대\n• 넨도로이드 Basic : 얼굴과 옵션을 덜어낸 시작 구성 ㆍ 얼굴 ㆍ 손 ㆍ 다리 파츠 호환\n• 프라이즈 : 오락실 경품 라인 ㆍ 약 20~23cm ㆍ 단품 완성품 ㆍ 세가 Luminasta ㆍ 반프레스토 EVOLVE ㆍ 타이토 Coreful\n• 유키미쿠 : SNOW MIKU 겨울 한정 ㆍ 매년 piapro 공모와 웹 투표로 의상 결정 ㆍ 2026 주제 스위트 파티세리\n• 사쿠라미쿠 : 봄 ㆍ 벚꽃 콘셉트 한정 디자인 ㆍ 반프레스토 EVOLVE 2026.04.28 ㆍ 타이토 Coreful 2026.04.18\n\n🎯 입문 포인트\n• 스케일 피규어 : 조형 ㆍ 의상 주름 ㆍ 투명 파츠 ㆍ 전용 받침대까지 한 세트로 즐기는 라인\n• 넨도로이드 : 얼굴과 손을 바꿔 표정과 자세를 바꾸는 재미가 핵심\n• 프라이즈 : 오락실 경품으로 유통되는 라인 ㆍ 약 20cm 전후 완성품으로 시작하기 좋은 구성\n• 유키미쿠 ㆍ 사쿠라미쿠 : 같은 미쿠라도 계절 콘셉트와 의상이 해마다 달라집니다\n\n📸 출처 : 굿스마일컴퍼니(Good Smile Company) ㆍ 세가플라자(Sega Plaza) ㆍ 반프레스토(Banpresto) ㆍ 타이토(Taito) ㆍ SNOW MIKU 2026 공식\n© Crypton Future Media, INC. www.piapro.net\n\n매일 가장 빠른 피규어ㆍ쿠지 소식, @figure_live_ 팔로우하고 놓치지 마세요 💛\n\n#하츠네미쿠 #미쿠피규어 #넨도로이드 #프라이즈피규어 #figure_live",
+      "pinned_comment": "스케일 vs 넨도로이드, 먼저 담고 싶은 쪽은? 댓글로 1) 스케일 2) 넨도로이드 남겨 주세요 🎧",
+      "songs": [
+        "World is Mine — supercell (ryo) feat. Hatsune Miku",
+        "Tell Your World — livetune (kz) feat. Hatsune Miku",
+        "Senbonzakura — Kurousa-P (WhiteFlame) feat. Hatsune Miku"
+      ]
+    },
     {
       "id": "kagurabachi-v31",
       "date": "2026-12-28",
