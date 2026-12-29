@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 10:36 KST",
+  "updated_at": "2026-12-29 10:37 KST",
   "deliveries": [
     {
       "id": "20261229_09_satone_swacchao",
@@ -351,13 +351,13 @@
       "date": "2026-12-28",
       "time": "21:23",
       "kind": "cardnews",
-      "version": "v2.1 (영상 재전송·23체 확인 대기)",
+      "version": "v2.1 (영상 반영 완료 · v2.2 '23종' 수정 대기)",
       "title": "히로아카 10주년 전 23체 소파 피규어",
       "subtitle": "원작 429화 컬러 표지 그대로 · 2027년 3~5월 순차 등장 · 공식 실물 사진",
-      "status": "이미지 반영 완료 · 영상 미수신",
-      "video_title": "히로아카 10주년 소파 피규어 공식 특별 영상 (3:07)",
+      "status": "영상 반영 완료 · 23종 수정 대기",
+      "video_title": "히로아카 10주년 공식 특별 영상 하이라이트 (46초 · 4:5 무크롭 · 일본어 원음)",
       "video_url": "https://www.youtube.com/watch?v=nCbtg65fotc",
-      "qa_summary": "8/8장 1080×1350 · 순백(#FFFFFF) 2줄 표지 · 피사체 하단 확대(중간 빈 여백 제거) · 23체 표기 확인 및 하이라이트 mp4 재전송 대기",
+      "qa_summary": "8/8장 1080×1350 · 공식 특별 영상 46초(1080×1350 무크롭·원음) 반영 완료 · '전 23체→전 23종' v2.2 수정 대기",
       "slides": [
         "assets/20261228_04_heroaca_10th_sofa_figure/slide_01.jpg",
         "assets/20261228_04_heroaca_10th_sofa_figure/slide_02.jpg",
@@ -376,7 +376,8 @@
         "Odd Future — UVERworld"
       ],
       "comment_pin": "📌 2027년 3월 8체 중 먼저 담고 싶은 건? 댓글로 1) 미도리야 2) 올마이트 🔥",
-      "bgm": "1. The Day — Porno Graffitti — 나의 히어로 아카데미아 1기 오프닝. 밝고 힘찬 기타 사운드가 23체 단체 컷의 축제 분위기와 잘 어울립니다.\n2. Peace Sign — Kenshi Yonezu — 나의 히어로 아카데미아 2기 오프닝. 경쾌한 멜로디가 성장 서사와 소파에 모인 학생들의 여운을 살립니다.\n3. Odd Future — UVERworld — 나의 히어로 아카데미아 3기 오프닝. 폭발적인 사운드가 최종 결전 이후의 단체 장면과 맞물립니다."
+      "bgm": "1. The Day — Porno Graffitti — 나의 히어로 아카데미아 1기 오프닝. 밝고 힘찬 기타 사운드가 23체 단체 컷의 축제 분위기와 잘 어울립니다.\n2. Peace Sign — Kenshi Yonezu — 나의 히어로 아카데미아 2기 오프닝. 경쾌한 멜로디가 성장 서사와 소파에 모인 학생들의 여운을 살립니다.\n3. Odd Future — UVERworld — 나의 히어로 아카데미아 3기 오프닝. 폭발적인 사운드가 최종 결전 이후의 단체 장면과 맞물립니다.",
+      "video": "assets/20261228_04_heroaca_10th_sofa_figure/heroaca_10th_special_highlight.mp4"
     },
     {
       "id": "kagurabachi-v31",
